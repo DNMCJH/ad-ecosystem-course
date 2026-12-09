@@ -1,0 +1,18 @@
+/* Per-visitor delivery table and explicit demo-role entry */
+.delivery-panel { margin-top:18px; }
+.chain-summary { margin:0; }
+.delivery-table td small a { color:#254ea0; text-decoration:underline; text-underline-offset:2px; }
+.delivery-panel .table-wrap { overflow-x:auto; }
+.delivery-table { min-width:710px; }
+.delivery-table td { vertical-align:top; }
+.delivery-table td small { display:block; color:#566377; margin-top:4px; line-height:1.45; }
+.delivery-table td:nth-child(2) { min-width:180px; }
+.delivery-table .delivery-amount { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.delivery-panel .panel-note { overflow-wrap:anywhere; }
+.auth-brand .auth-points { margin-top:24px; }
+.auth-brand h1 { letter-spacing:-.055em; }
+.demo-box .demo-role { display:block; margin-top:5px; padding:7px 0; border-top:1px solid #e4e8ef; }
+.demo-role button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; text-align:left; color:#24437c; font-weight:650; border:0; background:transparent; padding:4px 0; cursor:pointer; }
+.demo-role button:hover { text-decoration:underline; }
+.demo-role button small { color:#536278; font-weight:400; }
+:focus-visible { outline:2px solid #416bd3; outline-offset:3px; }

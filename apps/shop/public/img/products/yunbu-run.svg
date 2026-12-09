@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123255"/><stop offset="1" stop-color="#081524"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#c3ff54" stop-opacity=".5"/><stop offset="1" stop-color="#c3ff54" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#bg)"/><rect width="1000" height="1000" fill="url(#grid)"/>
+  <circle cx="760" cy="280" r="380" fill="url(#glow)"/>
+  <g transform="translate(150 300) rotate(-15)">
+      <path d="M60 330C160 220 310 205 410 255C485 293 590 326 690 342C730 349 755 380 743 420L720 480C706 520 665 540 620 530C500 502 365 458 255 424C185 402 120 380 75 355C45 340 38 345 60 330Z" fill="#e1ffc9"/>
+      <path d="M100 405C250 455 455 515 675 550" fill="none" stroke="#123255" stroke-width="24" stroke-linecap="round" opacity=".8"/>
+      <path d="M180 265L310 350M260 240L380 330M355 230L450 315" stroke="#c3ff54" stroke-width="11" stroke-linecap="round"/>
+      <path d="M675 355C720 330 770 335 800 365" fill="none" stroke="#0b1b2c" stroke-width="16"/>
+      <text x="300" y="470" fill="#3d5c35" font-family="Arial" font-size="22" letter-spacing="5" transform="rotate(12 300 470)">YUNBU AIR</text>
+    </g>
+  <text x="58" y="78" fill="#fff" fill-opacity=".5" font-family="Arial" font-size="13" letter-spacing="4">XINGHAI SELECT</text>
+</svg>

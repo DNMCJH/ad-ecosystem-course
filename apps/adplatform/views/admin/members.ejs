@@ -1,0 +1,48 @@
+<div class="page-head">
+  <div><p class="eyebrow">MEMBERS</p><h2>会员管理</h2><p class="muted">电商与媒体都是平台会员。广告主会员拥有投放账号，媒体会员拥有广告位与站点密钥。</p></div>
+  <div class="head-actions"><a class="btn btn-primary" href="#new-member">新增会员</a></div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><div><p class="eyebrow">ALL MEMBERS</p><h3>会员名录</h3></div><span class="panel-note">密钥仅管理员可见</span></div>
+  <table class="data-table">
+    <thead><tr><th>会员</th><th>类型</th><th>状态</th><th>账号</th><th>资产</th><th>站点密钥</th><th>操作</th></tr></thead>
+    <tbody>
+    <% members.forEach(m => { %>
+      <tr>
+        <td><a class="table-link" href="/admin/members/<%= m.id %>"><%= m.name %></a><small class="cell-sub"><%= m.contact || '未填写联系方式' %></small></td>
+        <td><span class="pill pill-<%= m.type %>"><%= m.type === 'advertiser' ? '广告主 / 电商' : '广告位 / 媒体' %></span></td>
+        <td><span class="status-dot status-<%= m.status %>"></span><%= statusText[m.status] || m.status %></td>
+        <td><%= m.user_count %></td>
+        <td><%= m.type === 'advertiser' ? m.ad_count + ' 条广告' : m.slot_count + ' 个广告位' %></td>
+        <td><code class="key-mask"><%= m.site_key.slice(0, 12) %>…</code></td>
+        <td>
+          <form method="post" action="/admin/members/<%= m.id %>/status" class="inline-form">
+            <select name="status">
+              <option value="active" <%= m.status === 'active' ? 'selected' : '' %>>启用</option>
+              <option value="pending" <%= m.status === 'pending' ? 'selected' : '' %>>待激活</option>
+              <option value="suspended" <%= m.status === 'suspended' ? 'selected' : '' %>>停用</option>
+            </select>
+            <button class="btn btn-small btn-ghost">更新</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<section class="panel form-panel" id="new-member">
+  <div class="panel-head"><div><p class="eyebrow">ONBOARD</p><h3>新增会员</h3></div><span class="panel-note">创建后自动生成站点 / 商家密钥</span></div>
+  <form method="post" action="/admin/members" class="grid-form">
+    <label>会员类型
+      <select name="type"><option value="advertiser">广告主 / 电商商家</option><option value="publisher">广告位提供者 / 媒体</option></select>
+    </label>
+    <label>会员名称<input name="name" placeholder="例如 星海数码" required></label>
+    <label>联系方式<input name="contact" placeholder="邮箱或电话"></label>
+    <label>站点地址<input name="site_url" placeholder="http://127.0.0.1:3001"></label>
+    <label>登录账号<input name="username" placeholder="选填，创建平台账号"></label>
+    <label>初始密码<input name="password" type="password" placeholder="选填，至少 6 位"></label>
+    <div class="form-actions"><button class="btn btn-primary">创建会员</button><span class="muted small">媒体会员创建后，在详情页可复制 site_key / site_secret。</span></div>
+  </form>
+</section>

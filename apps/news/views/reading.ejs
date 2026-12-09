@@ -1,0 +1,56 @@
+<article class="reading-article" data-reading>
+  <header class="reading-header">
+    <nav class="reading-path" aria-label="当前位置"><a href="/">晨报</a><span aria-hidden="true">/</span><a href="/category/外刊精读">外刊精读</a></nav>
+    <div class="issue-meta"><span><%= reading.topic %></span><span><%= reading.date %></span></div>
+    <h1><%= article.title %></h1>
+    <p class="reading-english-title" lang="en"><%= reading.englishTitle %></p>
+    <p class="reading-dek"><%= article.dek %></p>
+    <p class="reading-source"><%= reading.source %> · 英文选段与中文译注 <a href="<%= reading.url %>" target="_blank" rel="noopener">查看原文 <span aria-hidden="true">↗</span></a></p>
+  </header>
+
+  <div class="reading-columns">
+    <section aria-labelledby="reading-text" class="reading-text">
+      <div class="reading-tools">
+        <h2 id="reading-text">正文选段</h2>
+        <nav class="reading-modes" aria-label="阅读语言">
+          <% [['en','英文'],['both','中英对照'],['zh','中文']].forEach(([value,label]) => { %>
+          <a href="?lang=<%= value %>" data-reading-mode="<%= value %>" <%= mode === value ? 'aria-current=page' : '' %>><%= label %></a>
+          <% }) %>
+        </nav>
+      </div>
+      <div class="reading-passages">
+        <% reading.passages.forEach(([english,chinese], index) => { %>
+        <div class="reading-passage">
+          <p lang="en" data-passage-lang="en" <%= mode === 'zh' ? 'hidden' : '' %>><%= english %></p>
+          <p data-passage-lang="zh" <%= mode === 'en' ? 'hidden' : '' %>><%= chinese %></p>
+        </div>
+        <% if (index === 1) { %><%- include('partials/ad', { ad: inlineAd, variant: 'inline' }) %><% } %>
+        <% }) %>
+      </div>
+      <section class="reading-exercise">
+        <h2>读后复述</h2>
+        <p><%= reading.question %></p>
+        <details><summary>查看英文参考</summary><p lang="en"><%= reading.answer %></p></details>
+      </section>
+      <% if (related.length) { %>
+      <nav class="reading-next" aria-label="更多精读">
+        <h2>继续读</h2>
+        <% related.forEach(item => { %><a href="/article/<%= item.slug %>"><%= item.title %> <span aria-hidden="true">↗</span></a><% }) %>
+      </nav>
+      <% } %>
+    </section>
+
+    <aside class="reading-margin">
+      <figure><img src="<%= reading.image %>" alt="<%= reading.alt %>" loading="lazy"><figcaption><%= reading.credit %></figcaption></figure>
+      <section aria-labelledby="reading-vocab">
+        <h2 id="reading-vocab">词句笔记</h2>
+        <dl>
+          <% reading.vocab.forEach(([word,note]) => { %><dt lang="en"><%= word %></dt><dd><%= note %></dd><% }) %>
+        </dl>
+        <p class="reading-sentence"><%= reading.sentence %></p>
+      </section>
+      <%- include('partials/ad', { ad: sideAd, variant: 'sidebar' }) %>
+    </aside>
+  </div>
+</article>
+<script src="/js/reading-mode.js" defer></script>

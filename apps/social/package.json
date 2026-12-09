@@ -1,0 +1,14 @@
+{
+  "name": "@ad-eco/social",
+  "version": "1.0.0",
+  "private": true,
+  "description": "微光 · 社交信息流媒体站",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "ejs": "^3.1.10"
+  }
+}

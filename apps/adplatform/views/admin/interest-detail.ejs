@@ -1,0 +1,62 @@
+<div class="page-head">
+  <div>
+    <% if (profile && profile.display_name !== uid) { %><h2><%= profile.display_name %></h2><% } %>
+    <p class="muted">访客 <code><%= uid %></code></p>
+    <p class="muted">兴趣权重由商城浏览记录累积。</p>
+  </div>
+  <div class="head-actions"><a class="btn btn-ghost" href="/admin/interests">← 返回档案</a><form method="post" action="/admin/interests/<%= encodeURIComponent(uid) %>/clear" onsubmit="return confirm('清空该用户全部兴趣？')"><button class="btn btn-danger-ghost">清空档案</button></form></div>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h3>兴趣权重</h3><span class="panel-note"><%= interests.length %> 项</span></div>
+    <% const maxWeight = Math.max(1, ...interests.map(i => i.weight)); %>
+    <% if (!interests.length) { %><div class="empty-state"><b>还没有兴趣记录</b><span>在商城浏览商品后自动生成。</span></div><% } %>
+    <div class="interest-list">
+    <% interests.forEach(i => { const isTag = i.category.startsWith('tag:'); const label = isTag ? i.category.slice(4) : i.category; %>
+      <div class="interest-row">
+        <div class="interest-label"><span class="<%= isTag ? 'tag-chip' : 'interest-chip' %>"><%= label %></span><small><%= isTag ? '标签' : '类目' %> · <%= fmt.shortDate(i.last_seen) %></small></div>
+        <div class="interest-bar"><span style="width:<%= Math.max(3, Math.round(i.weight / maxWeight * 100)) %>%"></span></div>
+        <b><%= i.weight %></b>
+      </div>
+    <% }) %>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h3>人工调整</h3></div>
+    <form method="post" action="/admin/interests/<%= encodeURIComponent(uid) %>/adjust" class="stack-form">
+      <label>兴趣项（类目或标签）<input name="key" list="interest-keys" placeholder="例如 数码 或 摄影" required></label>
+      <datalist id="interest-keys"><% interests.forEach(i => { %><option value="<%= i.category.startsWith('tag:') ? i.category.slice(4) : i.category %>"><% }) %></datalist>
+      <label>增减权重<input name="amount" type="number" value="1" step="1" required></label>
+      <input type="hidden" name="display_name" value="<%= profile ? profile.display_name : uid %>">
+      <button class="btn btn-primary">写入档案</button>
+    </form>
+    <div class="callout">商城每同步一次有效浏览，类目加 3 点，各标签加 1 点。调整会影响之后的广告选择。</div>
+  </section>
+</div>
+
+<section class="panel delivery-panel">
+  <div class="panel-head">
+    <div><h3>媒体投放记录</h3><p class="muted">最近 <%= deliveries.length %> 次。金额以元计，保留六位小数。</p></div>
+    <span class="panel-note"><code><%= uid %></code></span>
+  </div>
+  <% if (!deliveries.length) { %><div class="empty-state"><b>还没有投放请求</b><span>这位访客进入晨报或微光后，记录会出现在这里。</span></div>
+  <% } else { %><div class="table-wrap">
+    <table class="data-table delivery-table">
+      <thead><tr><th scope="col">媒体 / 广告位</th><th scope="col">广告 / 选择原因</th><th scope="col">曝光 / 点击</th><th scope="col">广告主消耗</th><th scope="col">媒体收益</th><th scope="col">平台收益</th></tr></thead>
+      <tbody>
+        <% deliveries.forEach(row => { %>
+        <tr data-delivery-id="<%= row.request_id %>">
+          <td><strong><%= row.media_name %></strong><small><%= row.slot_name %> · <%= fmt.shortDate(row.created_at) %></small></td>
+          <td><strong><%= row.headline %></strong><small><%= row.reason %></small><small><code title="<%= row.request_id %>"><%= row.request_id.slice(0, 8) %></code> · <%= row.billing_mode.toUpperCase() %></small></td>
+          <td><small>曝光 <%= fmt.shortDate(row.impressed_at) %></small><small>点击 <%= fmt.shortDate(row.clicked_at) %></small></td>
+          <td class="delivery-amount"><%= fmt.moneyFromMicros(row.cost_micros, 6) %></td>
+          <td class="delivery-amount"><%= fmt.moneyFromMicros(row.publisher_micros, 6) %></td>
+          <td class="delivery-amount"><%= fmt.moneyFromMicros(row.platform_micros, 6) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div><% } %>
+</section>

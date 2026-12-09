@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/news.css">
+  <link rel="stylesheet" href="/css/edition.css">
+  <link rel="stylesheet" href="/css/reading.css">
+</head>
+<body>
+<div class="utility">
+  <div class="paper-width utility-inner">
+    <span><%= new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }) %></span>
+    <span class="identity"><b><%= viewer.name %></b> <code><%= viewer.uid %></code><a href="<%= shopUrl %>/demo">投放对照 ↗</a><% if (!viewer.uid.startsWith('guest_news_')) { %><a href="/logout-identity">清除身份</a><% } %></span>
+  </div>
+</div>
+<header class="issue-masthead paper-width">
+  <a class="issue-brand" href="/"><strong>晨报</strong><small>MORNING POST</small></a>
+  <nav class="issue-navigation" aria-label="晨报栏目">
+    <a href="/" <%= active === 'home' ? 'aria-current=page' : '' %>>首页</a>
+    <a href="/category/外刊精读" <%= active === '外刊精读' || active === 'article' ? 'aria-current=page' : '' %>>外刊精读</a>
+    <a href="/about" <%= active === 'about' ? 'aria-current=page' : '' %>>广告说明</a>
+  </nav>
+</header>
+
+<main class="paper-width">
+  <% if (flash && flash.ok) { %><div class="flash flash-ok"><%= flash.ok %></div><% } %>
+  <% if (flash && flash.err) { %><div class="flash flash-err"><%= flash.err %></div><% } %>
+  <%- body %>
+</main>
+
+<footer class="site-footer">
+  <div class="paper-width footer-grid">
+    <div><strong>晨报</strong><p>国际报道选读与英文原文。</p></div>
+    <div><b>阅读</b><a href="/category/外刊精读" <%= active === '外刊精读' || active === 'article' ? 'aria-current=page' : '' %>>外刊精读</a><a href="/about">广告说明</a></div>
+    <div><b>生态</b><a href="<%= shopUrl %>">星海商城</a><a href="<%= platformUrl %>">潮汐广告平台</a><a href="<%= socialUrl %>">微光</a></div>
+  </div>
+  <div class="paper-width footer-bottom"><span>晨报 · 课程项目</span></div>
+</footer>
+<script src="/js/ad-visibility.js" defer></script>
+</body>
+</html>

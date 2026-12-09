@@ -1,0 +1,22 @@
+{
+  "name": "ad-ecosystem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "多站点广告精准投放生态圈：电商、广告平台、新闻媒体、社交媒体的独立多站点系统",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "seed": "node scripts/seed-all.js",
+    "start": "node scripts/start-all.js",
+    "smoke": "node scripts/smoke-test.js",
+    "verify": "node scripts/verify-isolation.js",
+    "report": "node scripts/build-report.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "devDependencies": {
+    "marked": "^18.3.0"
+  }
+}

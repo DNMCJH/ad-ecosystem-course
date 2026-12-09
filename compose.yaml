@@ -1,0 +1,121 @@
+name: ad-ecosystem
+x-site: &site
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+
+x-urls: &urls
+  BIND_HOST: 0.0.0.0
+  SHOP_URL: "${SHOP_URL:-http://127.0.0.1:${SHOP_PORT:-3001}}"
+  ADPLATFORM_URL: "${ADPLATFORM_URL:-http://127.0.0.1:${ADPLATFORM_PORT:-3002}}"
+  NEWS_URL: "${NEWS_URL:-http://127.0.0.1:${NEWS_PORT:-3003}}"
+  SOCIAL_URL: "${SOCIAL_URL:-http://127.0.0.1:${SOCIAL_PORT:-3004}}"
+
+services:
+  shop:
+    <<: *site
+    build:
+      context: .
+      args:
+        SITE: shop
+    ports:
+      - "127.0.0.1:${SHOP_PORT:-3001}:3001"
+    volumes:
+      - shop_db:/opt/ecosystem/apps/shop/data
+    networks: [merchant_api]
+    environment:
+      <<: *urls
+      PORT: "3001"
+      TALENT_DEMO_URL: ${TALENT_DEMO_URL:-}
+      TALENT_SIGNING_KEY: ${TALENT_SIGNING_KEY:-}
+      PLATFORM_INTERNAL_URL: http://adplatform:3002
+    depends_on:
+      adplatform:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  adplatform:
+    <<: *site
+    build:
+      context: .
+      args:
+        SITE: adplatform
+    ports:
+      - "127.0.0.1:${ADPLATFORM_PORT:-3002}:3002"
+    volumes:
+      - adplatform_db:/opt/ecosystem/apps/adplatform/data
+    networks: [merchant_api, news_api, social_api]
+    environment:
+      <<: *urls
+      PORT: "3002"
+      TALENT_DEMO_URL: ${TALENT_DEMO_URL:-}
+      TALENT_AD_SITE_KEY: ${TALENT_AD_SITE_KEY:-}
+      TALENT_AD_SITE_SECRET: ${TALENT_AD_SITE_SECRET:-}
+      TALENT_PUBLISHER_PASSWORD: ${TALENT_PUBLISHER_PASSWORD:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  news:
+    <<: *site
+    build:
+      context: .
+      args:
+        SITE: news
+    ports:
+      - "127.0.0.1:${NEWS_PORT:-3003}:3003"
+    volumes:
+      - news_db:/opt/ecosystem/apps/news/data
+    networks: [news_api]
+    environment:
+      <<: *urls
+      PORT: "3003"
+      PLATFORM_INTERNAL_URL: http://adplatform:3002
+    depends_on:
+      adplatform:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  social:
+    <<: *site
+    build:
+      context: .
+      args:
+        SITE: social
+    ports:
+      - "127.0.0.1:${SOCIAL_PORT:-3004}:3004"
+    volumes:
+      - social_db:/opt/ecosystem/apps/social/data
+    networks: [social_api]
+    environment:
+      <<: *urls
+      PORT: "3004"
+      PLATFORM_INTERNAL_URL: http://adplatform:3002
+    depends_on:
+      adplatform:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3004/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+networks:
+  merchant_api:
+  news_api:
+  social_api:
+
+volumes:
+  shop_db:
+  adplatform_db:
+  news_db:
+  social_db:

@@ -1,0 +1,30 @@
+<div class="container form-page">
+  <div class="form-head"><a class="back-link" href="/merchant">← 返回商家中心</a><p class="eyebrow">PRODUCT / <%= product ? 'EDIT' : 'NEW' %></p><h1><%= product ? '编辑商品' : '新建商品' %></h1><p>商品信息只写入星海商城的 shop.db。</p></div>
+  <form method="post" action="<%= product ? '/merchant/products/' + product.id : '/merchant/products' %>" class="product-form">
+    <div class="form-main">
+      <div class="form-card"><h2>基本信息</h2>
+        <div class="field-grid">
+          <label class="full">商品名称<input name="name" value="<%= product ? product.name : '' %>" placeholder="例如 星海 X1 微单相机" required></label>
+          <label>品牌<input name="brand" value="<%= product ? product.brand : '' %>" placeholder="星海 XINGHAI" required></label>
+          <label>类目<select name="category"><% categories.forEach(c => { %><option value="<%= c.name %>" <%= product && product.category === c.name ? 'selected' : '' %>><%= c.name %></option><% }) %></select></label>
+          <label class="full">副标题<input name="subtitle" value="<%= product ? product.subtitle : '' %>" placeholder="一句话说清卖点"></label>
+          <label class="full">详情描述<textarea name="description" rows="5" placeholder="商品材质、参数、使用场景"><%= product ? product.description : '' %></textarea></label>
+          <label>标签<input name="tags" value="<%= product ? product.tags : '' %>" placeholder="摄影,旅行,相机"></label>
+          <label>图片地址<input name="image" value="<%= product ? product.image : '/img/products/placeholder.svg' %>"></label>
+        </div>
+      </div>
+      <div class="form-card"><h2>价格与库存</h2>
+        <div class="field-grid three">
+          <label>售价（元）<input name="price_yuan" type="number" min="0.01" step="0.01" value="<%= product ? (product.price_cents / 100).toFixed(2) : '' %>" required></label>
+          <label>原价（元）<input name="original_price_yuan" type="number" min="0" step="0.01" value="<%= product && product.original_price_cents ? (product.original_price_cents / 100).toFixed(2) : '' %>"></label>
+          <label>库存<input name="stock" type="number" min="0" value="<%= product ? product.stock : 100 %>"></label>
+        </div>
+      </div>
+    </div>
+    <aside class="form-side">
+      <div class="preview-card"><p class="eyebrow">PREVIEW</p><div class="preview-img"><img id="product-preview-img" src="<%= product ? productImage(product.image) : '/img/products/placeholder.svg' %>" alt=""></div><b><%= product ? product.name : '商品名称' %></b><small><%= product ? product.subtitle : '副标题会出现在这里' %></small></div>
+      <button class="btn btn-primary btn-block">保存商品</button>
+      <p class="muted small">保存后，商品会立即出现在商城前台。</p>
+    </aside>
+  </form>
+</div>

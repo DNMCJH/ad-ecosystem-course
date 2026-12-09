@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3e2e"/><stop offset="1" stop-color="#201612"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd1a3" stop-opacity=".5"/><stop offset="1" stop-color="#ffd1a3" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#bg)"/><rect width="1000" height="1000" fill="url(#grid)"/>
+  <circle cx="760" cy="280" r="380" fill="url(#glow)"/>
+  <g transform="translate(280 250)">
+      <ellipse cx="220" cy="535" rx="220" ry="40" fill="#120c09" opacity=".45"/>
+      <path d="M70 260C70 195 370 195 370 260L345 500C338 545 102 545 95 500Z" fill="#e7d2bb"/>
+      <path d="M105 275C105 235 335 235 335 275L320 465C316 490 124 490 120 465Z" fill="#f7ead9"/>
+      <rect x="198" y="180" width="44" height="90" rx="22" fill="#b09272"/>
+      <path d="M220 155C175 105 270 80 232 28" fill="none" stroke="#ffd1a3" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+      <path d="M260 150C215 100 310 76 272 20" fill="none" stroke="#ffd1a3" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+      <circle cx="220" cy="365" r="8" fill="#b09272"/>
+      <text x="170" y="390" fill="#b09272" font-family="Arial" font-size="16" letter-spacing="4">SENYU</text>
+    </g>
+  <text x="58" y="78" fill="#fff" fill-opacity=".5" font-family="Arial" font-size="13" letter-spacing="4">XINGHAI SELECT</text>
+</svg>

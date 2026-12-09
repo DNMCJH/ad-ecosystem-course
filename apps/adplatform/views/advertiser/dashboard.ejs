@@ -1,0 +1,57 @@
+<%
+  const ctr = fmt.percent(totals.clicks, totals.impressions);
+  const maxSpend = Math.max(1, ...daily.map(d => d.spend_micros || 0));
+  const remaining = totalBudget * 10000 - (totals.spend_micros || 0);
+%>
+<div class="page-head">
+  <div><p class="eyebrow">ADVERTISER / <%= member.name %></p><h2>投放总览</h2><p class="muted">你看到的是平台侧实时数据；素材可以从商城商家中心提交，也可以在这里新建。</p></div>
+  <div class="head-actions"><a class="btn btn-ghost" href="/advertiser/campaigns">管理计划</a><a class="btn btn-primary" href="/advertiser/ads/new">新建广告</a></div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card accent"><span>累计消耗</span><strong><%= fmt.moneyFromMicros(totals.spend_micros) %></strong><small>剩余预算 <%= fmt.moneyFromMicros(Math.max(0, remaining)) %></small></div>
+  <div class="stat-card"><span>曝光</span><strong><%= fmt.compactNumber(totals.impressions) %></strong><small>请求 <%= fmt.compactNumber(totals.impressions) %> 次有效曝光</small></div>
+  <div class="stat-card"><span>点击</span><strong><%= fmt.compactNumber(totals.clicks) %></strong><small>CTR <%= ctr %></small></div>
+  <div class="stat-card"><span>广告素材</span><strong><%= totals.ads %></strong><small><%= totals.approved_ads %> 条已通过 · <%= totals.pending_ads %> 条待审</small></div>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><div><p class="eyebrow">SPEND TREND</p><h3>近 7 日消耗</h3></div><span class="panel-note">含 CPM 曝光与 CPC 点击</span></div>
+    <div class="bar-chart tall">
+      <% daily.forEach(d => { const h = Math.max(4, Math.round((d.spend_micros || 0) / maxSpend * 100)); %>
+        <div class="bar-col"><div class="bar-value"><%= (d.spend_micros / 1000000).toFixed(0) %></div><div class="bar-track"><div class="bar-fill" style="height:<%= h %>%"></div></div><div class="bar-label"><%= fmt.dayLabel(d.day) %></div></div>
+      <% }) %>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><p class="eyebrow">CAMPAIGNS</p><h3>广告计划</h3></div><a class="text-link" href="/advertiser/campaigns">全部 →</a></div>
+    <% if (!campaigns.length) { %><div class="empty-state"><b>还没有广告计划</b><span>先建预算，再挂素材。</span><a class="btn btn-primary" href="/advertiser/campaigns">新建计划</a></div><% } else { %>
+    <table class="data-table"><thead><tr><th>计划</th><th>状态</th><th>消耗</th><th>曝光</th></tr></thead><tbody>
+      <% campaigns.slice(0, 5).forEach(c => { %><tr><td><strong><%= c.name %></strong><small class="cell-sub"><%= fmt.moneyFromCents(c.budget_cents) %> 预算</small></td><td><span class="pill pill-<%= c.status %>"><%= statusText[c.status] || c.status %></span></td><td><%= fmt.moneyFromMicros(c.spend_micros) %></td><td><%= fmt.compactNumber(c.impressions) %></td></tr><% }) %>
+    </tbody></table>
+    <% } %>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><div><p class="eyebrow">CREATIVES</p><h3>广告素材</h3></div><a class="text-link" href="/advertiser/ads">全部 →</a></div>
+  <% if (!ads.length) { %><div class="empty-state"><b>还没有广告素材</b><span>创建一条素材，提交平台审核。</span><a class="btn btn-primary" href="/advertiser/ads/new">新建广告</a></div><% } else { %>
+  <table class="data-table">
+    <thead><tr><th>素材</th><th>状态</th><th>计费</th><th>曝光</th><th>点击</th><th>消耗</th><th>CTR</th></tr></thead>
+    <tbody>
+    <% ads.slice(0, 8).forEach(a => { %>
+      <tr>
+        <td><div class="ad-cell"><img src="<%= a.image_url || '/assets/ads/placeholder.svg' %>" alt=""><div><strong><%= a.headline %></strong><small class="cell-sub"><%= a.category %> · <%= a.campaign_name %></small></div></div></td>
+        <td><span class="pill pill-<%= a.status %>"><%= statusText[a.status] || a.status %></span><% if (a.reject_reason) { %><small class="reject-note"><%= a.reject_reason %></small><% } %></td>
+        <td><%= a.billing_mode.toUpperCase() %> · ¥<%= (a.bid_cents / 100).toFixed(2) %></td>
+        <td><%= fmt.compactNumber(a.impressions) %></td>
+        <td><%= fmt.compactNumber(a.clicks) %></td>
+        <td><%= fmt.moneyFromMicros(a.spend_micros) %></td>
+        <td><%= fmt.percent(a.clicks, a.impressions) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>

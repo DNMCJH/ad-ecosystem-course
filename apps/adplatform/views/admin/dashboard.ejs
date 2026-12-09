@@ -1,0 +1,86 @@
+<%
+  const advCount = summary.members.filter(m => m.type === 'advertiser').reduce((s, m) => s + m.n, 0);
+  const pubCount = summary.members.filter(m => m.type === 'publisher').reduce((s, m) => s + m.n, 0);
+  const approved = summary.ads.filter(a => a.status === 'approved').reduce((s, a) => s + a.n, 0);
+  const totalSpend = summary.totals.spend_micros || 0;
+  const maxSpend = Math.max(1, ...summary.daily.map(d => d.spend_micros || 0));
+%>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">PLATFORM OVERVIEW</p>
+    <h2>生态在今天发生了什么</h2>
+    <p class="muted">会员、广告、兴趣与结算，四个数字先看全局。</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-ghost" href="/admin/review">处理待审 <b><%= summary.review %></b></a>
+    <a class="btn btn-primary" href="/admin/members">管理会员</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><span>电商 + 媒体会员</span><strong><%= advCount + pubCount %></strong><small><%= advCount %> 广告主 / <%= pubCount %> 媒体</small></div>
+  <div class="stat-card accent"><span>累计曝光</span><strong><%= fmt.compactNumber(summary.totals.impressions) %></strong><small>点击 <%= fmt.compactNumber(summary.totals.clicks) %> · CTR <%= fmt.percent(summary.totals.clicks, summary.totals.impressions) %></small></div>
+  <div class="stat-card"><span>累计消耗</span><strong><%= fmt.moneyFromMicros(totalSpend) %></strong><small>平台分账 <%= fmt.moneyFromMicros(summary.totals.platform_micros) %></small></div>
+  <div class="stat-card"><span>今日消耗</span><strong><%= fmt.moneyFromMicros(summary.today.spend_micros) %></strong><small>今日曝光 <%= fmt.compactNumber(summary.today.impressions) %></small></div>
+  <div class="stat-card"><span>在投广告</span><strong><%= approved %></strong><small>待审核 <%= summary.review %> 条</small></div>
+  <div class="stat-card"><span>请求 / 曝光率</span><strong><%= fmt.percent(summary.totals.impressions, summary.totals.requests, 1) %></strong><small>总请求 <%= fmt.compactNumber(summary.totals.requests) %></small></div>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><div><p class="eyebrow">LAST 7 DAYS</p><h3>近 7 日消耗</h3></div><span class="panel-note">按请求时间归集</span></div>
+    <div class="bar-chart tall">
+      <% summary.daily.forEach(d => { const h = Math.max(4, Math.round((d.spend_micros || 0) / maxSpend * 100)); %>
+        <div class="bar-col">
+          <div class="bar-value"><%= (d.spend_micros / 1000000).toFixed(0) %></div>
+          <div class="bar-track"><div class="bar-fill" style="height:<%= h %>%"></div></div>
+          <div class="bar-label"><%= fmt.dayLabel(d.day) %></div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><p class="eyebrow">REVIEW QUEUE</p><h3>待审核广告</h3></div><a class="text-link" href="/admin/review">全部 →</a></div>
+    <% const pending = summary.recentRequests.filter(r => r.status === 'served').slice(0, 0); %>
+    <% if (summary.review === 0) { %>
+      <div class="empty-state"><b>审核队列已清空</b><span>新提交的广告会出现在这里。</span></div>
+    <% } else { %>
+      <div class="queue-list">
+        <% summary.ads.filter(a => a.status === 'pending').length ? '' : '' %>
+        <a class="queue-row" href="/admin/review"><span class="queue-dot"></span><div><strong>有 <%= summary.review %> 条广告等待处理</strong><small>审核通过后才会进入投放池</small></div><span>→</span></a>
+      </div>
+    <% } %>
+    <div class="mini-metrics">
+      <div><span>已通过</span><b><%= approved %></b></div>
+      <div><span>已驳回</span><b><%= summary.ads.filter(a => a.status === 'rejected').reduce((s,a)=>s+a.n,0) %></b></div>
+      <div><span>推荐匹配</span><b>兴趣优先</b></div>
+    </div>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><div><p class="eyebrow">TOP CAMPAIGNS</p><h3>消耗最高计划</h3></div><a class="text-link" href="/admin/campaigns">全部 →</a></div>
+    <table class="data-table">
+      <thead><tr><th>计划</th><th>广告主</th><th>曝光</th><th>消耗</th></tr></thead>
+      <tbody>
+      <% summary.topCampaigns.forEach(c => { %>
+        <tr><td><strong><%= c.name %></strong><small class="cell-sub"><%= statusText[c.status] || c.status %></small></td><td><%= c.member_name %></td><td><%= fmt.compactNumber(c.impressions) %></td><td><%= fmt.moneyFromMicros(c.spend_micros) %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><p class="eyebrow">LIVE REQUESTS</p><h3>最近广告请求</h3></div><span class="live-dot"></span></div>
+    <table class="data-table">
+      <thead><tr><th>媒体</th><th>用户</th><th>广告</th><th>状态</th></tr></thead>
+      <tbody>
+      <% summary.recentRequests.forEach(r => { %>
+        <tr><td><%= r.site_name %></td><td><code><%= r.uid %></code></td><td class="truncate"><%= r.headline %></td><td><span class="pill pill-<%= r.status %>"><%= statusText[r.status] || r.status %></span></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </section>
+</div>

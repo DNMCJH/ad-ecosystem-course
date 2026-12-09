@@ -1,0 +1,14 @@
+<section class="auth-page container retail-auth">
+  <div class="auth-card">
+    <h1>创建商城账号</h1>
+
+    <% if (err) { %><div class="form-error"><%= err %></div><% } %>
+    <form method="post" action="/register" class="stack-form">
+      <label>账号<input name="username" placeholder="3-20 位字母 / 数字 / 下划线" required></label>
+      <label>昵称<input name="display_name" placeholder="媒体站会显示这个名字"></label>
+      <label>密码<input name="password" type="password" placeholder="至少 6 位" required></label>
+      <button class="btn btn-primary btn-block">注册并登录</button>
+    </form>
+    <p class="auth-switch">已经有账号？<a href="/login">直接登录</a></p>
+  </div>
+</section>

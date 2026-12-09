@@ -1,0 +1,56 @@
+<%
+  const category = categories.find(item => item.name === product.category);
+  const image = productImage(product.image);
+  const tags = product.tags.split(/[,，]/).map(tag => tag.trim()).filter(Boolean);
+%>
+<div class="container retail-detail-page">
+  <nav class="retail-crumb" aria-label="面包屑">
+    <a href="/">商城首页</a><span aria-hidden="true">›</span>
+    <% if (category) { %><a href="/category/<%= category.slug %>"><%= category.name %></a><span aria-hidden="true">›</span><% } %>
+    <span aria-current="page"><%= product.name %></span>
+  </nav>
+
+  <section class="retail-detail" aria-labelledby="product-title">
+    <figure class="retail-product-photo">
+      <img src="<%= image %>" alt="<%= product.name %>" fetchpriority="high" decoding="async">
+      <% if (image !== product.image || image === '/img/products/xinghai-mic.webp') { %><figcaption>商品展示配图</figcaption><% } %>
+    </figure>
+    <div class="retail-product-info detail-info">
+      <p class="retail-brand-name"><%= product.brand %></p>
+      <h1 id="product-title"><%= product.name %></h1>
+      <p class="retail-product-sub"><%= product.subtitle %></p>
+      <div class="retail-product-meta">
+        <% if (product.reviews > 0) { %><span class="retail-score"><span aria-hidden="true">★</span> <b><%= product.rating %></b> · <%= product.reviews.toLocaleString('zh-CN') %> 条评价</span><% } %>
+        <span><%= product.stock > 0 ? '库存 ' + product.stock + ' 件' : '暂时缺货' %></span>
+      </div>
+      <div class="retail-price-panel">
+        <span>售价</span><strong><%= money(product.price_cents) %></strong>
+        <% if (product.original_price_cents > product.price_cents) { %><s><%= money(product.original_price_cents) %></s><% } %>
+      </div>
+      <div class="retail-product-about">
+        <h2>商品介绍</h2>
+        <p><%= product.description %></p>
+        <% if (tags.length) { %><div class="retail-product-tags"><% tags.forEach(tag => { %><a href="/search?q=<%= encodeURIComponent(tag) %>"><%= tag %></a><% }) %></div><% } %>
+      </div>
+      <div class="retail-product-demo<%= fromDemo ? ' from-comparison' : '' %>">
+        <div>
+          <span class="browse-status<%= sync.ok ? '' : ' is-failed' %>"><%= sync.ok ? '浏览已实时同步到广告平台' : '平台同步暂时失败' %></span>
+          <small>访客 <code><%= viewer.uid %></code></small>
+          <% if (!sync.ok) { %><small>商城已保存这次浏览。</small><% } %>
+        </div>
+        <a class="feature-link" href="/demo">查看投放对照 <span aria-hidden="true">→</span></a>
+        <div class="retail-media-links">
+          <a href="/go/news" target="_blank" rel="noopener">晨报广告 <span aria-hidden="true">↗</span></a>
+          <a href="/go/social" target="_blank" rel="noopener">微光广告 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <% if (related.length) { %>
+  <section class="retail-collection">
+    <header class="retail-section-head"><div><h2>同类商品</h2></div></header>
+    <div class="retail-grid"><% related.forEach(product => { %><%- include('partials/product-card', { product }) %><% }) %></div>
+  </section>
+  <% } %>
+</div>

@@ -1,0 +1,54 @@
+验证环境 2026-12-01，Node.js 24.14.1，四站均从测试副本启动
+
+$ npm run smoke
+
+PASS 商城消费者 alice 登录
+PASS 商品浏览写入 shop.db 并实时上报平台
+PASS 商城身份令牌 -> 晨报，兴趣定向广告
+PASS 媒体曝光 / 点击回传与 CPM/CPC 扣费（重复事件不重复计费）
+PASS 同一 event_id 重复上报只记一次权重
+PASS 只有电商会员可以上报浏览事件
+PASS CPC 点击计费 1,800,000 micros，70/30 分账正确
+PASS 同一身份进入第二个媒体站，广告仍匹配
+PASS 新访客从普通广告切换为「把春天装进取景框」，两家媒体一致
+PASS 新访客从普通广告切换为「今晚，去跑一条新路线」，两家媒体一致
+PASS 商家从商城提交广告，平台状态为待审核
+PASS 管理员审核通过广告
+PASS 清理验收广告数据
+PASS 四套数据库隔离校验
+
+SMOKE PASSED: 14 checks
+
+$ npm run verify
+
+PASS shop         shop.db         ad_submissions, browse_events, categories, products, users
+PASS adplatform   adplatform.db   ad_requests, ads, audit_log, campaigns, ledger, members, slots, track_events, user_interest, user_profiles, users
+PASS news         news.db         ad_events, ad_requests, articles
+PASS social       social.db       ad_events, ad_requests, posts
+PASS 四个站点使用四个不同的数据库文件，未发现跨站表。
+
+Edge 浏览器核对
+
+PASS 摄影和跑步分别使用新访客，同一访客浏览前后，两家媒体首个相应广告位均从普通投放切换到兴趣匹配。
+PASS 微光未滚到广告或短暂滚过时未扣费，广告可见一秒后产生曝光并扣费。
+PASS 相机广告点击回到商品页，广告主消耗 12000 micros，媒体获得 8400 micros，平台获得 3600 micros。
+PASS 从商城进入管理员登录后仍能直达同一访客的后台明细，按请求编号核对金额。
+PASS 广告投放商、晨报运营、微光运营的登录入口到达对应工作台。
+PASS 390px 宽度下查看四站首页、商城投放对照及商品详情，无页面横向溢出与可见图片加载失败。
+
+商城与晨报版面更新复验
+
+PASS 测试副本通过 14 项端到端用例。精读数据保存在晨报自己的 SQLite。
+PASS 913×617 下，投放对照页首屏可见媒体入口、两件商品和访客记录。
+PASS 逐段对照 EIA 和 NASA 的来源页，三篇共 8 段英文选文与原文一致。
+PASS 英文、中英对照、中文三种阅读模式可切换，切换时正文广告请求编号保持一致。
+PASS 390px 下，商城首页、投放对照、晨报首页和精读页均无横向溢出。
+
+2026-12-02 广告生态链复验
+
+SMOKE PASSED: 17 checks
+PASS 同一条新广告待审时不投放，审核后晨报和微光均命中；曝光、点击、三方分账可按请求查询。
+PASS 1 元测试计划扣完即结束，新请求不再返回该素材。
+PASS 广告主只看自家广告媒体汇总；其他广告的跟踪页返回 404，管理员页返回 403。
+PASS 四个容器各只挂载一个不同的数据卷，根文件系统只读，非 root 运行。商城、晨报和微光每站分别通过其网络与平台相连。
+PASS 在容器版用 Edge 浏览器完成商家提交、审核前对照、批准、两站实际曝光、点击跳回商品和交易账目核对。

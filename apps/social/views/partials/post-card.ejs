@@ -1,0 +1,15 @@
+<article class="post-card" id="post-<%= post.id %>">
+  <div class="post-head">
+    <span class="avatar" style="background:<%= post.avatar_color %>"><%= post.author.slice(0,1) %></span>
+    <div class="post-author"><b><%= post.author %></b><span><%= post.handle %> · <%= timeAgo(post.created_at) %></span></div>
+    <% if (post.tag) { %><a class="post-tag" href="/topic/<%= encodeURIComponent(post.tag) %>">#<%= post.tag %></a><% } %>
+  </div>
+  <p class="post-text"><%= post.content %></p>
+  <% if (post.image) { %><div class="post-image"><img src="<%= editorialImage(post.image) %>" alt="" loading="lazy"></div><% } %>
+  <div class="post-actions">
+    <form method="post" action="/post/<%= post.id %>/like"><button class="action-btn"><span>♡</span><%= post.likes %></button></form>
+    <span class="action-btn" aria-label="<%= post.comments %> 条评论"><span aria-hidden="true">◌</span><%= post.comments %></span>
+    <span class="action-btn" aria-label="<%= post.reposts %> 次转发"><span aria-hidden="true">↻</span><%= post.reposts %></span>
+    <span class="post-time"><%= formatDate(post.created_at) %></span>
+  </div>
+</article>

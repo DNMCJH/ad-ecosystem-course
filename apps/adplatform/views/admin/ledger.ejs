@@ -1,0 +1,32 @@
+<%
+  const debit = rows.filter(r => r.entry_type === 'advertiser_debit').reduce((s, r) => s + r.amount_micros, 0);
+  const pub = rows.filter(r => r.entry_type === 'publisher_credit').reduce((s, r) => s + r.amount_micros, 0);
+  const plat = rows.filter(r => r.entry_type === 'platform_credit').reduce((s, r) => s + r.amount_micros, 0);
+%>
+<div class="page-head">
+  <div><p class="eyebrow">SETTLEMENT</p><h2>结算流水</h2><p class="muted">每次曝光 / 点击触发的三方分账。广告主扣款 = 媒体 70% + 平台 30%。</p></div>
+</div>
+
+<div class="stat-grid three">
+  <div class="stat-card"><span>广告主扣款</span><strong><%= fmt.moneyFromMicros(debit) %></strong><small>最近 <%= rows.length %> 条</small></div>
+  <div class="stat-card accent"><span>媒体分账</span><strong><%= fmt.moneyFromMicros(pub) %></strong><small>70% 分成</small></div>
+  <div class="stat-card"><span>平台收入</span><strong><%= fmt.moneyFromMicros(plat) %></strong><small>30% 分成</small></div>
+</div>
+
+<div class="panel">
+  <table class="data-table">
+    <thead><tr><th>时间</th><th>广告</th><th>用户</th><th>事件</th><th>分账方</th><th>金额</th></tr></thead>
+    <tbody>
+    <% rows.forEach(r => { %>
+      <tr>
+        <td><%= fmt.shortDate(r.created_at) %></td>
+        <td class="truncate"><%= r.headline %></td>
+        <td><code><%= r.uid %></code></td>
+        <td><%= r.event_type === 'click' ? '点击' : '曝光' %></td>
+        <td><% if (r.entry_type === 'advertiser_debit') { %>广告主扣款<% } else if (r.entry_type === 'publisher_credit') { %>媒体分账<% } else { %>平台分账<% } %></td>
+        <td class="<%= r.entry_type === 'advertiser_debit' ? 'money-out' : 'money-in' %>"><%= r.entry_type === 'advertiser_debit' ? '−' : '+' %><%= fmt.moneyFromMicros(r.amount_micros) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>

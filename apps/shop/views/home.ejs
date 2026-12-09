@@ -1,0 +1,68 @@
+<%
+  const feature = products.find(product => product.id === 1) || products[0];
+  const isSeedCamera = feature && feature.name === '星海 X1 微单相机' && productImage(feature.image) === '/img/products/x1-camera.webp';
+  const picks = products.filter(product => product.id !== feature?.id && [2, 8].includes(product.id));
+  const categoryExamples = { digital: '相机 / 音频', sports: '跑鞋 / 露营', living: '咖啡 / 香薰', beauty: '护肤', books: '摄影 / 艺术' };
+%>
+<div class="container retail-home">
+  <% if (feature) { %>
+  <div class="retail-showcase<%= picks.length ? '' : ' showcase-wide' %>">
+    <nav class="shop-departments" aria-label="商品分类">
+      <h2>全部分类</h2>
+      <% categories.forEach(category => { %>
+      <a href="/category/<%= category.slug %>">
+        <strong><%= category.name %></strong>
+        <% if (categoryExamples[category.slug]) { %><small><%= categoryExamples[category.slug] %></small><% } %>
+        <span aria-hidden="true">›</span>
+      </a>
+      <% }) %>
+    </nav>
+    <section class="retail-feature" aria-labelledby="feature-title">
+      <img class="feature-photo<%= isSeedCamera ? ' feature-camera' : '' %>" src="<%= isSeedCamera ? '/img/products/x1-feature.webp' : productImage(feature.image) %>" alt="" fetchpriority="high" decoding="async">
+      <div class="feature-copy">
+        <p><%= feature.category %>精选</p>
+        <h1 id="feature-title"><% if (isSeedCamera) { %>星海 X1 <br class="feature-name-break">微单相机<% } else { %><%= feature.name %><% } %></h1>
+        <div class="feature-subtitle"><%= feature.subtitle %></div>
+        <div class="feature-price"><strong><%= money(feature.price_cents) %></strong><% if (feature.original_price_cents > feature.price_cents) { %><s><%= money(feature.original_price_cents) %></s><% } %></div>
+        <a class="feature-link" href="/product/<%= feature.id %>">查看商品 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <% if (picks.length) { %>
+    <section class="retail-picks" aria-label="精选商品">
+      <% picks.forEach(product => { %>
+      <a class="retail-pick" href="/product/<%= product.id %>">
+        <div><small><%= product.category %></small><strong><%= product.name %></strong><b><%= money(product.price_cents) %></b></div>
+        <img src="<%= productImage(product.image) %>" alt="" decoding="async">
+      </a>
+      <% }) %>
+    </section>
+    <% } %>
+  </div>
+  <% } %>
+
+  <section class="retail-collection" id="collection" aria-labelledby="collection-heading">
+    <header class="retail-section-head">
+      <div><% if (feature) { %><h2 id="collection-heading">全部商品</h2><% } else { %><h1 id="collection-heading">全部商品</h1><% } %><span><%= products.length %> 件</span></div>
+      <% if (products.length) { %><a href="/search?sort=price">按价格浏览 <span aria-hidden="true">→</span></a><% } %>
+    </header>
+    <% if (products.length) { %>
+      <div class="retail-grid">
+        <% products.forEach(product => { %><%- include('partials/product-card', { product }) %><% }) %>
+      </div>
+    <% } else { %><p class="retail-empty">商家还未上架商品。</p><% } %>
+  </section>
+
+  <% if (history.length) { %>
+  <section class="retail-collection">
+    <header class="retail-section-head"><div><h2>最近浏览</h2></div></header>
+    <div class="retail-history">
+      <% history.forEach(product => { %>
+      <a href="/product/<%= product.id %>">
+        <img src="<%= productImage(product.image) %>" alt="" loading="lazy" decoding="async">
+        <span><strong><%= product.name %></strong><small><%= money(product.price_cents) %></small></span>
+      </a>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+</div>

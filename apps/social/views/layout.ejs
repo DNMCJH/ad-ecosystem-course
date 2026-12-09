@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/social.css">
+  <link rel="stylesheet" href="/css/feed.css">
+</head>
+<body>
+<header class="topnav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="brand-symbol" aria-hidden="true">✦</span><strong>微光</strong></a>
+    <a class="header-about" href="/#trends">热门话题</a>
+    <div class="nav-actions">
+      <a class="nav-shop" href="<%= shopUrl %>/demo">投放对照 ↗</a>
+      <a class="compose-btn" href="/#composer">发布</a>
+      <span class="nav-avatar" title="<%= viewer.name %>"><%= viewer.name.slice(0,1) %></span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="left-rail">
+    <nav class="side-nav">
+      <a class="<%= active === 'home' ? 'is-active' : '' %>" href="/"><span>⌂</span>首页</a>
+      <a href="#trends"><span>#</span>话题</a>
+      <a href="/about"><span>?</span>广告如何找到你</a>
+      <a href="<%= shopUrl %>"><span>↗</span>回商城</a>
+    </nav>
+    <div class="identity-card">
+      <span class="eyebrow">当前身份</span>
+      <div class="identity-name"><span class="nav-avatar large"><%= viewer.name.slice(0,1) %></span><div><b><%= viewer.name %></b><small><%= viewer.uid %></small></div></div>
+      <% if (!viewer.uid.startsWith('guest_social_')) { %><a href="/logout-identity">清除身份</a><% } %>
+    </div>
+  </aside>
+
+  <main class="feed-column">
+    <% if (flash && flash.ok) { %><div class="flash flash-ok"><%= flash.ok %></div><% } %>
+    <% if (flash && flash.err) { %><div class="flash flash-err"><%= flash.err %></div><% } %>
+    <%- body %>
+  </main>
+
+  <aside class="right-rail">
+    <div class="trend-card" id="trends">
+      <div class="rail-title"><b>热门话题</b></div>
+      <div class="trend-list">
+        <% trends.forEach(topic => { %><a href="/topic/<%= encodeURIComponent(topic.tag) %>"><b>#<%= topic.tag %></b><small><%= topic.n %> 条动态</small></a><% }) %>
+      </div>
+    </div>
+    <%- include('partials/ad', { ad: typeof sideAd !== 'undefined' ? sideAd : null, variant: 'sidebar' }) %>
+
+  </aside>
+</div>
+
+<footer class="social-footer"><span>微光 · 课程项目</span></footer>
+<script src="/js/ad-visibility.js" defer></script>
+</body>
+</html>

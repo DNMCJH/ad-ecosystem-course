@@ -1,0 +1,133 @@
+[
+  {
+    "slug": "us-solar-outlook-2027",
+    "title": "太阳能将带动美国发电量增长",
+    "topic": "能源与经济",
+    "date": "2026-01-16",
+    "source": "U.S. Energy Information Administration",
+    "shortSource": "EIA",
+    "englishTitle": "Solar power generation drives electricity generation growth over the next two years",
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=67005",
+    "image": "/img/news/reading-energy.webp",
+    "credit": "太阳能设施配图 · Pexels",
+    "alt": "太阳能板",
+    "dek": "美国能源信息署预计，风电和太阳能合计占美国发电量的比重，到 2027 年将从 18% 升至约 21%。",
+    "passages": [
+      [
+        "Electricity generation by the U.S. electric power sector totaled about 4,260 billion kilowatthours (BkWh) in 2025. In our latest Short-Term Energy Outlook (STEO), we expect U.S. electricity generation will grow by 1.1% in 2026 and by 2.6% in 2027, when it reaches an annual total of 4,423 BkWh.",
+        "2025 年，美国电力部门发电量约为 4.26 万亿千瓦时。美国能源信息署在最新一期《短期能源展望》中预计，美国发电量将在 2026 年增长 1.1%，2027 年增长 2.6%，届时全年发电量将达到 4.423 万亿千瓦时。"
+      ],
+      [
+        "The three main dispatchable sources of electricity generation (natural gas, coal, and nuclear) accounted for 75% of total generation in 2025, but we expect the share of generation from these sources will fall to about 72% in 2027. We expect the combined share of generation from solar power and wind power to rise from about 18% in 2025 to about 21% in 2027.",
+        "天然气、煤炭和核能是三种主要的可调度电源，2025 年合计贡献了美国 75% 的发电量。美国能源信息署预计，这些电源的合计占比到 2027 年将降至约 72%，而太阳能和风电的合计占比预计将由 2025 年的约 18% 升至 2027 年的约 21%。"
+      ],
+      [
+        "In our STEO forecast, utility-scale solar is the fastest-growing source of electricity generation in the United States, increasing from 290 BkWh in 2025 to 424 BkWh by 2027.",
+        "按《短期能源展望》的预测，大型太阳能电站是美国发电量增长最快的电源，其发电量将从 2025 年的 2,900 亿千瓦时增至 2027 年的 4,240 亿千瓦时。"
+      ]
+    ],
+    "vocab": [
+      [
+        "account for",
+        "占总量的某一比例。后面接百分比时，不译作「解释」。"
+      ],
+      [
+        "dispatchable",
+        "可根据调度指令调整出力的。"
+      ],
+      [
+        "utility-scale",
+        "大型公用事业级的。这里与住宅屋顶光伏相区别。"
+      ]
+    ],
+    "sentence": "rise from 18% to 21% 表示占比从 18% 升到 21%，也就是增加 3 个百分点。增长量用 rise by 表达。",
+    "question": "据报道，18% 升至约 21% 的是哪项指标？试着用 The combined share of … 来回答。",
+    "answer": "The combined share of U.S. electricity generation from solar and wind is forecast to rise from about 18% in 2025 to about 21% in 2027."
+  },
+  {
+    "slug": "nasa-global-temperature-2025",
+    "title": "2025 年有多热？NASA 如何给全球气温排名",
+    "topic": "气候",
+    "date": "2026-01-14",
+    "source": "NASA · Jessica Taveau",
+    "shortSource": "NASA",
+    "englishTitle": "NASA Releases Global Temperature Data",
+    "url": "https://www.nasa.gov/news-release/nasa-releases-global-temperature-data/",
+    "image": "/img/news/reading-earth.webp",
+    "credit": "地球配图 · NASA / Apollo 17",
+    "alt": "阿波罗 17 号拍摄的地球",
+    "dek": "NASA 的分析显示，2025 年略暖于 2023 年，但差距在误差范围内。2024 年仍是有记录以来最热的一年。",
+    "passages": [
+      [
+        "Earth’s global surface temperature in 2025 was slightly warmer than 2023 – but within the margin of error: the two years are effectively tied according to an analysis by NASA scientists. Since record-keeping began in 1880, the hottest year on record remains 2024.",
+        "NASA 科学家的分析显示，2025 年全球地表温度略高于 2023 年，但差值落在误差范围内，因此两年实际上并列。自 1880 年开始记录以来，2024 年仍是最热的一年。"
+      ],
+      [
+        "Global temperatures in 2025 were cooler than 2024, with average temperatures of 2.14 degrees Fahrenheit (1.19 degrees Celsius) above the 1951 to 1980 average.",
+        "2025 年全球气温比 2024 年低，但年平均气温仍比 1951 至 1980 年的平均值高 2.14 华氏度（1.19 摄氏度）。"
+      ],
+      [
+        "The data are analyzed using methods that account for the changing distribution of temperature stations and for urban heating effects that could skew the calculations.",
+        "分析数据所用的方法考虑了测温站分布的变化，以及可能使计算结果产生偏差的城市增温效应。"
+      ]
+    ],
+    "vocab": [
+      [
+        "margin of error",
+        "误差范围。within the margin of error 指差异落在估计的误差范围内。"
+      ],
+      [
+        "effectively tied",
+        "实际上并列。effectively 在这里指「从实际判断看」。"
+      ],
+      [
+        "skew",
+        "使结果偏离。这里说的是城市增温效应可能带来的偏差。"
+      ]
+    ],
+    "sentence": "with average temperatures … above … 补充说明 2025 年的平均气温比基准期高多少。above 后面的平均值是比较基准。",
+    "question": "用英文解释 NASA 为什么把 2023 年和 2025 年视为并列。",
+    "answer": "The difference in global surface temperature between the two years was within the margin of error."
+  },
+  {
+    "slug": "webb-toi-421-b",
+    "title": "韦布望远镜看见一颗「亚海王星」的大气",
+    "topic": "太空",
+    "date": "2025-05-05",
+    "source": "NASA Webb Mission Team",
+    "shortSource": "NASA Science",
+    "englishTitle": "NASA’s Webb Lifts Veil on Common but Mysterious Type of Exoplanet",
+    "url": "https://science.nasa.gov/missions/webb/nasas-webb-lifts-veil-on-common-but-mysterious-type-of-exoplanet/",
+    "image": "/img/news/reading-webb.webp",
+    "credit": "TOI-421 b 艺术想象图 · NASA、ESA、CSA、Dani Player（STScI）",
+    "alt": "近距离绕宿主恒星运行的系外行星想象图",
+    "dek": "在 TOI-421 b 的大气中，研究人员发现了水蒸气，并从光谱推断氢含量很高。",
+    "passages": [
+      [
+        "A key finding prior to Webb was that most sub-Neptune atmospheres had flat or featureless transmission spectra.",
+        "在韦布望远镜投入使用前，一项关键发现是，多数亚海王星大气的透射光谱趋于平坦，缺少可辨认的特征。"
+      ],
+      [
+        "The team found water vapor in the planet’s atmosphere, as well as tentative signatures of carbon monoxide and sulfur dioxide. Then there are molecules they didn’t detect, such as methane and carbon dioxide. From the data, they can also infer that a large amount of hydrogen is in TOI-421 b’s atmosphere.",
+        "团队在这颗行星的大气中发现了水蒸气，还发现了一氧化碳和二氧化硫的初步迹象。他们未探测到甲烷、二氧化碳等分子。根据这些数据，他们还推断 TOI-421 b 的大气中含有大量氢。"
+      ]
+    ],
+    "vocab": [
+      [
+        "transmission spectrum",
+        "透射光谱。行星从恒星前方经过时，可通过不同波长的吸收差异研究行星大气。"
+      ],
+      [
+        "tentative signatures",
+        "初步迹象，表示证据尚不足以确认存在。"
+      ],
+      [
+        "infer from",
+        "根据证据推断。from 后面接推断的依据。"
+      ]
+    ],
+    "sentence": "as well as 把「发现水蒸气」和「发现初步迹象」连在一起。tentative 只修饰后者，区分两类证据的强度。",
+    "question": "原文如何区分已发现、仍待确认和未探测到的分子？试着用三个动词复述。",
+    "answer": "The team found water vapor, reported tentative signatures of carbon monoxide and sulfur dioxide, and did not detect methane or carbon dioxide."
+  }
+]

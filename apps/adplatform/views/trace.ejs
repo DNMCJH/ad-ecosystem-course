@@ -1,0 +1,48 @@
+<div class="page-head">
+  <div><h2><%= trace.ad.headline %></h2><p class="muted"><%= trace.ad.advertiser_name %> / <%= trace.ad.campaign_name %> / 素材 #<%= trace.ad.id %></p></div>
+  <a class="btn btn-ghost" href="<%= user.role === 'admin' ? '/admin/ad-traces' : '/advertiser/ads' %>">返回广告列表</a>
+</div>
+
+<section class="panel" aria-label="广告生命周期">
+  <dl class="meta-grid chain-summary">
+    <div><dt>商家提交</dt><dd><%= fmt.shortDate(trace.ad.created_at) %></dd></div>
+    <div><dt>平台审核</dt><dd><%= statusText[trace.ad.status] %><% if (trace.ad.reviewed_at) { %> · <%= fmt.shortDate(trace.ad.reviewed_at) %><% } %></dd></div>
+    <div><dt>投放计划</dt><dd><%= statusText[trace.ad.campaign_status] %> · <%= trace.ad.billing_mode.toUpperCase() %></dd></div>
+    <div><dt>计划已用预算</dt><dd><%= fmt.moneyFromMicros(trace.ad.spent_micros, 6) %> / <%= fmt.moneyFromCents(trace.ad.budget_cents) %></dd></div>
+  </dl>
+  <% if (trace.ad.reject_reason) { %><p class="muted">驳回原因：<%= trace.ad.reject_reason %></p><% } %>
+  <% if (user.role === 'admin' && trace.ad.status === 'pending') { %><p><a href="/admin/review">进入审核队列 ↗</a></p><% } %>
+</section>
+
+<section class="panel delivery-panel">
+  <div class="panel-head"><h3>媒体投放汇总</h3></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">媒体</th><th scope="col">广告返回</th><th scope="col">曝光</th><th scope="col">点击</th><th scope="col">广告主消耗</th></tr></thead>
+    <tbody><% trace.sites.forEach(site => { %>
+      <tr><td><%= site.name %></td><td><%= site.requests %></td><td><%= site.impressions %></td><td><%= site.clicks %></td><td><%= fmt.moneyFromMicros(site.spent, 6) %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+</section>
+
+<% if (trace.deliveries) { %>
+<section class="panel delivery-panel">
+  <div class="panel-head"><h3>逐次投放与三方账目</h3><span class="panel-note">最近 30 次</span></div>
+  <% if (!trace.deliveries.length) { %><p class="muted">这条广告还没有投放记录。</p><% } else { %>
+  <div class="table-wrap"><table class="data-table delivery-table">
+    <thead><tr><th scope="col">请求</th><th scope="col">媒体与选择原因</th><th scope="col">曝光与点击</th><th scope="col">广告主扣款</th><th scope="col">媒体入账</th><th scope="col">平台入账</th></tr></thead>
+    <tbody>
+    <% trace.deliveries.forEach(row => { %>
+      <tr data-chain-request="<%= row.request_id %>">
+        <td><code title="<%= row.request_id %>"><%= row.request_id.slice(0, 8) %></code><small><%= fmt.shortDate(row.created_at) %></small></td>
+        <td><strong><%= row.media %></strong><small><%= row.slot %> · <%= row.reason %></small><small><a href="/admin/interests/<%= encodeURIComponent(row.uid) %>">查看访客兴趣</a></small></td>
+        <td><small>曝光 <%= fmt.shortDate(row.impressed_at) %></small><small>点击 <%= fmt.shortDate(row.clicked_at) %></small></td>
+        <td class="delivery-amount"><%= fmt.moneyFromMicros(row.debit, 6) %></td>
+        <td class="delivery-amount"><%= fmt.moneyFromMicros(row.publisher_credit, 6) %></td>
+        <td class="delivery-amount"><%= fmt.moneyFromMicros(row.platform_credit, 6) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<% } %>

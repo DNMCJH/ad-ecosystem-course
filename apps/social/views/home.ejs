@@ -1,0 +1,20 @@
+<section class="feed-head">
+  <h1>发现</h1>
+  <p>按发布时间排序</p>
+</section>
+
+<section class="composer" id="composer">
+  <span class="avatar" style="background:#e8e2d8"><%= viewer.name.slice(0,1) %></span>
+  <form method="post" action="/post">
+    <textarea name="content" rows="1" maxlength="500" placeholder="分享一件今天发生的小事" aria-label="帖子内容" required></textarea>
+    <div class="composer-bottom"><span>公开 · 所有人可见</span><button class="btn-publish">发布</button></div>
+  </form>
+</section>
+
+<div class="feed">
+  <% feed.forEach(item => { %>
+    <% if (item.type === 'post') { %><%- include('partials/post-card', { post: item.post }) %><% } else { %><%- include('partials/ad', { ad: item.ad, variant: 'feed' }) %><% } %>
+  <% }) %>
+</div>
+
+<div class="feed-end"><span></span>已显示全部动态<span></span></div>

@@ -1,0 +1,94 @@
+<%
+  const latest = views[0];
+  const inDemo = viewer.name === '体验访客' && !user;
+  const servedSlots = (comparison || []).filter(slot => slot.ordinary && slot.personalized);
+  const changedCount = servedSlots.filter(slot => slot.ordinary.id !== slot.personalized.id).length;
+%>
+<section class="container comparison">
+  <header class="compare-heading">
+    <div>
+      <h1>投放对照</h1>
+      <p>打开一件商品，再回到这里看浏览兴趣如何影响媒体网站的广告。</p>
+    </div>
+    <% if (user) { %><form action="/logout" method="post"><button class="btn btn-line" type="submit">退出商城账号</button></form>
+    <% } else { %><form action="/demo/start" method="post"><button class="btn btn-line" type="submit"><%= inDemo ? '换一个访客' : '用新访客开始' %></button></form><% } %>
+  </header>
+
+  <section class="compare-shopping" aria-labelledby="compare-shopping-title">
+    <div class="compare-shopping-intro">
+      <h2 id="compare-shopping-title">浏览商品</h2>
+      <% if (latest) { %>
+        <p><%= latest.synced ? '已上报兴趣' : '仅保存在商城' %> · <strong><%= latest.name %></strong></p>
+      <% } else { %><p>当前访客没有商品浏览记录</p><% } %>
+    </div>
+    <div class="demo-products compare-products" <% if (products.length > 3) { %>data-extra-product<% } %>>
+      <% products.forEach(product => { %>
+      <a href="/product/<%= product.id %>?from=demo" <%= latest?.product_id === product.id ? 'data-recent-view' : '' %>>
+        <img src="<%= productImage(product.image) %>" alt="">
+        <span><b><%= product.name %></b><small><%= product.category %> · <%= product.tags.split(/[,，]/)[0] %></small></span>
+        <span aria-hidden="true" class="compare-arrow">↗</span>
+      </a>
+      <% }) %>
+      <% if (!products.length) { %><a href="/#collection">前往商品列表</a><% } %>
+    </div>
+  </section>
+
+  <section class="compare-results" aria-labelledby="compare-results-title">
+    <div class="compare-results-head">
+      <div>
+        <h2 id="compare-results-title">媒体广告预览</h2>
+        <p>在相同版位和预算下，比较计入浏览兴趣前后的排序结果。</p>
+      </div>
+      <a href="/demo" class="compare-refresh">刷新预览 <span aria-hidden="true">↻</span></a>
+    </div>
+    <% if (!comparison) { %><p class="compare-unavailable" role="status">广告平台暂时没有响应，请稍后刷新。</p><% } %>
+    <% if (servedSlots.length) { %>
+      <p class="compare-outcome"<% if (changedCount) { %> data-changed<% } %>>
+        <% if (changedCount) { %><strong><%= changedCount %> 个广告位会换一条广告</strong><% } else { %>两种排序目前选到了相同的广告<% } %>
+      </p>
+    <% } %>
+    <div class="compare-result-labels" aria-hidden="true"><span></span><b>只看出价</b><b>计入浏览兴趣</b></div>
+    <% const mediaSites = [
+      {key: 'news', code: 'news_home_top', name: '晨报', slot: '首页横幅'},
+      {key: 'social', code: 'social_feed_1', name: '微光', slot: '信息流第二条'},
+    ];
+    if (talentDemo) mediaSites.push({key: 'talent', code: 'talent_interview_demo', name: 'Talent Agent', slot: '模拟面试示例'});
+    %>
+    <% mediaSites.forEach(site => { const preview = comparison?.find(slot => slot.code === site.code); %>
+      <section class="compare-result demo-media-links" data-preview-slot="<%= site.code %>" aria-label="<%= site.name %>广告">
+        <div class="compare-media">
+          <div><h3><%= site.name %></h3><p><%= site.slot %></p></div>
+          <% if (site.key === 'talent') { %>
+          <div class="compare-partner">
+            <a href="<%= talentDemo.url %>?mode=ordinary">看普通投放</a>
+            <% if (!user) { %><form action="/go/talent" method="post"><button type="submit" title="仅提供当前匿名访客编号，授权有效期两分钟">授权匿名访客并前往</button></form><% } %>
+          </div>
+          <% } else { %>
+          <a href="/go/<%= site.key %>" target="_blank" rel="noopener">去<%= site.name %>看 <span aria-hidden="true">↗</span></a>
+          <% } %>
+        </div>
+        <% const samples = [
+          {key:'ordinary', label:'只看出价', ad:preview?.ordinary},
+          {key:'personalized', label:'计入浏览兴趣', ad:preview?.personalized},
+        ]; %>
+        <% samples.forEach(sample => { %>
+          <div class="compare-example" role="group" aria-label="<%= sample.label %>" data-preview-mode="<%= sample.key %>" <%= sample.ad?.matched ? 'data-match' : '' %> <% if (sample.ad) { %>data-preview-ad="<%= sample.ad.id %>"<% } %>>
+            <span class="compare-mobile-label" aria-hidden="true"><%= sample.label %></span>
+            <% if (sample.ad) { %>
+              <% if (sample.ad.image_url) { %><img src="<%= sample.ad.image_url %>" alt=""><% } %>
+              <div class="compare-ad-copy">
+                <small><%= sample.ad.category %></small><b><%= sample.ad.headline %></b>
+                <p><%= sample.key === 'ordinary' ? '按等效出价排序' : sample.ad.reason %></p>
+              </div>
+            <% } else { %><p class="compare-empty"><%= !comparison ? '等待平台返回' : preview?.available ? '暂无符合条件的广告' : '广告位当前不可用' %></p><% } %>
+          </div>
+        <% }) %>
+      </section>
+    <% }) %>
+  </section>
+
+  <footer class="compare-session">
+    <div><span>访客</span> <code data-demo-uid><%= viewer.uid %></code></div>
+    <a href="<%= traceUrl %>" target="_blank" rel="noopener">核对实际投放与结算 <span aria-hidden="true">↗</span></a>
+  </footer>
+</section>

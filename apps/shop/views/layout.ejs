@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/shop.css">
+  <link rel="stylesheet" href="/css/retail.css">
+  <link rel="stylesheet" href="/css/experience.css">
+</head>
+<body<% if (active === "demo") { %> class="demo-page"<% } %>>
+<header class="site-header">
+  <div class="shop-utility">
+    <nav class="container utility-nav" aria-label="站点导航">
+      <a href="<%= user?.role === 'merchant' ? '/merchant' : '/login' %>">商家中心</a>
+      <div class="utility-right">
+        <% if (user) { %>
+          <span class="utility-user"><%= user.display_name %></span>
+          <form method="post" action="/logout"><button type="submit">退出</button></form>
+        <% } else { %>
+          <a href="/login">登录</a><a href="/register">注册</a>
+        <% } %>
+      </div>
+    </nav>
+  </div>
+  <div class="container retail-header">
+    <a class="shop-brand" href="/" aria-label="星海商城首页">
+      <span class="brand-tile" aria-hidden="true"></span>
+      <span class="wordmark"><strong>星海商城</strong><small lang="en">XINGHAI MARKET</small></span>
+    </a>
+    <div class="search-area">
+      <form class="retail-search" action="/search" method="get" role="search">
+        <span class="retail-search-icon" aria-hidden="true"></span>
+        <input name="q" type="search" value="<%= typeof query === 'string' ? query : '' %>" placeholder="搜索商品、品牌或关键词" aria-label="搜索商品" maxlength="100">
+        <button type="submit">搜索</button>
+      </form>
+      <div class="search-popular" aria-label="常用搜索">
+        <% ['相机', '耳机', ...(talentDemo ? ['麦克风'] : []), '跑鞋', '手冲咖啡', '露营'].forEach(term => { %>
+          <a href="/search?q=<%= encodeURIComponent(term) %>"><%= term %></a>
+        <% }) %>
+      </div>
+    </div>
+    <nav class="header-shortcut" aria-label="投放体验">
+      <a href="/demo" <%- active === 'demo' ? 'aria-current="page"' : '' %>><span>投放对照</span><span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+  <% if (active !== 'home') { %>
+  <nav class="container catalog-global-nav" aria-label="商城分类">
+    <a href="/">商城首页</a>
+    <% categories.forEach(c => { %>
+      <a href="/category/<%= c.slug %>" <%- active === c.slug ? 'aria-current="page"' : '' %>><%= c.name %></a>
+    <% }) %>
+  </nav>
+  <% } %>
+</header>
+
+<main>
+  <% if (flash?.ok) { %><div class="container flash flash-ok" role="status"><%= flash.ok %></div><% } %>
+  <% if (flash?.err) { %><div class="container flash flash-err" role="alert"><%= flash.err %></div><% } %>
+  <%- body %>
+</main>
+
+<footer class="site-footer">
+  <div class="container retail-footer">
+    <strong>星海商城</strong>
+    <div><a href="/demo">投放对照</a><a href="<%= siteUrls.platformUrl %>" target="_blank" rel="noopener">潮汐广告平台</a><a href="<%= siteUrls.newsUrl %>" target="_blank" rel="noopener">晨报</a><a href="<%= siteUrls.socialUrl %>" target="_blank" rel="noopener">微光</a></div>
+    <small>课程演示商城</small>
+  </div>
+</footer>
+<script src="/js/shop.js"></script>
+</body>
+</html>

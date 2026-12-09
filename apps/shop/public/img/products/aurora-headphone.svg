@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241b48"/><stop offset="1" stop-color="#0b0816"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#a99aff" stop-opacity=".5"/><stop offset="1" stop-color="#a99aff" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#bg)"/><rect width="1000" height="1000" fill="url(#grid)"/>
+  <circle cx="760" cy="280" r="380" fill="url(#glow)"/>
+  <g transform="translate(250 230)">
+      <path d="M100 380C85 150 280 40 430 95C565 144 620 285 595 445" fill="none" stroke="#ded9ff" stroke-width="40" stroke-linecap="round"/>
+      <rect x="56" y="345" width="132" height="240" rx="65" fill="#b7adff"/>
+      <rect x="535" y="345" width="132" height="240" rx="65" fill="#b7adff"/>
+      <rect x="82" y="380" width="80" height="170" rx="40" fill="#2b2452"/>
+      <rect x="561" y="380" width="80" height="170" rx="40" fill="#2b2452"/>
+      <circle cx="370" cy="250" r="4" fill="#a99aff"/><circle cx="398" cy="222" r="3" fill="#a99aff"/>
+      <text x="245" y="470" fill="#a99aff" font-family="Arial" font-size="18" letter-spacing="5">AURORA</text>
+    </g>
+  <text x="58" y="78" fill="#fff" fill-opacity=".5" font-family="Arial" font-size="13" letter-spacing="4">XINGHAI SELECT</text>
+</svg>

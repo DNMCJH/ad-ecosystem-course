@@ -1,0 +1,34 @@
+<div class="page-head">
+  <div><p class="eyebrow">NEW CREATIVE</p><h2>新建广告</h2><p class="muted">提交后状态为「待审核」，管理员通过后自动进入投放池。</p></div>
+  <div class="head-actions"><a class="btn btn-ghost" href="/advertiser/ads">← 返回素材</a></div>
+</div>
+
+<div class="grid-2 align-start">
+  <section class="panel">
+    <form method="post" action="/advertiser/ads" class="stack-form">
+      <label>所属计划<select name="campaign_id" required><% campaigns.forEach(c => { %><option value="<%= c.id %>" <%= String(presetCampaign) === String(c.id) ? 'selected' : '' %>><%= c.name %>（预算 <%= fmt.moneyFromCents(c.budget_cents) %>）</option><% }) %></select></label>
+      <label>广告标题<input name="headline" placeholder="一句话说清卖点" required></label>
+      <label>广告描述<textarea name="description" rows="3" placeholder="补充利益点，媒体卡片会展示"></textarea></label>
+      <div class="field-row">
+        <label>类目<input name="category" placeholder="数码 / 运动 / 家居" required></label>
+        <label>标签<input name="tags" placeholder="摄影,旅行,相机"></label>
+      </div>
+      <label>图片 URL<input name="image_url" placeholder="/assets/ads/x1-camera.svg 或 https://..."></label>
+      <label>落地页<input name="landing_url" placeholder="http://127.0.0.1:3001/product/1" required></label>
+      <div class="field-row">
+        <label>计费方式<select name="billing_mode"><option value="cpm">CPM · 千次曝光</option><option value="cpc">CPC · 单次点击</option></select></label>
+        <label>出价（元）<input name="bid_yuan" type="number" min="0.01" step="0.01" value="8.00" required></label>
+      </div>
+      <button class="btn btn-primary">提交审核</button>
+    </form>
+  </section>
+
+  <section class="panel preview-panel">
+    <div class="panel-head"><div><p class="eyebrow">PREVIEW</p><h3>媒体卡片预览</h3></div><span class="ad-flag">AD</span></div>
+    <div class="ad-preview">
+      <div class="ad-preview-img"><img src="/assets/ads/x1-camera.svg" alt=""></div>
+      <div class="ad-preview-body"><span class="advertiser-line">星海数码 · 广告</span><h3>把春天装进取景框</h3><p>星海 X1 微单相机，轻至 399g，五轴防抖。</p><span class="cta-line">了解详情 →</span></div>
+    </div>
+    <div class="callout">精准投放依据用户在商城的浏览类目与标签。出价越高、匹配越强，越容易在媒体版位胜出。</div>
+  </section>
+</div>

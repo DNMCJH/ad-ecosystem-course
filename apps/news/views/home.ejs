@@ -1,0 +1,37 @@
+<% if (featured) { %>
+<section class="issue-lead" aria-labelledby="issue-title">
+  <div class="issue-lead-copy">
+    <% if (featured.reading) { %>
+    <div class="issue-meta"><span><%= featured.reading.topic %></span><span><%= featured.reading.shortSource %> · <%= featured.reading.date %></span></div>
+    <% } else { %><div class="issue-meta"><span>课程演示文章</span></div><% } %>
+    <h1 id="issue-title"><a href="/article/<%= featured.slug %>"><%= featured.title %></a></h1>
+    <p><%= featured.dek %></p>
+    <a class="issue-read" href="/article/<%= featured.slug %>"><%= featured.reading ? '读英文选段' : '阅读文章' %> <span aria-hidden="true">↗</span></a>
+  </div>
+  <% if (featured.image) { %>
+  <a class="issue-cover" href="/article/<%= featured.slug %>" aria-label="<%= featured.title %>"><img src="<%= editorialImage(featured.image) %>" alt="" fetchpriority="high"></a>
+  <% } %>
+</section>
+<% } else { %><p class="reading-dek">暂无文章。</p><% } %>
+
+<% if (topAd?.ad) { %><div class="issue-ad"><%- include('partials/ad', { ad: topAd, variant: 'leaderboard' }) %></div><% } %>
+
+<div class="issue-columns" id="reading">
+  <section aria-labelledby="issue-readings">
+    <h2 class="issue-section-title" id="issue-readings">外刊精读</h2>
+    <div class="issue-stories">
+      <% rest.forEach(article => { %>
+      <article class="issue-story">
+        <a class="issue-story-image" href="/article/<%= article.slug %>" aria-label="<%= article.title %>"><img src="<%= article.image %>" alt="" loading="lazy"></a>
+        <div>
+          <div class="issue-meta"><span><%= article.reading.topic %></span><span><%= article.reading.shortSource %> · <%= article.reading.date %></span></div>
+          <h3><a href="/article/<%= article.slug %>"><%= article.title %></a></h3>
+          <p><%= article.dek %></p>
+        </div>
+      </article>
+      <% }) %>
+      <% if (!rest.length && featured?.reading) { %><a href="/category/外刊精读">查看全部精读</a><% } %>
+    </div>
+  </section>
+  <aside class="issue-side"><%- include('partials/ad', { ad: sideAd, variant: 'sidebar' }) %></aside>
+</div>

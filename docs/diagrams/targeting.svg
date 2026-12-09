@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3b4a62"/></marker>
+    <style>
+      .box { fill:#fff; stroke:#cfd7e4; stroke-width:2.5; }
+      .num { fill:#3568ff; }
+      .n { font-family:Arial,sans-serif; fill:#fff; font-size:15px; font-weight:700; }
+      .t { font-family:'Microsoft YaHei',sans-serif; fill:#111c30; font-size:18px; font-weight:700; }
+      .s { font-family:'Microsoft YaHei',sans-serif; fill:#5b697e; font-size:14px; }
+      .title { font-family:'Microsoft YaHei',sans-serif; fill:#111c30; font-size:27px; font-weight:700; }
+    </style>
+  </defs>
+  <rect width="1000" height="520" fill="#fbfaf7"/>
+  <text x="32" y="45" class="title">一次「精准」的完整链路</text>
+  <text x="32" y="72" class="s">浏览事件 → 兴趣权重 → 广告请求 → 候选排序 → 媒体渲染 → 曝光/点击 → 分账</text>
+
+  <!-- top row 1-4 -->
+  <g>
+    <rect x="28" y="112" width="200" height="112" rx="14" class="box"/>
+    <circle cx="52" cy="138" r="15" class="num"/><text x="52" y="143" text-anchor="middle" class="n">1</text>
+    <text x="76" y="144" class="t">商品页浏览</text>
+    <text x="44" y="178" class="s">alice 打开 X1</text>
+    <text x="44" y="202" class="s">生成 event_id</text>
+  </g>
+  <path d="M228 168 H264" stroke="#3b4a62" stroke-width="2.5" marker-end="url(#a)"/>
+  <g>
+    <rect x="264" y="112" width="200" height="112" rx="14" class="box"/>
+    <circle cx="288" cy="138" r="15" class="num"/><text x="288" y="143" text-anchor="middle" class="n">2</text>
+    <text x="312" y="144" class="t">上报平台</text>
+    <text x="280" y="178" class="s">track/view</text>
+    <text x="280" y="202" class="s">partner HMAC</text>
+  </g>
+  <path d="M464 168 H500" stroke="#3b4a62" stroke-width="2.5" marker-end="url(#a)"/>
+  <g>
+    <rect x="500" y="112" width="200" height="112" rx="14" class="box"/>
+    <circle cx="524" cy="138" r="15" class="num"/><text x="524" y="143" text-anchor="middle" class="n">3</text>
+    <text x="548" y="144" class="t">兴趣权重</text>
+    <text x="516" y="178" class="s">类目 +3 / 标签 +1</text>
+    <text x="516" y="202" class="s">user_interest</text>
+  </g>
+  <path d="M700 168 H736" stroke="#3b4a62" stroke-width="2.5" marker-end="url(#a)"/>
+  <g>
+    <rect x="736" y="112" width="236" height="112" rx="14" class="box" style="stroke:#3568ff;stroke-width:3"/>
+    <circle cx="760" cy="138" r="15" class="num"/><text x="760" y="143" text-anchor="middle" class="n">4</text>
+    <text x="784" y="144" class="t">媒体请求广告</text>
+    <text x="752" y="178" class="s">site_key + uid + slot</text>
+    <text x="752" y="202" class="s">按 uid 取兴趣</text>
+  </g>
+
+  <!-- down from 4 to 5 -->
+  <path d="M854 224 V282 H838" fill="none" stroke="#3b4a62" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- bottom row 5-8 right to left -->
+  <g>
+    <rect x="736" y="282" width="236" height="112" rx="14" class="box"/>
+    <circle cx="760" cy="308" r="15" class="num"/><text x="760" y="313" text-anchor="middle" class="n">5</text>
+    <text x="784" y="314" class="t">打分与选择</text>
+    <text x="752" y="348" class="s">类目 &gt; 标签 &gt; eCPM</text>
+    <text x="752" y="372" class="s">写 ad_requests</text>
+  </g>
+  <path d="M736 338 H700" stroke="#3b4a62" stroke-width="2.5" marker-end="url(#a)"/>
+  <g>
+    <rect x="500" y="282" width="200" height="112" rx="14" class="box"/>
+    <circle cx="524" cy="308" r="15" class="num"/><text x="524" y="313" text-anchor="middle" class="n">6</text>
+    <text x="548" y="314" class="t">媒体渲染</text>
+    <text x="516" y="348" class="s">素材 + 推荐原因</text>
+    <text x="516" y="372" class="s">可见一秒 / 点击</text>
+  </g>
+  <path d="M500 338 H464" stroke="#3b4a62" stroke-width="2.5" marker-end="url(#a)"/>
+  <g>
+    <rect x="264" y="282" width="200" height="112" rx="14" class="box"/>
+    <circle cx="288" cy="308" r="15" class="num"/><text x="288" y="313" text-anchor="middle" class="n">7</text>
+    <text x="312" y="314" class="t">回传</text>
+    <text x="280" y="348" class="s">曝光 / 点击</text>
+    <text x="280" y="372" class="s">媒体签名上报</text>
+  </g>
+  <path d="M264 338 H228" stroke="#3b4a62" stroke-width="2.5" marker-end="url(#a)"/>
+  <g>
+    <rect x="28" y="282" width="200" height="112" rx="14" class="box"/>
+    <circle cx="52" cy="308" r="15" class="num"/><text x="52" y="313" text-anchor="middle" class="n">8</text>
+    <text x="76" y="314" class="t">计费分账</text>
+    <text x="44" y="348" class="s">CPM / CPC</text>
+    <text x="44" y="372" class="s">70% 媒体 / 30% 平台</text>
+  </g>
+
+  <rect x="28" y="436" width="944" height="46" rx="7" fill="#eef3ff" stroke="#d8e2ff"/>
+  <text x="46" y="464" class="s" fill="#2d4f9a">排序分 = 1,000,000 × 兴趣命中 + 10,000 × 类目权重 + 1,000 × 标签权重 + eCPM 排序值；无兴趣命中时按 eCPM 兜底。</text>
+</svg>

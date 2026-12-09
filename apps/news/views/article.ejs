@@ -1,0 +1,32 @@
+<div class="article-shell">
+  <article class="article-main">
+    <div class="article-kicker"><a href="/category/<%= article.category %>"><%= article.category %></a><span>/</span><span><%= formatDate(article.published_at) %></span></div>
+    <h1><%= article.title %></h1>
+    <p class="article-dek"><%= article.dek %></p>
+    <div class="article-byline"><span class="byline-avatar"><%= article.author.slice(0,1) %></span><div><b><%= article.author %></b><small>课程演示文章</small></div><span class="byline-rule"></span><small>阅读约 7 分钟</small></div>
+    <figure class="article-hero"><img src="<%= editorialImage(article.image) %>" alt="<%= article.title %>"><figcaption><%= article.dek %></figcaption></figure>
+    <div class="article-body">
+      <% const paragraphs = article.body.split('\n\n'); paragraphs.forEach((p, i) => { %>
+        <p class="<%= i === 0 ? 'dropcap' : '' %>"><%= p %></p>
+        <% if (i === 1) { %><%- include('partials/ad', { ad: inlineAd, variant: 'inline' }) %><% } %>
+      <% }) %>
+    </div>
+    <div class="article-tags"><span>栏目</span><b><%= article.category %></b><span>标签</span><b><%= article.author %></b><b>城市观察</b></div>
+    <div class="article-end"><span>□</span> 本文完</div>
+  </article>
+
+  <aside class="article-side">
+    <%- include('partials/ad', { ad: sideAd, variant: 'sidebar' }) %>
+    <div class="side-heading"><span>热门阅读</span><small>MOST READ</small></div>
+    <div class="popular-list">
+      <% popular.forEach((a, i) => { %><a href="/article/<%= a.slug %>"><b>0<%= i + 1 %></b><span><%= a.title %></span></a><% }) %>
+    </div>
+  </aside>
+</div>
+
+<section class="related-section">
+  <div class="section-head"><h2>继续读</h2><span>RELATED STORIES</span></div>
+  <div class="story-grid three">
+    <% related.forEach(a => { %><article class="story-card"><a class="story-image" href="/article/<%= a.slug %>"><img src="<%= editorialImage(a.image) %>" alt=""></a><span class="section-label"><%= a.category %></span><h3><a href="/article/<%= a.slug %>"><%= a.title %></a></h3><p><%= a.dek %></p></article><% }) %>
+  </div>
+</section>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/platform.css">
+  <link rel="stylesheet" href="/css/deliveries.css">
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <section class="auth-brand">
+      <div class="auth-logo" aria-hidden="true"><span>T</span></div>
+      <p class="eyebrow">TIDE AD PLATFORM</p>
+      <h1>潮汐广告平台</h1>
+      <p class="auth-lede">审核广告素材，按用户兴趣投放，跟踪每次曝光和点击。</p>
+      <div class="auth-points">
+        <div><b>商家</b><span>创建投放计划，查看预算与消耗</span></div>
+        <div><b>媒体</b><span>管理广告位，查看曝光与收益</span></div>
+        <div><b>平台</b><span>审核素材，维护兴趣档案与结算记录</span></div>
+      </div>
+      <div class="auth-sites">
+        <a href="<%= shopUrl %>/demo">返回商城投放对照 ↗</a>
+      </div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-panel-inner">
+        <h2><%= next ? '登录后查看投放记录' : '登录工作台' %></h2>
+        <% if (err) { %><div class="flash flash-err" role="alert"><%= err %></div><% } %>
+        <% if (ok) { %><div class="flash flash-ok" role="status"><%= ok %></div><% } %>
+        <form method="post" action="/login" class="stack-form">
+          <input type="hidden" name="next" value="<%= next %>">
+          <label>账号<input name="username" autocomplete="username" required></label>
+          <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="btn btn-primary btn-block">登录 <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="demo-box">
+          <p>演示账号</p>
+          <% const roles = [
+            ['admin', 'admin123', '平台管理员', '审核与结算'],
+            ['advertiser', 'demo123', '广告投放商', '投放与预算'],
+            ['news_pub', 'demo123', '晨报运营', '广告位与收益'],
+            ['social_pub', 'demo123', '微光运营', '广告位与收益'],
+          ];
+          if (showTalentDemoRole) roles.push(['talent_pub', 'demo123', 'Talent Agent 运营', '广告位与收益']);
+          %>
+          <% roles.filter(([username]) => !next || username === 'admin').forEach(([username, password, name, description]) => { %>
+          <form method="post" action="/login" class="demo-role">
+            <input type="hidden" name="next" value="<%= next %>">
+            <input type="hidden" name="username" value="<%= username %>">
+            <input type="hidden" name="password" value="<%= password %>">
+            <button type="submit">以<%= name %>身份试用 <small><%= description %> ↗</small></button>
+          </form>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

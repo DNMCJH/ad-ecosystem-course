@@ -1,0 +1,12 @@
+<div class="about-page">
+  <p class="eyebrow">WHY THIS AD</p>
+  <h1>广告如何找到你</h1>
+  <p class="about-lede">晨报不读取星海商城的数据库。你在商城浏览商品后，商城把浏览事件上报给潮汐广告平台；你带着签名身份进入晨报，晨报再带着这个身份向平台请求广告。</p>
+  <div class="flow-grid">
+    <div><span>01</span><b>商城浏览</b><p>星海商城写入本地 browse_events，并通过 partner_key + HMAC 调平台 /api/track/view。</p></div>
+    <div><span>02</span><b>身份令牌</b><p>商城签发包含 uid 的 HMAC 令牌，晨报 /bridge 验签后写入自己的 cookie。</p></div>
+    <div><span>03</span><b>媒体请求</b><p>晨报用 site_key + HMAC 请求 /api/ads/request，平台按兴趣权重选广告。</p></div>
+    <div><span>04</span><b>曝光回传</b><p>广告至少一半面积进入视野并停留一秒，晨报就会上报曝光。点击广告也会单独上报。</p></div>
+  </div>
+  <div class="about-note"><b>当前身份</b><code><%= viewer.uid %></code><p>如果你的兴趣还没有同步，回商城随便看两件商品，再通过商品页的「去晨报」回来。</p><a class="btn" href="<%= shopUrl %>">去星海商城 →</a></div>
+</div>

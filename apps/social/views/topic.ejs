@@ -1,0 +1,11 @@
+<section class="topic-head">
+  <a class="back-link" href="/">← 返回信息流</a>
+  <p class="eyebrow">TOPIC</p>
+  <h1>#<%= tag %></h1>
+  <p><%= count %> 条微光 · 来自不同的人</p>
+</section>
+<div class="feed">
+  <% feed.forEach(item => { %>
+    <% if (item.type === 'post') { %><%- include('partials/post-card', { post: item.post }) %><% } else { %><%- include('partials/ad', { ad: item.ad, variant: 'feed' }) %><% } %>
+  <% }) %>
+</div>

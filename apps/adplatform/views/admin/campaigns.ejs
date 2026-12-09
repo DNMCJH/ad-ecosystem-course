@@ -1,0 +1,22 @@
+<div class="page-head">
+  <div><p class="eyebrow">ALL CAMPAIGNS</p><h2>全部投放</h2><p class="muted">按预算与实际消耗查看每个计划的生命周期。</p></div>
+</div>
+
+<div class="panel">
+  <table class="data-table">
+    <thead><tr><th>计划</th><th>广告主</th><th>状态</th><th>预算 / 消耗</th><th>曝光</th><th>广告数</th><th>操作</th></tr></thead>
+    <tbody>
+    <% campaigns.forEach(c => { const pct = Math.min(100, Math.round((c.spend_micros || 0) / Math.max(1, c.budget_cents * 10000) * 100)); %>
+      <tr>
+        <td><strong><%= c.name %></strong><small class="cell-sub">#<%= c.id %> · <%= fmt.shortDate(c.created_at) %></small></td>
+        <td><%= c.member_name %></td>
+        <td><span class="pill pill-<%= c.status %>"><%= statusText[c.status] || c.status %></span></td>
+        <td><div class="budget-line"><span><%= fmt.moneyFromMicros(c.spend_micros) %> / <%= fmt.moneyFromCents(c.budget_cents) %></span><b><%= pct %>%</b></div><div class="progress"><span style="width:<%= pct %>%"></span></div></td>
+        <td><%= fmt.compactNumber(c.impressions) %></td>
+        <td><%= c.ad_count %></td>
+        <td><form method="post" action="/admin/campaigns/<%= c.id %>/status" class="inline-form"><select name="status"><option value="active" <%= c.status === 'active' ? 'selected' : '' %>>投放</option><option value="paused" <%= c.status === 'paused' ? 'selected' : '' %>>暂停</option><option value="ended" <%= c.status === 'ended' ? 'selected' : '' %>>结束</option></select><button class="btn btn-small btn-ghost">更新</button></form></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>

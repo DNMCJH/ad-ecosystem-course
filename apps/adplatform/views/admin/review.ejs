@@ -1,0 +1,46 @@
+<div class="page-head">
+  <div><p class="eyebrow">AD REVIEW</p><h2>广告审核</h2><p class="muted">先看素材，再看预算与落地页。审核通过的广告才有资格投放。</p></div>
+  <div class="head-actions"><span class="count-chip"><%= queue.length %> 条待处理</span></div>
+</div>
+
+<% if (!queue.length) { %>
+  <div class="empty-state large"><b>没有待审核广告</b><span>商家在商城或平台提交广告后，会进入这个队列。</span><a class="btn btn-ghost" href="/admin/campaigns">查看全部投放</a></div>
+<% } %>
+
+<div class="review-grid">
+<% queue.forEach(ad => { %>
+  <article class="review-card">
+    <div class="review-preview">
+      <img src="<%= ad.image_url || '/assets/ads/placeholder.svg' %>" alt="">
+      <span class="ad-flag">AD</span>
+    </div>
+    <div class="review-body">
+      <div class="review-top">
+        <span class="pill pill-pending">待审核</span>
+        <small><%= fmt.shortDate(ad.created_at) %></small>
+      </div>
+      <h3><a href="/admin/ad-traces/<%= ad.id %>"><%= ad.headline %> ↗</a></h3>
+      <p class="review-desc"><%= ad.description %></p>
+      <dl class="meta-grid">
+        <div><dt>广告主</dt><dd><%= ad.advertiser_name %></dd></div>
+        <div><dt>计划</dt><dd><%= ad.campaign_name %></dd></div>
+        <div><dt>类目 / 标签</dt><dd><%= ad.category %> · <%= ad.tags %></dd></div>
+        <div><dt>计费</dt><dd><%= ad.billing_mode.toUpperCase() %> · ¥<%= (ad.bid_cents / 100).toFixed(2) %></dd></div>
+        <div><dt>预算</dt><dd><%= fmt.moneyFromCents(ad.budget_cents) %></dd></div>
+        <div><dt>落地页</dt><dd class="truncate"><a href="<%= ad.landing_url %>" target="_blank" rel="noopener"><%= ad.landing_url %></a></dd></div>
+      </dl>
+      <div class="review-actions">
+        <form method="post" action="/admin/review/<%= ad.id %>">
+          <input type="hidden" name="action" value="approve">
+          <button class="btn btn-primary">通过审核</button>
+        </form>
+        <form method="post" action="/admin/review/<%= ad.id %>" class="reject-form">
+          <input type="hidden" name="action" value="reject">
+          <input name="reason" placeholder="驳回原因（可选）">
+          <button class="btn btn-danger-ghost">驳回</button>
+        </form>
+      </div>
+    </div>
+  </article>
+<% }) %>
+</div>

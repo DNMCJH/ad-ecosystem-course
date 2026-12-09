@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5e4937"/><stop offset="1" stop-color="#241a13"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e3c28f" stop-opacity=".45"/><stop offset="1" stop-color="#e3c28f" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/><rect width="1200" height="800" fill="url(#grid)"/>
+  <circle cx="880" cy="250" r="420" fill="url(#glow)"/>
+  <g transform="translate(170 180)">
+      <path d="M0 440H860" stroke="#e3c28f" stroke-width="2" opacity=".4"/>
+      <path d="M100 440V230L430 80L760 230V440Z" fill="#d8c4a5"/>
+      <path d="M160 440V260H700V440Z" fill="#2f251c"/>
+      <g fill="#e3c28f"><rect x="210" y="290" width="80" height="150" fill="#c9b18e"/><rect x="330" y="290" width="80" height="150" fill="#c9b18e"/><rect x="450" y="290" width="80" height="150" fill="#c9b18e"/><rect x="570" y="290" width="80" height="150" fill="#c9b18e"/></g>
+      <circle cx="430" cy="150" r="28" fill="none" stroke="#e3c28f" stroke-width="2"/>
+      <path d="M390 180H470" stroke="#e3c28f" stroke-width="2"/>
+      <rect x="360" y="350" width="140" height="90" fill="#1a1310" opacity=".8"/>
+      <path d="M380 420L410 380L440 400L470 370L500 420Z" fill="#e3c28f" opacity=".4"/>
+    </g>
+  <text x="62" y="78" fill="#fff" fill-opacity=".45" font-family="Arial" font-size="12" letter-spacing="4">CULTURE / SLOW LOOKING</text>
+  <text x="62" y="730" fill="#fff" font-family="'Microsoft YaHei', sans-serif" font-size="42" font-weight="700" letter-spacing="-1">重新学习看一件东西</text>
+  <text x="1120" y="752" fill="#fff" fill-opacity=".35" font-family="Arial" font-size="11" text-anchor="end" letter-spacing="2">MORNING POST / 2026</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17132e"/><stop offset="1" stop-color="#090711"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8b7bff" stop-opacity=".55"/><stop offset="1" stop-color="#8b7bff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0V56" fill="none" stroke="#ffffff" stroke-opacity=".055"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <circle cx="920" cy="250" r="420" fill="url(#glow)"/>
+  <g transform="translate(690 160)">
+      <path d="M90 330C80 120 260 34 400 80C530 123 590 250 566 400" fill="none" stroke="#ded9ff" stroke-width="34" stroke-linecap="round"/>
+      <rect x="48" y="300" width="118" height="210" rx="58" fill="#b7adff"/>
+      <rect x="494" y="300" width="118" height="210" rx="58" fill="#b7adff"/>
+      <rect x="72" y="330" width="70" height="150" rx="34" fill="#2b2452"/>
+      <rect x="518" y="330" width="70" height="150" rx="34" fill="#2b2452"/>
+      <circle cx="330" cy="230" r="3" fill="#8b7bff"/><circle cx="355" cy="205" r="2" fill="#8b7bff"/>
+    </g>
+  <text x="72" y="86" fill="#ffffff" fill-opacity=".58" font-family="Arial, sans-serif" font-size="15" letter-spacing="4">AURORA / SILENCE ENGINE</text>
+  <text x="1128" y="748" fill="#ffffff" fill-opacity=".38" font-family="Arial, sans-serif" font-size="13" text-anchor="end" letter-spacing="2">TIDE / CREATIVE</text>
+</svg>

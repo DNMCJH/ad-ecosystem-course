@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d3c2c"/><stop offset="1" stop-color="#1a120c"/></linearGradient><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e9c68f" stop-opacity=".4"/><stop offset="1" stop-color="#e9c68f" stop-opacity="0"/></radialGradient><pattern id="g" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern></defs>
+  <rect width="1200" height="675" fill="url(#bg)"/><rect width="1200" height="675" fill="url(#g)"/><circle cx="900" cy="240" r="360" fill="url(#glow)"/>
+  <g transform="translate(370 170) rotate(-6)"><rect x="0" y="90" width="460" height="300" rx="34" fill="#d9c9ab"/><rect x="28" y="66" width="130" height="48" rx="14" fill="#b9a385"/><circle cx="300" cy="240" r="120" fill="#2b241b"/><circle cx="300" cy="240" r="90" fill="#6a5a45"/><circle cx="300" cy="240" r="60" fill="#16110c"/><circle cx="275" cy="215" r="15" fill="#e9c68f" opacity=".7"/><circle cx="405" cy="140" r="12" fill="#9e3d2f"/></g>
+  <text x="45" y="610" fill="#fff" fill-opacity=".55" font-family="'Microsoft YaHei',sans-serif" font-size="18" letter-spacing="2">慢一点，才记得住当时的光。</text>
+</svg>

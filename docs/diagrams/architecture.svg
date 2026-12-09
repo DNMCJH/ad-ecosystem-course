@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3b4a62"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3568ff"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b13a2f"/></marker>
+    <style>
+      .box { fill:#fff; stroke:#cfd7e4; stroke-width:2.5; }
+      .db { fill:#eef2f8; stroke:#c7d1e0; stroke-width:2; }
+      .title { font-family:'Microsoft YaHei',sans-serif; fill:#111c30; font-size:29px; font-weight:700; }
+      .sub { font-family:'Microsoft YaHei',sans-serif; fill:#69778d; font-size:15px; }
+      .name { font-family:'Microsoft YaHei',sans-serif; fill:#111c30; font-size:21px; font-weight:700; }
+      .url { font-family:Arial,sans-serif; fill:#6c7a90; font-size:14px; }
+      .body { font-family:'Microsoft YaHei',sans-serif; fill:#4b5a70; font-size:14px; }
+      .label { font-family:'Microsoft YaHei',sans-serif; fill:#34445c; font-size:14px; }
+      .dash { fill:none; stroke:#7b6752; stroke-width:2.5; stroke-dasharray:8 8; }
+    </style>
+  </defs>
+  <rect width="1000" height="700" fill="#fbfaf7"/>
+  <text x="32" y="48" class="title">四站独立部署，跨站只走 HTTP</text>
+  <text x="32" y="76" class="sub">每个站点一个进程、一个 SQLite 文件；任何站点都不打开其他站点的数据库</text>
+
+  <rect x="28" y="132" width="230" height="220" rx="16" class="box"/>
+  <text x="48" y="166" class="name">星海商城</text>
+  <text x="48" y="190" class="url">127.0.0.1:3001</text>
+  <text x="48" y="220" class="body">消费者 / 商家</text>
+  <text x="48" y="244" class="body">商品 · 浏览 · 广告提交</text>
+  <rect x="48" y="286" width="190" height="42" rx="7" class="db"/>
+  <text x="64" y="313" class="body">shop.db</text>
+
+  <rect x="340" y="110" width="330" height="300" rx="20" class="box" style="stroke:#3568ff;stroke-width:3.5"/>
+  <text x="362" y="148" class="name">潮汐广告平台</text>
+  <text x="362" y="174" class="url">127.0.0.1:3002</text>
+  <text x="362" y="206" class="body">管理员 · 投放商 · 媒体</text>
+  <text x="362" y="232" class="body">会员 / 审核 / 兴趣档案</text>
+  <text x="362" y="258" class="body">选广告 / CPM·CPC / 三方分账</text>
+  <rect x="362" y="292" width="286" height="48" rx="7" class="db"/>
+  <text x="378" y="322" class="body">adplatform.db</text>
+  <text x="362" y="368" class="body" fill="#6c7a90">站点密钥 + HMAC 认证</text>
+
+  <rect x="728" y="86" width="244" height="210" rx="16" class="box"/>
+  <text x="748" y="120" class="name">晨报</text>
+  <text x="748" y="144" class="url">127.0.0.1:3003</text>
+  <text x="748" y="174" class="body">新闻 / 文章页广告</text>
+
+  <rect x="748" y="230" width="204" height="42" rx="7" class="db"/>
+  <text x="764" y="257" class="body">news.db</text>
+
+  <rect x="728" y="378" width="244" height="210" rx="16" class="box"/>
+  <text x="748" y="412" class="name">微光</text>
+  <text x="748" y="436" class="url">127.0.0.1:3004</text>
+  <text x="748" y="466" class="body">图文信息流广告</text>
+
+  <rect x="748" y="522" width="204" height="42" rx="7" class="db"/>
+  <text x="764" y="549" class="body">social.db</text>
+
+  <path d="M258 220 H336" fill="none" stroke="#3568ff" stroke-width="3" marker-end="url(#ab)"/>
+  <text x="264" y="208" class="label" fill="#3568ff">事件 / 广告</text>
+  <text x="264" y="250" class="label" fill="#3568ff">HMAC</text>
+  <path d="M336 270 H262" fill="none" stroke="#3b4a62" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="264" y="294" class="label">审核 / 数据</text>
+
+  <path d="M670 195 H724" fill="none" stroke="#b13a2f" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="674" y="182" class="label" fill="#b13a2f">请求</text>
+  <path d="M724 248 H674" fill="none" stroke="#3b4a62" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="676" y="273" class="label">回传</text>
+
+  <path d="M670 410 H724" fill="none" stroke="#b13a2f" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="674" y="397" class="label" fill="#b13a2f">请求</text>
+  <path d="M724 465 H674" fill="none" stroke="#3b4a62" stroke-width="2.2" marker-end="url(#a)"/>
+  <text x="676" y="490" class="label">回传</text>
+
+  <path d="M142 132 C300 100 760 96 850 82" class="dash" marker-end="url(#a)"/>
+  <path d="M142 352 C420 620 660 610 850 380" class="dash" marker-end="url(#a)"/>
+  <text x="360" y="604" class="label" fill="#7b6752">同一 uid 进入第二个媒体站</text>
+
+  <rect x="28" y="640" width="944" height="42" rx="7" fill="#f0eee9" stroke="#ddd6ca"/>
+  <text x="46" y="666" class="label">蓝线：商家服务端 → 平台；红线：媒体 → 平台；虚线：浏览器携带身份令牌。数据库只被本站进程打开。</text>
+</svg>

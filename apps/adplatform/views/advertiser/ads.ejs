@@ -1,0 +1,27 @@
+<div class="page-head">
+  <div><p class="eyebrow">CREATIVES</p><h2>广告素材</h2><p class="muted">标题、图片、落地页与出价构成一条广告；提交后进入平台审核。</p></div>
+  <div class="head-actions"><a class="btn btn-primary" href="/advertiser/ads/new">新建广告</a></div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><div><p class="eyebrow">ALL CREATIVES</p><h3><%= ads.length %> 条素材</h3></div><span class="panel-note">审核中 / 已通过 / 已驳回</span></div>
+  <% if (!ads.length) { %><div class="empty-state"><b>还没有素材</b><span>新建一条广告，提交审核。</span><a class="btn btn-primary" href="/advertiser/ads/new">新建广告</a></div><% } else { %>
+  <table class="data-table">
+    <thead><tr><th>素材</th><th>计划</th><th>状态</th><th>计费 / 出价</th><th>曝光</th><th>点击</th><th>消耗</th><th>CTR</th></tr></thead>
+    <tbody>
+    <% ads.forEach(a => { %>
+      <tr>
+        <td><div class="ad-cell"><img src="<%= a.image_url || '/assets/ads/placeholder.svg' %>" alt=""><div><strong><a href="/advertiser/ads/<%= a.id %>/trace"><%= a.headline %> ↗</a></strong><small class="cell-sub"><%= a.category %> · <%= a.tags %></small></div></div></td>
+        <td><%= a.campaign_name %></td>
+        <td><span class="pill pill-<%= a.status %>"><%= statusText[a.status] || a.status %></span><% if (a.reject_reason) { %><small class="reject-note"><%= a.reject_reason %></small><% } %></td>
+        <td><%= a.billing_mode.toUpperCase() %> · ¥<%= (a.bid_cents / 100).toFixed(2) %></td>
+        <td><%= fmt.compactNumber(a.impressions) %></td>
+        <td><%= fmt.compactNumber(a.clicks) %></td>
+        <td><%= fmt.moneyFromMicros(a.spend_micros) %></td>
+        <td><%= fmt.percent(a.clicks, a.impressions) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>

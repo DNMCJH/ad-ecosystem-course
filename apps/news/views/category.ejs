@@ -1,0 +1,13 @@
+<%- include('partials/ad', { ad: topAd, variant: 'leaderboard' }) %>
+<div class="category-head"><p class="eyebrow">SECTION</p><h1><%= category %></h1><p><%= articles.length %> 篇<%= category === '外刊精读' ? '精读' : '演示文章' %></p></div>
+<div class="category-layout">
+  <div class="category-list">
+    <% articles.forEach((a, i) => { %>
+      <article class="category-story <%= i === 0 ? 'is-lead' : '' %>">
+        <a class="category-thumb" href="/article/<%= a.slug %>"><img src="<%= editorialImage(a.image) %>" alt=""></a>
+        <div><span class="section-label"><%= a.category %> · <%= formatDate(a.published_at) %></span><h2><a href="/article/<%= a.slug %>"><%= a.title %></a></h2><p><%= a.dek %></p><div class="story-meta"><span><%= a.author %></span></div></div>
+      </article>
+    <% }) %>
+  </div>
+  <aside class="article-side"><%- include('partials/ad', { ad: sideAd, variant: 'sidebar' }) %><div class="side-heading"><span>栏目说明</span><small>ABOUT</small></div><p class="section-note"><%= category === '外刊精读' ? '英文原文选段、中文译文、词句笔记与复述。' : '课程项目演示内容。' %></p></aside>
+</div>

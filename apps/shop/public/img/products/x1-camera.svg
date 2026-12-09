@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3a3a"/><stop offset="1" stop-color="#0b1717"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f1a35c" stop-opacity=".5"/><stop offset="1" stop-color="#f1a35c" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#bg)"/><rect width="1000" height="1000" fill="url(#grid)"/>
+  <circle cx="760" cy="280" r="380" fill="url(#glow)"/>
+  <g transform="translate(230 250) rotate(-8)">
+      <ellipse cx="280" cy="530" rx="250" ry="34" fill="#071010" opacity=".45"/>
+      <rect x="20" y="180" width="530" height="350" rx="52" fill="#e8e0cf"/>
+      <rect x="46" y="148" width="170" height="62" rx="22" fill="#cfc5b0"/>
+      <circle cx="350" cy="355" r="150" fill="#172324"/><circle cx="350" cy="355" r="118" fill="#314344"/><circle cx="350" cy="355" r="84" fill="#081011"/>
+      <circle cx="318" cy="318" r="28" fill="#f1a35c" opacity=".85"/>
+      <rect x="96" y="430" width="110" height="26" rx="13" fill="#b9ad96"/>
+      <circle cx="470" cy="238" r="15" fill="#f1a35c"/>
+      <text x="120" y="250" fill="#6e6554" font-family="Arial" font-size="22" letter-spacing="3">X1</text>
+    </g>
+  <text x="58" y="78" fill="#fff" fill-opacity=".5" font-family="Arial" font-size="13" letter-spacing="4">XINGHAI SELECT</text>
+</svg>

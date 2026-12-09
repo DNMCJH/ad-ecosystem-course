@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · 潮汐广告平台</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/platform.css">
+  <link rel="stylesheet" href="/css/deliveries.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <span class="brand-mark">T</span>
+      <span><strong>TIDE</strong><small>潮汐广告平台</small></span>
+    </a>
+    <div class="role-chip"><%= user.role === 'admin' ? '系统管理员' : user.role === 'advertiser' ? '广告投放商' : '广告位提供者' %></div>
+    <nav class="nav">
+      <% if (user.role === 'admin') { %>
+        <a class="nav-item <%= active === 'dashboard' ? 'is-active' : '' %>" href="/admin"><span class="nav-ico">◫</span>平台总览</a>
+        <a class="nav-item <%= active === 'review' ? 'is-active' : '' %>" href="/admin/review"><span class="nav-ico">◷</span>广告审核<% if (typeof reviewBadge !== 'undefined' && reviewBadge) { %><b class="nav-badge"><%= reviewBadge %></b><% } %></a>
+        <a class="nav-item <%= active === 'members' ? 'is-active' : '' %>" href="/admin/members"><span class="nav-ico">◎</span>会员管理</a>
+        <a class="nav-item <%= active === 'interests' ? 'is-active' : '' %>" href="/admin/interests"><span class="nav-ico">⌁</span>用户兴趣</a>
+        <a class="nav-item <%= active === 'campaigns' ? 'is-active' : '' %>" href="/admin/campaigns"><span class="nav-ico">▤</span>全部投放</a>
+        <a class="nav-item <%= active === 'traces' ? 'is-active' : '' %>" href="/admin/ad-traces"><span class="nav-ico">↗</span>广告链路</a>
+        <a class="nav-item <%= active === 'ledger' ? 'is-active' : '' %>" href="/admin/ledger"><span class="nav-ico">¥</span>结算流水</a>
+      <% } else if (user.role === 'advertiser') { %>
+        <a class="nav-item <%= active === 'dashboard' ? 'is-active' : '' %>" href="/advertiser"><span class="nav-ico">◫</span>投放总览</a>
+        <a class="nav-item <%= active === 'campaigns' ? 'is-active' : '' %>" href="/advertiser/campaigns"><span class="nav-ico">▤</span>广告计划</a>
+        <a class="nav-item <%= active === 'ads' ? 'is-active' : '' %>" href="/advertiser/ads"><span class="nav-ico">▧</span>广告素材</a>
+        <a class="nav-item" href="/advertiser/ads/new"><span class="nav-ico">＋</span>新建广告</a>
+      <% } else { %>
+        <a class="nav-item <%= active === 'dashboard' ? 'is-active' : '' %>" href="/publisher"><span class="nav-ico">◫</span>媒体收益</a>
+        <a class="nav-item <%= active === 'slots' ? 'is-active' : '' %>" href="/publisher/slots"><span class="nav-ico">▥</span>广告位管理</a>
+        <a class="nav-item <%= active === 'revenue' ? 'is-active' : '' %>" href="/publisher/revenue"><span class="nav-ico">¥</span>收益流水</a>
+      <% } %>
+    </nav>
+    <div class="sidebar-sites">
+      <p>生态站点</p>
+      <a href="<%= siteUrls.shopUrl %>" target="_blank" rel="noopener">星海商城 ↗</a>
+      <a href="<%= siteUrls.newsUrl %>" target="_blank" rel="noopener">晨报 ↗</a>
+      <a href="<%= siteUrls.socialUrl %>" target="_blank" rel="noopener">微光 ↗</a>
+      <% if (siteUrls.talentDemoUrl) { %><a href="<%= siteUrls.talentDemoUrl %>" target="_blank" rel="noopener">Talent Agent ↗</a><% } %>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar"><%= user.display_name.slice(0, 1) %></div>
+      <div class="sidebar-user-meta"><strong><%= user.display_name %></strong><span>@<%= user.username %></span></div>
+      <form method="post" action="/logout"><button class="icon-btn" title="退出登录">↪</button></form>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div>
+        <div class="crumb">潮汐平台 / <%= title %></div>
+        <h1><%= title %></h1>
+      </div>
+      <div class="top-actions">
+        <span class="live-dot"></span><span class="live-text">广告服务运行中</span>
+      </div>
+    </header>
+    <main class="content">
+      <% if (flash && flash.ok) { %><div class="flash flash-ok"><%= flash.ok %></div><% } %>
+      <% if (flash && flash.err) { %><div class="flash flash-err"><%= flash.err %></div><% } %>
+      <%- body %>
+    </main>
+  </div>
+</div>
+<script src="/js/app.js"></script>
+</body>
+</html>

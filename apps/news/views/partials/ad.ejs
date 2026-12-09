@@ -1,0 +1,14 @@
+<% if (typeof ad !== 'undefined' && ad && ad.ok && ad.ad) { %>
+  <aside class="ad-slot <%= variant || 'sidebar' %>" data-impression="<%= ad.impression_path %>" data-ad-match="<%= ad.match %>">
+    <div class="ad-head"><span>广告</span><small class="ad-match <%= ad.match === 'interest' ? 'targeted' : '' %>"><%= ad.match === 'interest' ? '兴趣匹配' : '普通投放' %></small><em><%= ad.ad.advertiser_name %></em></div>
+    <a class="ad-link" href="<%= ad.click_path %>" target="_blank" rel="noopener sponsored">
+      <div class="ad-image"><img src="<%= ad.ad.image_url %>" alt="" <%= variant === 'leaderboard' ? '' : 'loading=lazy' %>></div>
+      <div class="ad-copy">
+        <h3><%= ad.ad.headline %></h3>
+        <p><%= ad.ad.description %></p>
+        <span class="ad-cta">了解详情 <i aria-hidden="true">↗</i></span>
+      </div>
+    </a>
+    <details class="ad-why"><summary>为什么看到这条</summary><p><%= ad.reason %></p><small>请求编号 <code><%= ad.request_id.slice(0, 8) %></code> · <%= ad.ad.billing_mode.toUpperCase() %></small></details>
+  </aside>
+<% } %>

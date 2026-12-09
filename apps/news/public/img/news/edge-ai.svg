@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e2b27"/><stop offset="1" stop-color="#061310"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#63f0c4" stop-opacity=".45"/><stop offset="1" stop-color="#63f0c4" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/><rect width="1200" height="800" fill="url(#grid)"/>
+  <circle cx="880" cy="250" r="420" fill="url(#glow)"/>
+  <g transform="translate(620 200)">
+      <rect x="70" y="70" width="360" height="360" rx="30" fill="none" stroke="#63f0c4" stroke-width="3"/>
+      <rect x="130" y="130" width="240" height="240" rx="16" fill="#123c35"/>
+      <rect x="190" y="190" width="120" height="120" rx="8" fill="#63f0c4" opacity=".8"/>
+      <path d="M250 190V130M250 310V370M190 250H130M310 250H370" stroke="#63f0c4" stroke-width="3"/>
+      <circle cx="250" cy="250" r="18" fill="#061310"/>
+      <g stroke="#63f0c4" stroke-width="2" opacity=".45"><path d="M430 120H520M430 200H560M430 280H520M430 360H560"/></g>
+      <g fill="#63f0c4" opacity=".6"><circle cx="520" cy="120" r="5"/><circle cx="560" cy="200" r="5"/><circle cx="520" cy="280" r="5"/><circle cx="560" cy="360" r="5"/></g>
+    </g>
+  <text x="62" y="78" fill="#fff" fill-opacity=".45" font-family="Arial" font-size="12" letter-spacing="4">TECH / ON DEVICE</text>
+  <text x="62" y="730" fill="#fff" font-family="'Microsoft YaHei', sans-serif" font-size="42" font-weight="700" letter-spacing="-1">端侧推理的下一站</text>
+  <text x="1120" y="752" fill="#fff" fill-opacity=".35" font-family="Arial" font-size="11" text-anchor="end" letter-spacing="2">MORNING POST / 2026</text>
+</svg>
