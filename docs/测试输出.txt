@@ -52,3 +52,14 @@ PASS 1 元测试计划扣完即结束，新请求不再返回该素材。
 PASS 广告主只看自家广告媒体汇总；其他广告的跟踪页返回 404，管理员页返回 403。
 PASS 四个容器各只挂载一个不同的数据卷，根文件系统只读，非 root 运行。商城、晨报和微光每站分别通过其网络与平台相连。
 PASS 在容器版用 Edge 浏览器完成商家提交、审核前对照、批准、两站实际曝光、点击跳回商品和交易账目核对。
+
+2026-12-09 GitHub 提交复验
+
+PASS 全新源码副本用 Node.js 24.14.1 执行 npm ci 和 npm run seed，分别初始化四库。
+PASS npm run verify 核对四个 SQLite 文件和表归属，晨报精读表 article_readings 只在晨报库。
+SMOKE PASSED: 17 checks
+PASS 使用独立 Compose 测试项目运行 node scripts/verify-containers.js，通过四卷、三条站点网络、非 root 及只读文件系统检查。
+PASS 公开 Talent Agent 接入提交可克隆，pnpm install --frozen-lockfile 成功，模拟面试示例页响应 200。
+PASS 在 Edge 1440×960、913×617、390×844 核对五站对照以及匿名授权，示例页显示麦克风相关广告。
+PASS 实际曝光回传 204，点击跳回商城麦克风页，示例 Cookie 不随商城请求发送。
+PASS 使用管理员界面查同一请求，核对曝光、点击及广告主 ¥0.0095、媒体 ¥0.00665、平台 ¥0.00285。

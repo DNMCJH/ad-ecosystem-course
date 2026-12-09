@@ -56,6 +56,10 @@ node scripts/start-five.js ../talent-agent/frontend
 
 打开[五站投放对照](http://127.0.0.1:14101/demo)，开启新访客并浏览「星海 M1 USB 麦克风」，回到对照页点击 Talent Agent 行的「授权匿名访客并前往」。商城用 Ed25519 签发两分钟有效的匿名授权，示例页验签后用专属媒体账号请求广告。麦克风广告按 CPM ¥9.5 计费，单次有效曝光扣 ¥0.0095，媒体入账 ¥0.00665，平台入账 ¥0.00285。五站模式保留单独的本机密钥文件。[模拟面试示例](http://localhost:14105/interview-demo)
 
+![同一访客浏览麦克风后三家媒体的投放对照](docs/screenshots/final-shop-demo.png)
+
+[面试示例广告](docs/screenshots/talent-interview.png) · [平台结算记录](docs/screenshots/talent-settlement.png)
+
 ## 文档与验证
 
 - [课程项目报告](docs/项目报告.md)

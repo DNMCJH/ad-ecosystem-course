@@ -53,6 +53,10 @@ node scripts/start-five.js ../talent-agent/frontend
 
 Open the [five-site comparison](http://127.0.0.1:14101/demo). Start a fresh visitor, view the M1 USB microphone, then use **授权匿名访客并前往** in the Talent Agent row. The [interview example](http://localhost:14105/interview-demo) displays the resulting ad and reports actual impressions and clicks to Tide Ads.
 
+![Three publishers in the ad comparison after a microphone visit](docs/screenshots/final-shop-demo.png)
+
+[Interview ad](docs/screenshots/talent-interview.png) · [Settlement record](docs/screenshots/talent-settlement.png)
+
 ## Checks and documentation
 
 ```bash
