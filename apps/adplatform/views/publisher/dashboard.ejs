@@ -3,37 +3,40 @@
   const maxRev = Math.max(1, ...daily.map(d => d.spend_micros || 0));
 %>
 <div class="page-head">
-  <div><p class="eyebrow">PUBLISHER / <%= member.name %></p><h2>媒体收益</h2><p class="muted">你的站点带用户标识请求广告，平台完成匹配与计费，收益按 70% 分成。</p></div>
-  <div class="head-actions"><a class="btn btn-ghost" href="/publisher/slots">管理广告位</a><a class="btn btn-primary" href="/publisher/revenue">查看流水</a></div>
+  <div><h1>媒体收益</h1><p class="muted"><%= member.name %> · 按有效计费事件分成</p></div>
+  <div class="head-actions"><a class="btn btn-ghost" href="/publisher/slots<%= reportChannel==='live'?'':'?traffic='+reportChannel %>">管理广告位</a><a class="btn btn-primary" href="/publisher/revenue<%= reportChannel==='live'?'':'?traffic='+reportChannel %>"><%- icon('receipt',16) %>查看流水</a></div>
 </div>
 
+<%- include('../channels',{channel:reportChannel,prefix:'?',suffix:'',description:'仅统计所选来源，媒体收益按 70% 分成'}) %>
 <div class="stat-grid">
   <div class="stat-card accent"><span>累计收益</span><strong><%= fmt.moneyFromMicros(totals.revenue_micros) %></strong><small>媒体分成 70%</small></div>
   <div class="stat-card"><span>广告请求</span><strong><%= fmt.compactNumber(totals.requests) %></strong><small>曝光 <%= fmt.compactNumber(totals.impressions) %></small></div>
   <div class="stat-card"><span>点击</span><strong><%= fmt.compactNumber(totals.clicks) %></strong><small>CTR <%= ctr %></small></div>
-  <div class="stat-card"><span>eCPM</span><strong><%= totals.impressions ? fmt.moneyFromMicros(Math.round(totals.revenue_micros / totals.impressions * 1000)) : '¥0.00' %></strong><small>按媒体收益 / 曝光估算</small></div>
+  <div class="stat-card"><span>eCPM</span><strong><%= totals.impressions ? fmt.moneyFromMicros(Math.round(totals.revenue_micros / totals.impressions * 1000)) : '—' %></strong><small>每千次曝光收益</small></div>
 </div>
 
 <div class="grid-2">
   <section class="panel">
-    <div class="panel-head"><div><p class="eyebrow">REVENUE TREND</p><h3>近 7 日收益</h3></div><span class="panel-note">媒体分成</span></div>
+    <div class="panel-head"><div><h3>近 7 日收益</h3></div><span class="panel-note">媒体分成</span></div>
     <div class="bar-chart tall">
-      <% daily.forEach(d => { const h = Math.max(4, Math.round((d.spend_micros || 0) / maxRev * 100)); %>
-        <div class="bar-col"><div class="bar-value"><%= (d.spend_micros / 1000000).toFixed(2) %></div><div class="bar-track"><div class="bar-fill" style="height:<%= h %>%"></div></div><div class="bar-label"><%= fmt.dayLabel(d.day) %></div></div>
+      <% daily.forEach(d => { const h = d.spend_micros / maxRev * 100; %>
+        <div class="bar-col"><div class="bar-value"><%= fmt.moneyFromMicros(d.spend_micros).slice(1) %></div><div class="bar-track"><div class="bar-fill" style="height:<%= h %>%"></div></div><div class="bar-label"><%= fmt.dayLabel(d.day) %></div></div>
       <% }) %>
     </div>
   </section>
   <section class="panel">
-    <div class="panel-head"><div><p class="eyebrow">SLOTS</p><h3>广告位表现</h3></div><a class="text-link" href="/publisher/slots">管理 →</a></div>
+    <div class="panel-head"><div><h3>广告位表现</h3></div><a class="text-link" href="/publisher/slots<%= reportChannel==='live'?'':'?traffic='+reportChannel %>">管理 →</a></div>
     <table class="data-table"><thead><tr><th>广告位</th><th>请求</th><th>曝光</th><th>收益</th></tr></thead><tbody>
+    <% if(!slots.length){ %><tr><td colspan="4" class="table-empty">暂无广告位</td></tr><% } %>
     <% slots.forEach(s => { %><tr><td><strong><%= s.name %></strong><small class="cell-sub"><code><%= s.code %></code> · <%= s.size %></small></td><td><%= fmt.compactNumber(s.requests) %></td><td><%= fmt.compactNumber(s.impressions) %></td><td><%= fmt.moneyFromMicros(s.revenue_micros) %></td></tr><% }) %>
     </tbody></table>
   </section>
 </div>
 
 <section class="panel">
-  <div class="panel-head"><div><p class="eyebrow">RECENT REVENUE</p><h3>最近收益</h3></div><a class="text-link" href="/publisher/revenue">全部 →</a></div>
+  <div class="panel-head"><div><h3>最近收益</h3></div><a class="text-link" href="/publisher/revenue<%= reportChannel==='live'?'':'?traffic='+reportChannel %>">全部 →</a></div>
   <table class="data-table"><thead><tr><th>时间</th><th>广告</th><th>事件</th><th>收益</th></tr></thead><tbody>
-  <% ledger.slice(0, 8).forEach(l => { %><tr><td><%= fmt.shortDate(l.created_at) %></td><td class="truncate"><%= l.headline %></td><td><%= l.event_type === 'click' ? '点击' : '曝光' %></td><td class="money-in">+<%= fmt.moneyFromMicros(l.amount_micros) %></td></tr><% }) %>
+  <% if(!ledger.length){ %><tr><td colspan="4" class="table-empty">此来源暂无收益记录</td></tr><% } %>
+  <% ledger.slice(0, 8).forEach(l => { %><tr><td><%= fmt.shortDate(l.created_at) %> · <%= l.traffic==='test'?'验收':l.traffic==='simulation'?'模拟':l.traffic==='sample'?'样例':'现场' %></td><td class="truncate"><%= l.headline %></td><td><%= l.event_type === 'click' ? '点击' : '曝光' %></td><td class="money-in">+<%= fmt.moneyFromMicros(l.amount_micros) %></td></tr><% }) %>
   </tbody></table>
 </section>

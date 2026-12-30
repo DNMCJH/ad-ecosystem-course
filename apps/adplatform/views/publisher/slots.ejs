@@ -1,12 +1,14 @@
 <div class="page-head">
-  <div><p class="eyebrow">AD SLOTS</p><h2>广告位管理</h2><p class="muted">广告位属于媒体站；平台只保存版位描述与底价，素材由平台实时返回。</p></div>
+  <div><h1>广告位管理</h1><p class="muted">广告位属于媒体站；平台只保存版位描述与底价，素材由平台实时返回。</p></div>
 </div>
+<%- include('../channels',{channel:reportChannel,prefix:'?',suffix:'',description:'仅统计所选来源，媒体收益按 70% 分成'}) %>
 
 <div class="panel">
-  <div class="panel-head"><div><p class="eyebrow">YOUR INVENTORY</p><h3><%= slots.length %> 个广告位</h3></div><span class="panel-note">站点：<%= member.site_url %></span></div>
+  <div class="panel-head"><div><h3><%= slots.length %> 个广告位</h3></div><span class="panel-note">站点：<%= member.site_url %></span></div>
   <table class="data-table">
     <thead><tr><th>广告位</th><th>页面 / 尺寸</th><th>状态</th><th>请求 / 曝光</th><th>收益</th><th>底价（CPM）</th><th>操作</th></tr></thead>
     <tbody>
+    <% if(!slots.length){ %><tr><td colspan="7" class="table-empty">暂无广告位</td></tr><% } %>
     <% slots.forEach(s => { %>
       <tr>
         <td><strong><%= s.name %></strong><small class="cell-sub"><code><%= s.code %></code></small></td>
@@ -15,7 +17,7 @@
         <td><%= fmt.compactNumber(s.requests) %> / <%= fmt.compactNumber(s.impressions) %></td>
         <td><%= fmt.moneyFromMicros(s.revenue_micros) %></td>
         <td>
-          <form method="post" action="/publisher/slots/<%= s.id %>/floor" class="inline-form"><input name="floor_yuan" type="number" min="0" step="0.01" value="<%= (s.floor_cents / 100).toFixed(2) %>" class="input-compact"><button class="btn btn-small btn-ghost">保存</button></form>
+          <form method="post" action="/publisher/slots/<%= s.id %>/floor" class="inline-form"><input aria-label="<%= s.name %>的底价（元）" name="floor_yuan" type="number" min="0" step="0.01" value="<%= (s.floor_cents / 100).toFixed(2) %>" class="input-compact"><button class="btn btn-small btn-ghost">保存</button></form>
         </td>
         <td>
           <form method="post" action="/publisher/slots/<%= s.id %>/status"><input type="hidden" name="status" value="<%= s.status === 'active' ? 'inactive' : 'active' %>"><button class="btn btn-small <%= s.status === 'active' ? 'btn-danger-ghost' : 'btn-ghost' %>"><%= s.status === 'active' ? '停用' : '启用' %></button></form>
@@ -28,13 +30,13 @@
 
 <div class="grid-2">
   <section class="panel">
-    <div class="panel-head"><div><p class="eyebrow">INTEGRATION</p><h3>站点接入</h3></div></div>
+    <div class="panel-head"><div><h3>站点接入</h3></div></div>
     <p class="muted small">媒体服务器用 <code>site_key</code> + HMAC 请求广告；浏览器通过媒体站的 <code>/ad/impression/:id</code> 与 <code>/ad/click/:id</code> 回传事件。平台不读取媒体数据库。</p>
     <div class="secret-row"><span>KEY</span><code><%= member.site_key %></code><button class="copy-btn" data-copy="<%= member.site_key %>">复制</button></div>
     <div class="secret-row"><span>SECRET</span><code>••••••••••••••••（管理员可见）</code></div>
   </section>
   <section class="panel">
-    <div class="panel-head"><div><p class="eyebrow">REQUEST CONTRACT</p><h3>请求示例</h3></div></div>
+    <div class="panel-head"><div><h3>请求示例</h3></div></div>
     <pre class="code-block">GET /api/ads/request?slot=news_home_top&amp;uid=u_alice
 x-site-key: <%= member.site_key %>
 x-timestamp: 1796000000000

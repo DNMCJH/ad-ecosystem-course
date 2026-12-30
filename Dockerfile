@@ -12,6 +12,7 @@ FROM node:24.14.1-bookworm-slim
 ARG SITE
 COPY --from=dependencies /isolated/node_modules/ /opt/ecosystem/node_modules/
 WORKDIR /opt/ecosystem/apps/${SITE}
+COPY shared/ /opt/ecosystem/shared/
 COPY apps/${SITE}/ ./
 COPY scripts/container-entry.js ./
 RUN mkdir -p data && touch data/.volume && chown -R node:node data

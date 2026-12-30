@@ -4,24 +4,35 @@
   const plat = rows.filter(r => r.entry_type === 'platform_credit').reduce((s, r) => s + r.amount_micros, 0);
 %>
 <div class="page-head">
-  <div><p class="eyebrow">SETTLEMENT</p><h2>结算流水</h2><p class="muted">每次曝光 / 点击触发的三方分账。广告主扣款 = 媒体 70% + 平台 30%。</p></div>
+  <div><h1>结算流水</h1><p class="muted">每次曝光 / 点击触发的三方分账。广告主扣款 = 媒体 70% + 平台 30%。</p></div>
+  <form method="get" class="inline-form">
+    <select name="traffic" aria-label="流量来源">
+      <% for (const [k,label] of [['','全部来源'],['live','现场投放'],['simulation','模拟回放'],['test','验收测试'],['sample','初始样例']]) { %>
+        <option value="<%= k %>" <%= k===traffic?'selected':'' %>><%= label %></option>
+      <% } %>
+    </select>
+    <input name="request" aria-label="请求编号" placeholder="请求编号或前 8 位" value="<%= request %>" maxlength="64">
+    <button class="btn btn-primary">查询</button>
+    <% if (request) { %><a class="text-link" href="/admin/ledger">清除</a><% } %>
+  </form>
 </div>
 
 <div class="stat-grid three">
-  <div class="stat-card"><span>广告主扣款</span><strong><%= fmt.moneyFromMicros(debit) %></strong><small>最近 <%= rows.length %> 条</small></div>
+  <div class="stat-card"><span>广告主扣款</span><strong><%= fmt.moneyFromMicros(debit) %></strong><small>最近 <%= new Set(rows.map(r => r.request_id)).size %> 笔结算</small></div>
   <div class="stat-card accent"><span>媒体分账</span><strong><%= fmt.moneyFromMicros(pub) %></strong><small>70% 分成</small></div>
   <div class="stat-card"><span>平台收入</span><strong><%= fmt.moneyFromMicros(plat) %></strong><small>30% 分成</small></div>
 </div>
 
 <div class="panel">
+  <% if(!rows.length){ %><p>没有匹配的已结算请求。仅展示产生费用的记录。</p><% } %>
   <table class="data-table">
-    <thead><tr><th>时间</th><th>广告</th><th>用户</th><th>事件</th><th>分账方</th><th>金额</th></tr></thead>
+    <thead><tr><th>时间 / 请求编号</th><th>广告</th><th>用户</th><th>事件</th><th>分账方</th><th>金额</th></tr></thead>
     <tbody>
     <% rows.forEach(r => { %>
       <tr>
-        <td><%= fmt.shortDate(r.created_at) %></td>
+        <td><%= fmt.shortDate(r.created_at) %><small class="cell-sub"><a class="text-link" href="?request=<%= encodeURIComponent(r.request_id) %>&traffic=<%= traffic %>"><%= r.request_id.slice(0,8) %></a></small></td>
         <td class="truncate"><%= r.headline %></td>
-        <td><code><%= r.uid %></code></td>
+        <td><code><%= r.uid %></code><small class="cell-sub"><%= r.traffic==='test'?'验收':r.traffic==='simulation'?'模拟回放':r.traffic==='sample'?'初始样例':'现场投放' %></small></td>
         <td><%= r.event_type === 'click' ? '点击' : '曝光' %></td>
         <td><% if (r.entry_type === 'advertiser_debit') { %>广告主扣款<% } else if (r.entry_type === 'publisher_credit') { %>媒体分账<% } else { %>平台分账<% } %></td>
         <td class="<%= r.entry_type === 'advertiser_debit' ? 'money-out' : 'money-in' %>"><%= r.entry_type === 'advertiser_debit' ? '−' : '+' %><%= fmt.moneyFromMicros(r.amount_micros) %></td>

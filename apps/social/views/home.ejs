@@ -1,20 +1,31 @@
-<section class="feed-head">
-  <h1>发现</h1>
-  <p>按发布时间排序</p>
+<section class="feed-head" data-ad-occluder>
+  <h1 class="sr-only">发现</h1>
+  <nav class="post-order" aria-label="动态排序">
+    <% for(const [key,label] of [['recommended','推荐'],['latest','最新'],['saved','收藏']]){ %>
+      <a href="/?sort=<%= key %>" <%- mode===key?'aria-current="page"':'' %>><%= label %></a>
+    <% } %>
+  </nav>
+  <details class="feed-explain">
+    <summary aria-label="查看排序依据" title="查看排序依据"><%- icon('sliders-horizontal',17) %></summary>
+    <div class="sort-note"><b>共 <%= postCount %> 条动态</b>
+      <% if(mode==='saved'){ %>仅自己可见，最近收藏优先。
+      <% } else if(mode==='latest'){ %>按发布时间从新到旧排列。
+      <% } else if(profile.guest){ %>当前按时间排列。<a href="<%= shopUrl %>/demo">从商城授权进入</a>
+      <% } else if(profile.unavailable){ %>偏好服务暂不可用，已按时间展示。
+      <% } else if(!profile.allowed){ %>当前按时间展示。<a href="<%= shopUrl %>/privacy">管理推荐授权</a>
+      <% } else { %>结合兴趣、互动和发布时间排序。<a href="<%= shopUrl %>/privacy">管理偏好</a><% } %>
+    </div>
+  </details>
 </section>
-
+<% if(!publicDemo && mode!=='saved'){ %>
 <section class="composer" id="composer">
-  <span class="avatar" style="background:#e8e2d8"><%= viewer.name.slice(0,1) %></span>
+  <span class="avatar"><%- icon('user-round',20) %></span>
   <form method="post" action="/post">
     <textarea name="content" rows="1" maxlength="500" placeholder="分享一件今天发生的小事" aria-label="帖子内容" required></textarea>
-    <div class="composer-bottom"><span>公开 · 所有人可见</span><button class="btn-publish">发布</button></div>
+    <div class="composer-bottom"><span><output id="post-count">0 / 500</output> · 公开发布</span><button class="btn-publish">发布</button></div>
   </form>
 </section>
-
-<div class="feed">
-  <% feed.forEach(item => { %>
-    <% if (item.type === 'post') { %><%- include('partials/post-card', { post: item.post }) %><% } else { %><%- include('partials/ad', { ad: item.ad, variant: 'feed' }) %><% } %>
-  <% }) %>
-</div>
-
-<div class="feed-end"><span></span>已显示全部动态<span></span></div>
+<% } %>
+<%- include('partials/timeline') %>
+<% if(postCount){ %><p class="feed-end">已显示全部 <%= postCount %> 条动态</p>
+<% } else { %><section class="empty-feed"><%- icon('bookmark',26) %><h2>还没有收藏</h2><p>点击动态下方的「收藏」，稍后回来接着看。</p><a href="/">去发现动态</a></section><% } %>

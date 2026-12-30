@@ -19,6 +19,11 @@ CREATE TABLE IF NOT EXISTS posts (
   reposts INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS post_likes (
+  post_id INTEGER NOT NULL REFERENCES posts(id),
+  uid TEXT NOT NULL,
+  PRIMARY KEY (post_id, uid)
+);
 CREATE TABLE IF NOT EXISTS ad_requests (
   request_id TEXT PRIMARY KEY,
   slot TEXT NOT NULL,

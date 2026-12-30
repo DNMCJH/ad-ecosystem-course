@@ -1,4 +1,4 @@
-const path = require('node:path');
+const { databaseFile } = require('../../shared/site');
 const port = Number(process.env.PORT || 3001);
 
 module.exports = {
@@ -15,6 +15,6 @@ module.exports = {
   sessionSecret: process.env.SHOP_SESSION_SECRET || 'shop_session_demo_8b3d6c',
   talentDemoUrl: process.env.TALENT_DEMO_URL || '',
   talentSigningKey: process.env.TALENT_SIGNING_KEY || '',
-  dbFile: path.join(__dirname, 'data', 'shop.db'),
+  dbFile: databaseFile(__dirname),
   demoPassword: 'demo123',
 };

@@ -4,70 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %></title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/shop.css">
-  <link rel="stylesheet" href="/css/retail.css">
-  <link rel="stylesheet" href="/css/experience.css">
+  <%- include('styles') %>
 </head>
-<body<% if (active === "demo") { %> class="demo-page"<% } %>>
-<header class="site-header">
-  <div class="shop-utility">
-    <nav class="container utility-nav" aria-label="站点导航">
-      <a href="<%= user?.role === 'merchant' ? '/merchant' : '/login' %>">商家中心</a>
-      <div class="utility-right">
-        <% if (user) { %>
-          <span class="utility-user"><%= user.display_name %></span>
-          <form method="post" action="/logout"><button type="submit">退出</button></form>
-        <% } else { %>
-          <a href="/login">登录</a><a href="/register">注册</a>
-        <% } %>
-      </div>
-    </nav>
-  </div>
-  <div class="container retail-header">
-    <a class="shop-brand" href="/" aria-label="星海商城首页">
-      <span class="brand-tile" aria-hidden="true"></span>
-      <span class="wordmark"><strong>星海商城</strong><small lang="en">XINGHAI MARKET</small></span>
-    </a>
-    <div class="search-area">
-      <form class="retail-search" action="/search" method="get" role="search">
-        <span class="retail-search-icon" aria-hidden="true"></span>
-        <input name="q" type="search" value="<%= typeof query === 'string' ? query : '' %>" placeholder="搜索商品、品牌或关键词" aria-label="搜索商品" maxlength="100">
-        <button type="submit">搜索</button>
+<body data-site-path="<%= sitePath %>" class="<%= active==='demo' ? 'demo-page' : 'market-page' %>">
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="market-top">
+  <div class="container market-nav">
+    <%- include('brand') %>
+    <% if(active !== 'demo'){ %>
+      <nav class="market-depts" aria-label="商城分类">
+        <a href="/#collection">全部商品</a>
+        <% categories.slice(0,4).forEach(c=>{ %><a href="/category/<%= c.slug %>" <%- active===c.slug ? 'aria-current="page"' : '' %>><%= c.name %></a><% }) %>
+        <details class="catalog-more">
+          <summary><span>更多分类</span><%- icon('chevron-down',14) %></summary>
+          <div class="menu-panel"><a href="/#collection">全部商品</a><% for(const c of categories){ %><a href="/category/<%= c.slug %>" <%- active===c.slug ? 'aria-current="page"' : '' %>><%= c.name %></a><% } %></div>
+        </details>
+      </nav>
+      <form class="market-search" action="/search" method="get" role="search">
+        <input type="search" name="q" placeholder="搜索商品、品牌或用途" value="<%= typeof query==='string'?query:'' %>" aria-label="搜索商品" maxlength="100">
+        <button aria-label="搜索"><%- icon('search',18) %></button>
       </form>
-      <div class="search-popular" aria-label="常用搜索">
-        <% ['相机', '耳机', ...(talentDemo ? ['麦克风'] : []), '跑鞋', '手冲咖啡', '露营'].forEach(term => { %>
-          <a href="/search?q=<%= encodeURIComponent(term) %>"><%= term %></a>
-        <% }) %>
-      </div>
-    </div>
-    <nav class="header-shortcut" aria-label="投放体验">
-      <a href="/demo" <%- active === 'demo' ? 'aria-current="page"' : '' %>><span>投放对照</span><span aria-hidden="true">↗</span></a>
+    <% } %>
+    <nav class="market-tools" aria-label="账户与投放">
+      <% if(active==='demo'){ %>
+        <a href="/">商城首页</a>
+        <a href="<%= siteUrls.platformUrl %>" target="_blank" rel="noopener">广告平台 <%- icon('arrow-up-right',15) %></a>
+      <% } else { %>
+        <a href="/demo" class="studio-link">投放对照 <%- icon('arrow-up-right',15) %></a>
+      <% } %>
+      <a class="basket-nav" aria-label="购物车<%= cartCount?'，'+cartCount+' 件':'' %>" href="/cart">
+        <%- icon('shopping-bag',21) %>
+        <% if(cartCount){ %><span><%= cartCount %></span><% } %>
+      </a>
+      <details class="account">
+        <summary aria-label="账户与商家中心"><%- icon('user-round',21) %></summary>
+        <div class="menu-panel">
+          <% if(user){ %><b><%= user.display_name %></b><% }else{ %><a href="/login">登录</a><a href="/register">注册</a><% } %>
+          <a href="/orders">我的订单</a><a href="/privacy">个性化设置</a>
+          <a href="<%= user?.role==='merchant'?'/merchant':'/login' %>">商家中心</a>
+          <% if(user){ %><form method="post" action="/logout"><button>退出登录</button></form><% } %>
+        </div>
+      </details>
     </nav>
   </div>
-  <% if (active !== 'home') { %>
-  <nav class="container catalog-global-nav" aria-label="商城分类">
-    <a href="/">商城首页</a>
-    <% categories.forEach(c => { %>
-      <a href="/category/<%= c.slug %>" <%- active === c.slug ? 'aria-current="page"' : '' %>><%= c.name %></a>
-    <% }) %>
-  </nav>
-  <% } %>
 </header>
-
-<main>
+<main id="main">
+  <% if (locals.manageUrl) { %>
+    <div class="container flash" role="status">当前为只读演示，修改数据需先<a href="<%= manageUrl %>"><u>获取管理授权</u></a>。</div>
+  <% } %>
   <% if (flash?.ok) { %><div class="container flash flash-ok" role="status"><%= flash.ok %></div><% } %>
-  <% if (flash?.err) { %><div class="container flash flash-err" role="alert"><%= flash.err %></div><% } %>
+  <% if (flash?.err && !['/login','/register'].includes(currentPath)) { %><div class="container flash flash-err" role="alert"><%= flash.err %></div><% } %>
   <%- body %>
 </main>
-
 <footer class="site-footer">
   <div class="container retail-footer">
     <strong>星海商城</strong>
-    <div><a href="/demo">投放对照</a><a href="<%= siteUrls.platformUrl %>" target="_blank" rel="noopener">潮汐广告平台</a><a href="<%= siteUrls.newsUrl %>" target="_blank" rel="noopener">晨报</a><a href="<%= siteUrls.socialUrl %>" target="_blank" rel="noopener">微光</a></div>
-    <small>课程演示商城</small>
+    <div><a href="/orders">我的订单</a><a href="/privacy">个性化设置</a><a href="/demo">投放对照</a><a href="<%= siteUrls.platformUrl %>" target="_blank" rel="noopener">潮汐广告平台</a><a href="<%= siteUrls.newsUrl %>" target="_blank" rel="noopener">晨报</a><a href="<%= siteUrls.socialUrl %>" target="_blank" rel="noopener">微光</a></div>
+    <a href="<%= user?.role==='merchant'?'/merchant':'/login' %>">商家中心</a>
   </div>
 </footer>
-<script src="/js/shop.js"></script>
+<% if(active==='demo'){ %>
+<script defer src="/js/instant.js"></script>
+<script defer src="/js/replay.js"></script>
+<% } %>
+<script src="/js/shop.js" defer></script>
 </body>
 </html>

@@ -1,12 +1,15 @@
-<div class="about-page">
-  <p class="eyebrow">WHY THIS AD</p>
-  <h1>广告如何找到你</h1>
-  <p class="about-lede">晨报不读取星海商城的数据库。你在商城浏览商品后，商城把浏览事件上报给潮汐广告平台；你带着签名身份进入晨报，晨报再带着这个身份向平台请求广告。</p>
-  <div class="flow-grid">
-    <div><span>01</span><b>商城浏览</b><p>星海商城写入本地 browse_events，并通过 partner_key + HMAC 调平台 /api/track/view。</p></div>
-    <div><span>02</span><b>身份令牌</b><p>商城签发包含 uid 的 HMAC 令牌，晨报 /bridge 验签后写入自己的 cookie。</p></div>
-    <div><span>03</span><b>媒体请求</b><p>晨报用 site_key + HMAC 请求 /api/ads/request，平台按兴趣权重选广告。</p></div>
-    <div><span>04</span><b>曝光回传</b><p>广告至少一半面积进入视野并停留一秒，晨报就会上报曝光。点击广告也会单独上报。</p></div>
+<article class="about-page">
+  <p class="section-label">广告说明</p>
+  <h1>为什么会看到这条广告？</h1>
+  <p class="about-lede">晨报提供版位，潮汐广告平台选择素材。阅读同一篇文章的人，可能看到不同的广告。</p>
+  <h2>我没有授权，为什么也能看到广告？</h2>
+  <p>未开启个性化时，平台可以根据版位、文章主题、出价和已看次数选择广告。页面主题只影响本次选择。</p>
+  <h2>开启个性化后会共享哪些信息？</h2>
+  <p>从商城跳转进入晨报时，晨报会核对商城签发的身份。平台可结合商品类目与标签，以及你在本站的阅读、收藏和「减少此类」反馈进行推荐。前台连续阅读满 8 秒才计入，每篇每 24 小时最多一次。</p>
+  <h2>什么时候算一次曝光？</h2>
+  <p>广告至少一半面积可见并持续一秒后，晨报会回传曝光。主动点击时也能补记一次曝光。展开广告旁的「为什么看到这条」，可以查到匹配原因和请求编号。</p>
+  <div class="about-note">
+    <a class="btn" href="<%= shopUrl %>/privacy">管理授权</a>
+    <a href="<%= shopUrl %>/demo">查看投放对照 <%- icon('arrow-up-right',15) %></a>
   </div>
-  <div class="about-note"><b>当前身份</b><code><%= viewer.uid %></code><p>如果你的兴趣还没有同步，回商城随便看两件商品，再通过商品页的「去晨报」回来。</p><a class="btn" href="<%= shopUrl %>">去星海商城 →</a></div>
-</div>
+</article>

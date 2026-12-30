@@ -1,3 +1,16 @@
+function seedKeys() {
+  const keys = {};
+  for (const name of ['shop', 'news', 'social']) {
+    const value = process.env[name.toUpperCase() + '_CREDENTIAL'];
+    if (!value) throw new Error('Missing site configuration: ' + name);
+    keys[name] = value;
+  }
+  for (const name of ['yunbu', 'senyu', 'chenlu', 'shanhai']) {
+    keys[name] = require('node:crypto').randomBytes(32).toString('hex');
+  }
+  return keys;
+}
+const keys = process.env.COURSE_SITE ? seedKeys() : require('./demo-keys');
 const db = require('./db');
 const { hashPassword } = require('./lib/auth');
 
@@ -16,7 +29,10 @@ const config = require('./config');
 
 db.exec('BEGIN IMMEDIATE');
 try {
-  for (const table of ['ledger', 'ad_requests', 'track_events', 'user_interest', 'user_profiles', 'slots', 'ads', 'campaigns', 'users', 'members', 'audit_log']) {
+  for(const name of ['conversion_items', 'conversion_orders', 'interaction_ids', 'interests_media', 'permissions']) {
+    if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name)) db.exec('DELETE FROM '+name);
+  }
+  for (const table of ['profile_resets', 'interest_edits', 'campaign_spend', 'ledger', 'ad_requests', 'track_events', 'user_interest', 'user_profiles', 'slots', 'ads', 'campaigns', 'users', 'members', 'audit_log']) {
     db.exec(`DELETE FROM ${table}`);
   }
   db.exec('DELETE FROM sqlite_sequence');
@@ -49,13 +65,13 @@ const insertSlot = db.prepare(`
 `);
 
 const members = [
-  [1, 'advertiser', '星海数码', 'digital@xinghai.example', 'active', config.shopUrl, 'partner_shop_demo', 'shop_secret_demo_5f3c9a', daysAgo(40)],
-  [2, 'advertiser', '云步运动', 'run@yunbu.example', 'active', config.shopUrl, 'partner_yunbu_demo', 'yunbu_secret_demo_2a7d4e', daysAgo(38)],
-  [3, 'advertiser', '森屿生活', 'home@senyu.example', 'active', config.shopUrl, 'partner_senyu_demo', 'senyu_secret_demo_8b1f6c', daysAgo(35)],
-  [4, 'advertiser', '晨露实验室', 'lab@chenlu.example', 'active', config.shopUrl, 'partner_chenlu_demo', 'chenlu_secret_demo_4e9a2d', daysAgo(31)],
-  [5, 'publisher', '晨报传媒', 'ads@morningpost.example', 'active', config.newsUrl, 'site_news_demo', 'news_secret_demo_6c2e8f', daysAgo(29)],
-  [6, 'publisher', '微光社区', 'ads@weiguang.example', 'active', config.socialUrl, 'site_social_demo', 'social_secret_demo_9d5b3a', daysAgo(27)],
-  [7, 'advertiser', '山海优选', 'hi@shanhai.example', 'pending', config.shopUrl, 'partner_shanhai_demo', 'shanhai_secret_demo_1f7c5e', daysAgo(2)],
+  [1, 'advertiser', '星海数码', 'digital@xinghai.example', 'active', config.shopUrl, 'partner_shop_demo', keys.shop, daysAgo(40)],
+  [2, 'advertiser', '云步运动', 'run@yunbu.example', 'active', config.shopUrl, 'partner_yunbu_demo', keys.yunbu, daysAgo(38)],
+  [3, 'advertiser', '森屿生活', 'home@senyu.example', 'active', config.shopUrl, 'partner_senyu_demo', keys.senyu, daysAgo(35)],
+  [4, 'advertiser', '晨露实验室', 'lab@chenlu.example', 'active', config.shopUrl, 'partner_chenlu_demo', keys.chenlu, daysAgo(31)],
+  [5, 'publisher', '晨报传媒', 'ads@morningpost.example', 'active', config.newsUrl, 'site_news_demo', keys.news, daysAgo(29)],
+  [6, 'publisher', '微光社区', 'ads@weiguang.example', 'active', config.socialUrl, 'site_social_demo', keys.social, daysAgo(27)],
+  [7, 'advertiser', '山海优选', 'hi@shanhai.example', 'pending', config.shopUrl, 'partner_shanhai_demo', keys.shanhai, daysAgo(2)],
 ];
 for (const m of members) insertMember.run(...m);
 
@@ -77,7 +93,11 @@ const campaigns = [
   [6, 2, '云步山野计划', 35000, 'active', daysAgo(3), daysAgo(-18), daysAgo(3)],
   [7, 1, '星海新年礼盒', 30000, 'active', daysAgo(1), daysAgo(-15), daysAgo(1)],
 ];
-for (const c of campaigns) insertCampaign.run(...c);
+for (const c of campaigns) {
+  // Only the dedicated classroom fixtures are evergreen.
+  if (['1','5'].includes(process.env.COURSE_DEMO)) c[6] = null;
+  insertCampaign.run(...c);
+}
 
 const ads = [
   [1, 1, 1, '把春天装进取景框', '星海 X1 微单相机，轻至 399g，五轴防抖。现在下单赠 64G 卡与相机包。',
@@ -157,7 +177,7 @@ function seedRequest({ id, adId, siteMemberId, slotId, uid, createdAt, clicked =
   let cost = 0;
   let publisher = 0;
   let platform = 0;
-  let status = 'served';
+  let status = 'impressed';
   if (ad.billing_mode === 'cpm') {
     cost = ad.bid_cents * 10;
     status = 'impressed';
@@ -169,16 +189,16 @@ function seedRequest({ id, adId, siteMemberId, slotId, uid, createdAt, clicked =
     status = 'clicked';
   }
   if (cost > 0) {
-    publisher = Math.floor(cost * 0.7);
+    publisher = Math.floor(cost * 7 / 10);
     platform = cost - publisher;
     addSpend.run(cost, campaign.id);
   }
   insertRequest.run(id, siteMemberId, slotId, uid, ad.id, campaign.id, reason || `你在商城浏览过「${ad.category}」相关商品`,
     ad.landing_url, status, createdAt, impressionAt, clickAt, cost, publisher, platform);
   if (cost > 0) {
-    insertLedger.run(id, ad.billing_mode === 'cpc' ? 'click' : 'impression', 'advertiser_debit', ad.member_id, cost, clickAt || impressionAt);
-    insertLedger.run(id, ad.billing_mode === 'cpc' ? 'click' : 'impression', 'publisher_credit', siteMemberId, publisher, clickAt || impressionAt);
-    insertLedger.run(id, ad.billing_mode === 'cpc' ? 'click' : 'impression', 'platform_credit', null, platform, clickAt || impressionAt);
+    insertLedger.run(id, ad.billing_mode === 'cpc' ? 'click' : 'impression', 'advertiser_debit', ad.member_id, cost, ad.billing_mode === 'cpc' ? clickAt : impressionAt);
+    insertLedger.run(id, ad.billing_mode === 'cpc' ? 'click' : 'impression', 'publisher_credit', siteMemberId, publisher, ad.billing_mode === 'cpc' ? clickAt : impressionAt);
+    insertLedger.run(id, ad.billing_mode === 'cpc' ? 'click' : 'impression', 'platform_credit', null, platform, ad.billing_mode === 'cpc' ? clickAt : impressionAt);
   }
 }
 
@@ -215,6 +235,7 @@ for (const [adId, slotId, uid, ago, clicked] of samplePlan) {
 
 db.prepare("INSERT INTO audit_log (actor_id, action, detail, created_at) VALUES (1, 'seed', '演示数据初始化完成', ?)").run(iso(now));
 
+db.exec("UPDATE ad_requests SET traffic='sample' WHERE baseline_ad_id IS NULL");
 const counts = {
   members: db.prepare('SELECT COUNT(*) n FROM members').get().n,
   users: db.prepare('SELECT COUNT(*) n FROM users').get().n,

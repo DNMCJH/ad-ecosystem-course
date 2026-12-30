@@ -12,6 +12,9 @@ const daysAgo = (n, hour = 10) => {
 
 db.exec('BEGIN IMMEDIATE');
 try {
+  for(const name of ['cart_items', 'order_items', 'orders', 'privacy_choices']) {
+    if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name)) db.exec('DELETE FROM '+name);
+  }
   for (const table of ['browse_events', 'ad_submissions', 'products', 'categories', 'users']) {
     db.exec(`DELETE FROM ${table}`);
   }

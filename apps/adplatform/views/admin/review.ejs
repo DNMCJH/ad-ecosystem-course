@@ -1,5 +1,5 @@
 <div class="page-head">
-  <div><p class="eyebrow">AD REVIEW</p><h2>广告审核</h2><p class="muted">先看素材，再看预算与落地页。审核通过的广告才有资格投放。</p></div>
+  <div><h1>广告审核</h1><p class="muted">先看素材，再看预算与落地页。审核通过的广告才有资格投放。</p></div>
   <div class="head-actions"><span class="count-chip"><%= queue.length %> 条待处理</span></div>
 </div>
 
@@ -12,7 +12,7 @@
   <article class="review-card">
     <div class="review-preview">
       <img src="<%= ad.image_url || '/assets/ads/placeholder.svg' %>" alt="">
-      <span class="ad-flag">AD</span>
+      <span class="ad-flag">广告</span>
     </div>
     <div class="review-body">
       <div class="review-top">
@@ -36,7 +36,7 @@
         </form>
         <form method="post" action="/admin/review/<%= ad.id %>" class="reject-form">
           <input type="hidden" name="action" value="reject">
-          <input name="reason" placeholder="驳回原因（可选）">
+          <input name="reason" aria-label="驳回原因（可选）" placeholder="驳回原因（可选）">
           <button class="btn btn-danger-ghost">驳回</button>
         </form>
       </div>

@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %></title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/platform.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %></title><%- include('styles') %></head>
 <body class="auth-body">
-  <div class="error-card">
-    <p class="eyebrow">TIDE / ERROR</p>
+  <main class="error-card">
+    <%- include('brand') %>
     <h1><%= title %></h1>
     <p><%= message %></p>
     <a class="btn btn-primary" href="<%= user ? (user.role === 'admin' ? '/admin' : user.role === 'publisher' ? '/publisher' : '/advertiser') : '/login' %>">返回工作台</a>
-  </div>
+  </main>
 </body>
 </html>

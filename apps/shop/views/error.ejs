@@ -1,4 +1,17 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %> · 星海商城</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/shop.css"></head>
-<body class="error-body"><div class="error-card"><span class="logo-mark">✦</span><p class="eyebrow">XINGHAI / ERROR</p><h1><%= title %></h1><p><%= message %></p><a class="btn btn-primary" href="/">回到商城</a></div></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · 星海商城</title>
+  <%- include('styles') %>
+</head>
+<body class="error-body">
+  <main class="error-card">
+    <%- include('brand') %>
+    <h1><%= title %></h1>
+    <p><%= message %></p>
+    <a class="btn btn-primary" href="/">回到商城</a>
+  </main>
+</body>
+</html>

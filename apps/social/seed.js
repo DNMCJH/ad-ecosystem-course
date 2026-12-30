@@ -4,7 +4,7 @@ const hoursAgo = (n) => new Date(now.getTime() - n * 3600 * 1000).toISOString();
 
 db.exec('BEGIN IMMEDIATE');
 try {
-  db.exec('DELETE FROM ad_events; DELETE FROM ad_requests; DELETE FROM posts; DELETE FROM sqlite_sequence;');
+  db.exec('DELETE FROM ad_events; DELETE FROM ad_requests; DELETE FROM post_likes; DELETE FROM posts; DELETE FROM sqlite_sequence;');
 } catch (err) {
   db.exec('ROLLBACK');
   throw err;

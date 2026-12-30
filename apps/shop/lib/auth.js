@@ -98,8 +98,8 @@ function ensureViewer(req, res, db) {
   return newGuest(res);
 }
 
-function newGuest(res, name = '访客') {
-  const uid = 'anon_' + crypto.randomBytes(8).toString('hex');
+function newGuest(res, name = '访客', test = false) {
+  const uid = (test ? 'anon_qa_' : 'anon_') + crypto.randomBytes(8).toString('hex');
   const token = createIdentityToken(uid, name, 'shop');
   res.appendHeader('Set-Cookie', `${VIEWER_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
   return { uid, name, user: null };

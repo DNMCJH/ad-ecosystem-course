@@ -1,0 +1,56 @@
+<%
+  const matched = order.items.filter(i=>i.request_id);
+  const linked = matched.reduce((n,i)=>n+i.unit_cents*i.quantity,0);
+  const synced = order.sync_state==='synced';
+  const labels={pending:'正在同步',private:'仅商城可见',failed:'同步未完成',synced:matched.length?'已匹配广告点击':'无可归因点击'};
+%>
+<section class="container purchase-view" data-order-id="<%= order.order_id %>" aria-labelledby="order-title">
+  <header class="purchase-heading">
+    <h1 id="order-title">模拟订单已完成</h1>
+    <a href="/orders">全部订单 ↗</a>
+  </header>
+  <div class="purchase-columns">
+    <div>
+      <div class="purchase-caption"><span><%= formatDate(order.occurred_at) %></span><span>订单号 <%= order.order_id %></span></div>
+      <% for(const item of order.items){ %>
+        <article class="basket-line">
+          <img class="basket-photo" src="<%= productImage(item.image) %>" alt="">
+          <div class="basket-info">
+            <h2><%= item.name %></h2>
+            <p><%= money(item.unit_cents) %> × <%= item.quantity %> 件</p>
+            <% if(synced){ %>
+              <% if(item.request_id){ %>
+                <p class="order-source" data-request-id="<%= item.request_id %>">广告 #<%= item.ad_id %> · 请求 <%= item.request_id.slice(0,8) %></p>
+              <% } else { %><p>自然成交</p><% } %>
+            <% } %>
+          </div>
+          <strong class="basket-amount"><%= money(item.unit_cents*item.quantity) %></strong>
+        </article>
+      <% } %>
+      <div class="receipt-line sum"><span>模拟成交额</span><strong><%= money(order.total_cents) %></strong></div>
+      <p class="purchase-note">本次模拟未扣款，不产生实际配送。</p>
+    </div>
+    <aside class="receipt" data-attribution="<%= synced ? (matched.length?'matched':'organic') : order.sync_state %>">
+      <small>广告归因 · <%= order.traffic==='test'?'验收测试':'现场体验' %></small>
+      <h2><%= labels[order.sync_state] %></h2>
+      <% if(synced){ %>
+        <div class="receipt-line"><span>广告带来的成交额</span><strong><%= money(linked) %></strong></div>
+        <div class="receipt-line"><span>自然成交额</span><b><%= money(order.total_cents-linked) %></b></div>
+        <p>每种商品只匹配该访客近 7 天内最近一次同款广告点击。已归因的点击不重复使用，下单也不会再次扣广告费。</p>
+      <% } else if(order.sync_state==='failed'){ %>
+        <p>订单已保存，可以按原订单号重试，不会重复下单。</p>
+        <form method="post" action="/orders/retry">
+          <input name="order_id" type="hidden" value="<%= order.order_id %>">
+          <button class="buy-action">重新同步</button>
+        </form>
+      <% } else if(order.sync_state==='private'){ %>
+        <p>此次订单未参与广告归因，之后开启个性化也不会补报。</p>
+      <% } else { %>
+        <p>订单已保存，系统会自动重试。稍后可刷新查看结果。</p>
+        <a class="purchase-return" href="/orders/<%= order.order_id %>">刷新结果 ↻</a>
+      <% } %>
+      <% if(synced){ %><a class="purchase-return" href="<%= siteUrls.platformUrl %>/login?next=<%= encodeURIComponent('/admin/outcomes?traffic='+order.traffic) %>" target="_blank" rel="noopener">查看转化效果 ↗</a><% } %>
+      <a class="purchase-return" href="/demo">查看投放对照 ↗</a>
+    </aside>
+  </div>
+</section>

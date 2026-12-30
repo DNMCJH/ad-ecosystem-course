@@ -1,26 +1,19 @@
 <div class="container retail-catalog">
-  <nav class="retail-crumb" aria-label="面包屑"><a href="/">商城首页</a><span aria-hidden="true">›</span><span aria-current="page"><%= category ? category.name : '搜索' %></span></nav>
-  <header class="retail-section-head catalog-heading">
-    <div><h1><%= category ? category.name : query ? '搜索「' + query + '」' : '全部商品' %></h1><span><%= products.length %> 件商品</span></div>
-    <% if (category) { %><p><%= category.tagline %></p><% } %>
+  <nav class="retail-crumb" aria-label="面包屑"><a href="/">商城首页</a><%- icon('chevron-right',14) %><span aria-current="page"><%= category ? category.name : '搜索' %></span></nav>
+  <header class="retail-section-head">
+    <div><h1><%= category ? category.name : query ? '“'+query+'”' : '全部商品' %></h1><span><%= products.length %> 件商品</span></div>
+    <% if(category){ %><p><%= category.tagline %></p><% } %>
   </header>
+  <% if(query && products.some(p=>p.related)){ %><p class="muted">含同义词和相关用途，综合排序优先显示直接匹配的商品。</p><% } %>
+  <%- include('partials/catalog-tools',{category,query,sort}) %>
   <% if (products.length) { %>
-    <nav class="retail-sort" aria-label="商品排序">
-      <% [['default', '综合'], ['price', '价格从低到高'], ['rating', '评分优先']].forEach(([value, label]) => {
-        const params = new URLSearchParams();
-        if (query) params.set('q', query);
-        if (value !== 'default') params.set('sort', value);
-        const target = (category ? '/category/' + category.slug : '/search') + (params.size ? '?' + params : '');
-      %>
-        <a href="<%= target %>" <%- sort === value ? 'aria-current="page"' : '' %>><%= label %></a>
-      <% }) %>
-    </nav>
-    <div class="retail-grid"><% products.forEach(product => { %><%- include('partials/product-card', { product }) %><% }) %></div>
+    <div class="retail-grid"><% for(const product of products){ %><%- include('partials/product-card', { product }) %><% } %></div>
   <% } else { %>
     <div class="retail-empty">
+      <%- icon('search',28) %>
       <h2>没有找到商品</h2>
-      <p>试试其他关键词或浏览全部商品。</p>
-      <a class="feature-link" href="/#collection">浏览全部商品</a>
+      <p>可尝试更简短的关键词，或直接按品类浏览。</p>
+      <a class="feature-link" href="/#collection">查看全部商品 <%- icon('arrow-right',16) %></a>
     </div>
   <% } %>
 </div>

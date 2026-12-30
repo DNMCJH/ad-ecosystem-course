@@ -1,4 +1,4 @@
-const path = require('node:path');
+const { databaseFile } = require('../../shared/site');
 const port = Number(process.env.PORT || 3003);
 module.exports = {
   port,
@@ -11,5 +11,5 @@ module.exports = {
   siteKey: process.env.NEWS_SITE_KEY || 'site_news_demo',
   siteSecret: process.env.NEWS_SITE_SECRET || 'news_secret_demo_6c2e8f',
   identitySecret: process.env.IDENTITY_SECRET || 'identity_demo_2f8c7a4e',
-  dbFile: path.join(__dirname, 'data', 'news.db'),
+  dbFile: databaseFile(__dirname),
 };

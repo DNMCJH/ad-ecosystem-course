@@ -1,16 +1,17 @@
 <div class="page-head">
-  <div><p class="eyebrow">INTEREST GRAPH</p><h2>用户兴趣档案</h2><p class="muted">电商浏览事件在平台侧沉淀为类目 / 标签权重，广告请求时用于匹配。</p></div>
-  <form method="get" action="/admin/interests" class="search-form"><input name="q" value="<%= search %>" placeholder="搜索 uid 或昵称"><button class="btn btn-ghost">搜索</button></form>
+  <div><h1>用户兴趣档案</h1><p class="muted">下表显示累计记录。进入档案可查看合并重复浏览、按时间衰减后的当前偏好。</p></div>
+  <form method="get" action="/admin/interests" class="search-form"><input aria-label="搜索 UID 或昵称" name="q" value="<%= search %>" placeholder="搜索 uid 或昵称"><button class="btn btn-ghost">搜索</button></form>
 </div>
 
 <div class="panel">
-  <div class="panel-head"><div><p class="eyebrow">PROFILES</p><h3><%= profiles.length %> 个档案</h3></div><span class="panel-note">点击查看 / 调整权重</span></div>
+  <div class="panel-head"><div><h3><%= total %> 个档案</h3></div><span class="panel-note">点击查看 / 调整权重</span></div>
   <table class="data-table">
-    <thead><tr><th>用户</th><th>Top 类目</th><th>Top 标签</th><th>事件数</th><th>最近更新</th><th></th></tr></thead>
+    <thead><tr><th>用户</th><th>累计类目</th><th>累计标签</th><th>事件数</th><th>最近更新</th><th></th></tr></thead>
     <tbody>
+    <% if(!profiles.length){ %><tr><td class="table-empty" colspan="6">未找到匹配的访客档案</td></tr><% } %>
     <% profiles.forEach(p => { %>
       <tr>
-        <td><code><%= p.uid %></code><small class="cell-sub"><%= p.display_name %></small></td>
+        <td><code><%= p.uid %></code><% if(p.uid.startsWith('sim_')){ %> 模拟<% } %><small class="cell-sub"><%= p.display_name %></small></td>
         <td><% (p.top.categories || []).forEach(c => { %><span class="interest-chip"><%= c.key %><b><%= c.weight %></b></span><% }) %></td>
         <td><% (p.top.tags || []).forEach(t => { %><span class="tag-chip"><%= t.key %><b><%= t.weight %></b></span><% }) %></td>
         <td><%= p.total_events %></td>
@@ -21,3 +22,7 @@
     </tbody>
   </table>
 </div>
+
+<% if(pages>1){ %><nav class="library-pages" aria-label="档案页码">
+  <% for(let i=1;i<=pages;i++){ %><a href="?q=<%= encodeURIComponent(search) %>&page=<%= i %>" <%= i===page?'aria-current=page':'' %>><%= i %></a><% } %>
+</nav><% } %>

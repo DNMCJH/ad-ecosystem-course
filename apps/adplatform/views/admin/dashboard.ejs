@@ -1,86 +1,128 @@
 <%
-  const advCount = summary.members.filter(m => m.type === 'advertiser').reduce((s, m) => s + m.n, 0);
-  const pubCount = summary.members.filter(m => m.type === 'publisher').reduce((s, m) => s + m.n, 0);
-  const approved = summary.ads.filter(a => a.status === 'approved').reduce((s, a) => s + a.n, 0);
-  const totalSpend = summary.totals.spend_micros || 0;
-  const maxSpend = Math.max(1, ...summary.daily.map(d => d.spend_micros || 0));
+  const { live, totals, daily, traffic, inventory } = summary;
+  const scope = {simulation:'模拟回放',sample:'初始样例',test:'验收测试',live:'现场投放'}[traffic];
+  const money = amount => fmt.moneyFromMicros(amount, amount % 100 ? 6 : 4);
+  const series = [
+    ['spend_micros', '消耗', '元'],
+    ['impressions', '曝光', '次'],
+    ['clicks', '点击', '次']
+  ];
+  const metrics = [
+    ['已返回广告', fmt.compactNumber(totals.requests), summary.eligible + ' 条素材可投'],
+    ['有效曝光', fmt.compactNumber(totals.impressions), '曝光率 ' + fmt.percent(totals.impressions, totals.requests, 1)],
+    ['广告点击', fmt.compactNumber(totals.clicks), '点击率 ' + fmt.percent(totals.clicks, totals.impressions, 1)],
+    ['累计消耗（'+scope+'）', money(totals.spend_micros), '今日 ' + money(summary.today.spend_micros)]
+  ];
 %>
-<div class="page-head">
-  <div>
-    <p class="eyebrow">PLATFORM OVERVIEW</p>
-    <h2>生态在今天发生了什么</h2>
-    <p class="muted">会员、广告、兴趣与结算，四个数字先看全局。</p>
+<section class="overview">
+  <header class="overview-head">
+    <div><h1>投放表现</h1><p><%= inventory.brands %> 家投放商 · <%= inventory.categories %> 个品类 · <a class="text-link" href="/admin/ad-traces?traffic=<%= traffic %>"><%= inventory.ads %> 条广告 <%- icon("arrow-up-right",14) %></a></p></div>
+    <div class="head-actions">
+      <a class="btn btn-ghost" href="/admin/outcomes?traffic=<%= traffic %>"><%- icon('trending-up',16) %>转化效果</a>
+      <a class="btn btn-primary" href="/admin/review"><%- icon('clipboard-check',16) %>待审核 <%= summary.review %></a>
+    </div>
+  </header>
+  <%- include('../channels', {
+    channel:traffic, prefix:'/admin?', suffix:'&days='+daily.length,
+    description:(traffic==='live'?'含早期未标记测试':traffic==='test'?'独立验收 · 不消耗现场预算':'合成数据 · 仅供演示')+'　'+totals.viewers+' 位访客 · '+totals.creatives+' 条素材获选'
+  }) %>
+  <div class="kpis">
+    <% metrics.forEach(([label, value, note]) => { %>
+      <div><span><%= label %></span><strong><%= value %></strong><small><%= note %></small></div>
+    <% }) %>
   </div>
-  <div class="head-actions">
-    <a class="btn btn-ghost" href="/admin/review">处理待审 <b><%= summary.review %></b></a>
-    <a class="btn btn-primary" href="/admin/members">管理会员</a>
-  </div>
-</div>
-
-<div class="stat-grid">
-  <div class="stat-card"><span>电商 + 媒体会员</span><strong><%= advCount + pubCount %></strong><small><%= advCount %> 广告主 / <%= pubCount %> 媒体</small></div>
-  <div class="stat-card accent"><span>累计曝光</span><strong><%= fmt.compactNumber(summary.totals.impressions) %></strong><small>点击 <%= fmt.compactNumber(summary.totals.clicks) %> · CTR <%= fmt.percent(summary.totals.clicks, summary.totals.impressions) %></small></div>
-  <div class="stat-card"><span>累计消耗</span><strong><%= fmt.moneyFromMicros(totalSpend) %></strong><small>平台分账 <%= fmt.moneyFromMicros(summary.totals.platform_micros) %></small></div>
-  <div class="stat-card"><span>今日消耗</span><strong><%= fmt.moneyFromMicros(summary.today.spend_micros) %></strong><small>今日曝光 <%= fmt.compactNumber(summary.today.impressions) %></small></div>
-  <div class="stat-card"><span>在投广告</span><strong><%= approved %></strong><small>待审核 <%= summary.review %> 条</small></div>
-  <div class="stat-card"><span>请求 / 曝光率</span><strong><%= fmt.percent(summary.totals.impressions, summary.totals.requests, 1) %></strong><small>总请求 <%= fmt.compactNumber(summary.totals.requests) %></small></div>
-</div>
-
-<div class="grid-2">
-  <section class="panel">
-    <div class="panel-head"><div><p class="eyebrow">LAST 7 DAYS</p><h3>近 7 日消耗</h3></div><span class="panel-note">按请求时间归集</span></div>
-    <div class="bar-chart tall">
-      <% summary.daily.forEach(d => { const h = Math.max(4, Math.round((d.spend_micros || 0) / maxSpend * 100)); %>
-        <div class="bar-col">
-          <div class="bar-value"><%= (d.spend_micros / 1000000).toFixed(0) %></div>
-          <div class="bar-track"><div class="bar-fill" style="height:<%= h %>%"></div></div>
-          <div class="bar-label"><%= fmt.dayLabel(d.day) %></div>
+  <div class="overview-grid">
+    <section class="panel trend">
+      <div class="panel-head">
+        <div class="range"><h3>投放趋势</h3>
+          <% for(const n of [7,30]) { %><a href="/admin?traffic=<%= traffic %>&days=<%= n %>" <%= daily.length===n?'aria-current=page':'' %>><%= n %> 天</a><% } %>
         </div>
-      <% }) %>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head"><div><p class="eyebrow">REVIEW QUEUE</p><h3>待审核广告</h3></div><a class="text-link" href="/admin/review">全部 →</a></div>
-    <% const pending = summary.recentRequests.filter(r => r.status === 'served').slice(0, 0); %>
-    <% if (summary.review === 0) { %>
-      <div class="empty-state"><b>审核队列已清空</b><span>新提交的广告会出现在这里。</span></div>
-    <% } else { %>
-      <div class="queue-list">
-        <% summary.ads.filter(a => a.status === 'pending').length ? '' : '' %>
-        <a class="queue-row" href="/admin/review"><span class="queue-dot"></span><div><strong>有 <%= summary.review %> 条广告等待处理</strong><small>审核通过后才会进入投放池</small></div><span>→</span></a>
+        <div class="trend-picker" aria-label="统计指标" role="group">
+          <% series.forEach(([key,label],i)=>{ %><button data-metric="<%= key %>" aria-pressed="<%= !i %>"><%= label %></button><% }) %>
+        </div>
       </div>
-    <% } %>
-    <div class="mini-metrics">
-      <div><span>已通过</span><b><%= approved %></b></div>
-      <div><span>已驳回</span><b><%= summary.ads.filter(a => a.status === 'rejected').reduce((s,a)=>s+a.n,0) %></b></div>
-      <div><span>推荐匹配</span><b>兴趣优先</b></div>
-    </div>
+      <% for(const [key,label,unit] of series) {
+        const asMoney = key==='spend_micros';
+        const high = Math.max(...daily.map(d=>d[key]));
+        const target = high ? Math.max(1, high/3) : asMoney ? 1e6 : 1;
+        const order = 10 ** Math.floor(Math.log10(target));
+        const step = Math.ceil(target/order)*order;
+        const peak = step*3;
+        const points = daily.map((d,i)=>[i*600/(daily.length-1),116-105*d[key]/peak]);
+      %>
+        <div class="plot <%= daily.length>7?'monthly':'' %>" style="--days:<%= daily.length %>" data-series="<%= key %>" <%= key==='spend_micros' ? '' : 'hidden' %>>
+          <div class="plot-caption">每日<%= label %>（<%= unit %>）<span><%= daily[0].day %> 至 <%= daily.at(-1).day %></span></div>
+          <div class="chart-area">
+            <div class="scale" aria-hidden="true"><% for(const level of [3,2,1,0]){ %><span><%= asMoney ? step*level/1e6 : step*level %></span><% } %></div>
+            <svg aria-hidden="true" viewBox="0 0 600 128" preserveAspectRatio="none">
+              <defs><linearGradient id="fill-<%= key %>" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".19"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".01"/></linearGradient></defs>
+              <% for(let y=11;y<=116;y+=35){ %><path d="M0 <%= y %>H600" stroke="var(--line)" stroke-dasharray="4 4"/><% } %>
+              <polygon fill="url(#fill-<%= key %>)" points="0,116 <%= points.join(' ') %> 600,116"/>
+              <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="<%= points.join(' ') %>"/>
+            </svg>
+            <ol aria-label="逐日数据，使用方向键切换日期">
+              <% daily.forEach((d,i)=>{ %>
+                <li tabindex="<%= i===daily.length-1?0:-1 %>" aria-label="<%= d.day %> · <%= label %> <%= asMoney?money(d[key]):d[key] %>"><span><%= i===daily.length-1?'今天':fmt.dayLabel(d.day) %></span>
+                  <b aria-hidden="true"><%= fmt.dayLabel(d.day) %>　<%= asMoney ? money(d[key]) : d[key] %></b>
+                  <i aria-hidden="true" style="top:<%= 100*points[i][1]/128 %>%"></i>
+                </li>
+              <% }) %>
+            </ol>
+          </div>
+        </div>
+      <% } %>
+    </section>
+    <section class="panel decision">
+      <div class="panel-head"><h3>投放策略效果</h3><small>已记录 <%= live.requests %> 次</small></div>
+      <% if (!live.requests) { %>
+        <p><%= '暂无'+scope+'记录。' %></p>
+        <a href="<%= siteUrls.shopUrl %>/demo">去商城开始体验 ↗</a>
+      <% } else { %>
+        <% for (const [label, value] of [['命中兴趣',live.matches],['改变出价首选',live.switches]]) { %>
+          <div class="measure"><span><%= label %>　<%= value %> 次</span><b><%= fmt.percent(value,live.requests,1) %></b></div>
+          <meter min="0" max="<%= live.requests %>" value="<%= value %>" aria-label="<%= label %>"></meter>
+        <% } %>
+        <% if (live.measured) { %>
+          <div class="measure"><span>偏好改变轮换结果　<%= live.preference_switches %> / <%= live.measured %> 次</span><b><%= fmt.percent(live.preference_switches,live.measured,1) %></b></div>
+          <meter min="0" max="<%= live.measured %>" value="<%= live.preference_switches %>" aria-label="偏好改变轮换结果"></meter>
+        <% } %>
+        <div class="measure"><span>曝光 <%= live.impressions %>　点击 <%= live.clicks %></span><span>点击率 <%= fmt.percent(live.clicks,live.impressions,1) %></span></div>
+      <% } %>
+      <small><%= scope %> · 轮换也能改变出价首选。偏好影响仅计有轮换对照且未传入页面主题的请求。</small>
+    </section>
+  </div>
+  <section class="panel reconcile">
+    <div><h3>投放对账</h3><small><%= live.requests %> 次<%= scope %></small></div>
+    <div><span>广告主支出</span><b><%= money(live.spend) %></b></div>
+    <div><span>媒体收入</span><b><%= money(live.publisher) %></b></div>
+    <div><span>平台收入</span><b><%= money(live.platform) %></b></div>
+    <a class="<%= live.discrepancies ? 'imbalance' : '' %>" href="/admin/ledger?traffic=<%= traffic %>"><%= live.discrepancies ? live.discrepancies + ' 笔差异' : live.spend ? '逐笔一致' : '查看流水' %> <%- icon('arrow-right',15) %></a>
   </section>
-</div>
-
-<div class="grid-2">
   <section class="panel">
-    <div class="panel-head"><div><p class="eyebrow">TOP CAMPAIGNS</p><h3>消耗最高计划</h3></div><a class="text-link" href="/admin/campaigns">全部 →</a></div>
-    <table class="data-table">
-      <thead><tr><th>计划</th><th>广告主</th><th>曝光</th><th>消耗</th></tr></thead>
+    <div class="panel-head"><h3>最近投放 · <%= scope %></h3><a class="text-link" href="/admin/ad-traces?traffic=<%= traffic %>">按广告查询 <%- icon("arrow-right",14) %></a></div>
+    <div class="table-wrap" tabindex="0"><table class="data-table">
+      <thead><tr><th>媒体</th><th>访客档案</th><th>广告</th><th>出价首选 → 实投</th><th>状态</th><th>消耗</th></tr></thead>
       <tbody>
-      <% summary.topCampaigns.forEach(c => { %>
-        <tr><td><strong><%= c.name %></strong><small class="cell-sub"><%= statusText[c.status] || c.status %></small></td><td><%= c.member_name %></td><td><%= fmt.compactNumber(c.impressions) %></td><td><%= fmt.moneyFromMicros(c.spend_micros) %></td></tr>
-      <% }) %>
-      </tbody>
-    </table>
+        <% if(!summary.recentRequests.length){ %><tr><td colspan="6" class="table-empty">此来源暂无投放记录</td></tr><% } %>
+        <% summary.recentRequests.forEach(r => { %>
+        <tr><td><%= r.site_name %></td>
+          <td><a class="table-link" href="/admin/interests/<%= encodeURIComponent(r.uid) %>"><%= r.uid %> ↗</a></td>
+          <td><a class="table-link" href="/admin/ad-traces/<%= r.ad_id %>?traffic=<%= traffic %>"><%= r.headline %></a></td>
+          <td><%= r.baseline_ad_id == null ? '无对照记录' : '#' + r.baseline_ad_id + ' → #' + r.ad_id %></td>
+          <td><span class="pill pill-<%= r.status %>"><%= statusText[r.status] || r.status %></span></td>
+          <td><%= money(r.cost_micros) %></td></tr>
+      <% }) %></tbody>
+    </table></div>
   </section>
-
   <section class="panel">
-    <div class="panel-head"><div><p class="eyebrow">LIVE REQUESTS</p><h3>最近广告请求</h3></div><span class="live-dot"></span></div>
-    <table class="data-table">
-      <thead><tr><th>媒体</th><th>用户</th><th>广告</th><th>状态</th></tr></thead>
+    <div class="panel-head"><h3>计划消耗排行 · <%= scope %></h3><a class="text-link" href="/admin/campaigns">全部计划 <%- icon("arrow-right",14) %></a></div>
+    <div class="table-wrap" tabindex="0"><table class="data-table">
+      <thead><tr><th>计划</th><th>广告主</th><th>曝光</th><th>点击</th><th>消耗</th></tr></thead>
       <tbody>
-      <% summary.recentRequests.forEach(r => { %>
-        <tr><td><%= r.site_name %></td><td><code><%= r.uid %></code></td><td class="truncate"><%= r.headline %></td><td><span class="pill pill-<%= r.status %>"><%= statusText[r.status] || r.status %></span></td></tr>
-      <% }) %>
-      </tbody>
-    </table>
+        <% if(!summary.topCampaigns.length){ %><tr><td colspan="5" class="table-empty">此来源暂无计划消耗</td></tr><% } %>
+        <% summary.topCampaigns.forEach(c => { %>
+        <tr><td><strong><%= c.name %></strong></td><td><%= c.member_name %></td><td><%= fmt.compactNumber(c.impressions) %></td><td><%= fmt.compactNumber(c.clicks) %></td><td><%= money(c.spend_micros) %></td></tr>
+      <% }) %></tbody>
+    </table></div>
   </section>
-</div>
+</section>

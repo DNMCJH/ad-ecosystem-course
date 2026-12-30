@@ -1,16 +1,16 @@
 <div class="container form-page">
-  <div class="form-head"><a class="back-link" href="/merchant">← 返回商家中心</a><p class="eyebrow">AD SUBMISSION / REVIEW REQUIRED</p><h1>提交一条广告</h1><p>素材、预算与出价会通过签名 API 送到潮汐平台，状态为「待审核」。</p></div>
+  <div class="form-head"><a class="back-link" href="/merchant"><%- icon('arrow-left',16) %> 返回商家中心</a><h1>提交一条广告</h1><p>提交后，潮汐平台将审核广告素材与商品页面。</p></div>
   <form method="post" action="/merchant/ads" class="product-form ad-form">
     <div class="form-main">
       <div class="form-card"><h2>选择推广商品</h2>
-        <label class="full">商品<select name="product_id" id="ad-product">
-          <% products.forEach(p => { %><option value="<%= p.id %>" data-name="<%= p.name %>" data-subtitle="<%= p.subtitle %>" data-image="<%= productImage(p.image) %>" data-category="<%= p.category %>" data-tags="<%= p.tags %>" <%= selected && selected.id === p.id ? 'selected' : '' %>><%= p.name %> · <%= money(p.price_cents) %></option><% }) %>
-        </select></label>
         <div class="field-grid">
+          <label class="full">商品<select name="product_id" id="ad-product">
+          <% products.forEach(p => { %><option value="<%= p.id %>" data-name="<%= p.name %>" data-subtitle="<%= p.subtitle %>" data-image="<%= productImage(p.image) %>" data-category="<%= p.category %>" data-tags="<%= p.tags %>" <%= selected && selected.id === p.id ? 'selected' : '' %>><%= p.name %> · <%= money(p.price_cents) %></option><% }) %>
+          </select></label>
           <label class="full">广告标题<input name="headline" id="ad-headline" value="<%= selected ? selected.name : '' %>" required></label>
           <label class="full">广告描述<textarea name="description" id="ad-description" rows="3"><%= selected ? selected.subtitle : '' %></textarea></label>
           <label>计划名称<input name="campaign_name" value="<%= selected ? selected.name + ' · 商城投放' : '' %>"></label>
-          <label>结束时间<input name="end_at" type="datetime-local"></label>
+          <label>结束时间（北京时间）<input name="end_at" type="datetime-local"></label>
         </div>
       </div>
       <div class="form-card"><h2>预算与出价</h2>
@@ -19,13 +19,13 @@
           <label>计费方式<select name="billing_mode"><option value="cpm">CPM · 千次曝光</option><option value="cpc">CPC · 单次点击</option></select></label>
           <label>出价（元）<input name="bid_yuan" type="number" min="0.01" step="0.01" value="8.00" required></label>
         </div>
-        <div class="form-note"><b>平台审核</b><span>管理员在潮汐平台审核素材与落地页；通过后广告才会进入竞价池，预算按曝光 / 点击扣减。</span></div>
+        <div class="form-note"><b>平台审核</b><span>审核通过后开始竞价。选择 CPM 按曝光计费，选择 CPC 按点击计费。</span></div>
       </div>
     </div>
     <aside class="form-side">
-      <div class="ad-preview-card"><div class="ad-preview-media"><span class="ad-label">AD</span><img id="ad-preview-img" src="<%= selected ? productImage(selected.image) : '/img/products/placeholder.svg' %>" alt=""></div><div class="ad-preview-copy"><small>星海商城 · 广告</small><b id="ad-preview-title"><%= selected ? selected.name : '广告标题' %></b><p id="ad-preview-sub"><%= selected ? selected.subtitle : '广告描述会出现在这里' %></p><span>了解详情 →</span></div></div>
+      <div class="ad-preview-card"><div class="ad-preview-media"><span class="ad-label">广告</span><img id="ad-preview-img" src="<%= selected ? productImage(selected.image) : '/img/products/placeholder.svg' %>" alt=""></div><div class="ad-preview-copy"><small>星海商城 · 广告</small><b id="ad-preview-title"><%= selected ? selected.name : '广告标题' %></b><p id="ad-preview-sub"><%= selected ? selected.subtitle : '广告描述会出现在这里' %></p><span>了解详情 →</span></div></div>
       <button class="btn btn-primary btn-block">提交平台审核</button>
-      <p class="muted small">提交后可在商家中心查看审核状态；也可登录广告平台用 advertiser 账号查看。</p>
+      <p class="muted small">可在商家中心查看审核状态。</p>
     </aside>
   </form>
 </div>

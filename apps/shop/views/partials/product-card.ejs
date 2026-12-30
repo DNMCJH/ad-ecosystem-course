@@ -1,17 +1,18 @@
 <a class="retail-card" href="/product/<%= product.id %>">
   <div class="retail-card-image">
     <img src="<%= productImage(product.image) %>" alt="" loading="lazy" decoding="async">
+    <% if(product.badge){ %><span class="retail-badge"><%= product.badge %></span><% } %>
   </div>
   <div class="retail-card-body">
-    <span class="retail-brand-name"><%= product.brand %></span>
+    <div class="item-meta">
+      <span class="retail-brand-name"><%= product.brand %></span>
+      <% if (product.reviews>0) { %><span class="retail-card-rating"><span aria-hidden="true">★</span> <%= product.rating %><small>（<%= product.reviews.toLocaleString('zh-CN') %>）</small></span><% } %>
+    </div>
     <h3><%= product.name %></h3>
     <p><%= product.subtitle %></p>
     <div class="retail-card-price">
-      <strong><%= money(product.price_cents) %></strong>
-      <% if (product.original_price_cents > product.price_cents) { %><s><%= money(product.original_price_cents) %></s><% } %>
+      <strong><%= money(product.price_cents).replace(/\.00$/,'') %></strong>
+      <% if (product.original_price_cents > product.price_cents) { %><s><%= money(product.original_price_cents).replace(/\.00$/,'') %></s><% } %>
     </div>
-    <% if (product.reviews > 0) { %>
-      <div class="retail-card-rating"><span aria-hidden="true">★</span> <b><%= product.rating %></b><small><%= product.reviews.toLocaleString('zh-CN') %> 条评价</small></div>
-    <% } else { %><div class="retail-card-rating">暂无评价</div><% } %>
   </div>
 </a>

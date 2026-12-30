@@ -1,94 +1,173 @@
 <%
   const latest = views[0];
   const inDemo = viewer.name === '体验访客' && !user;
-  const servedSlots = (comparison || []).filter(slot => slot.ordinary && slot.personalized);
-  const changedCount = servedSlots.filter(slot => slot.ordinary.id !== slot.personalized.id).length;
+  const mediaSites = [
+    {key:'news', code:'news_home_top', name:'晨报', slot:'首页横幅'},
+    {key:'social', code:'social_feed_1', name:'微光', slot:'首页信息流'},
+  ];
+  if (talentDemo) mediaSites.push({key:'talent',code:'talent_interview_demo',name:'Talent Agent',slot:'模拟面试侧栏'});
+  const groups = new Map();
+  for (const site of mediaSites) {
+    const slot = comparison?.find(s => s.code === site.code);
+    const key = JSON.stringify([slot?.ordinary?.id, slot?.personalized?.id, slot?.available, slot?.personalized?.reason, slot?.decision]);
+    if (!groups.has(key)) groups.set(key, {slot, sites:[]});
+    groups.get(key).sites.push({...site, slotData:slot});
+  }
 %>
 <section class="container comparison">
   <header class="compare-heading">
-    <div>
-      <h1>投放对照</h1>
-      <p>打开一件商品，再回到这里看浏览兴趣如何影响媒体网站的广告。</p>
-    </div>
-    <% if (user) { %><form action="/logout" method="post"><button class="btn btn-line" type="submit">退出商城账号</button></form>
-    <% } else { %><form action="/demo/start" method="post"><button class="btn btn-line" type="submit"><%= inDemo ? '换一个访客' : '用新访客开始' %></button></form><% } %>
+    <h1>投放对照</h1>
+    <nav aria-label="投放工具">
+      <a href="/orders"><%- icon('receipt',16) %>我的订单</a>
+      <a href="<%= siteUrls.platformUrl %>/login?next=<%= encodeURIComponent('/admin/outcomes?traffic='+traffic) %>" target="_blank" rel="noopener">转化效果 <%- icon('arrow-up-right',15) %></a>
+      <% if(locals.replayAvailable){ %><a class="open-replay" href="/demo/replay"><%- icon('history',17) %>偏好回放</a><% } %>
+    </nav>
   </header>
-
-  <section class="compare-shopping" aria-labelledby="compare-shopping-title">
-    <div class="compare-shopping-intro">
-      <h2 id="compare-shopping-title">浏览商品</h2>
-      <% if (latest) { %>
-        <p><%= latest.synced ? '已上报兴趣' : '仅保存在商城' %> · <strong><%= latest.name %></strong></p>
-      <% } else { %><p>当前访客没有商品浏览记录</p><% } %>
-    </div>
-    <div class="demo-products compare-products" <% if (products.length > 3) { %>data-extra-product<% } %>>
-      <% products.forEach(product => { %>
-      <a href="/product/<%= product.id %>?from=demo" <%= latest?.product_id === product.id ? 'data-recent-view' : '' %>>
-        <img src="<%= productImage(product.image) %>" alt="">
-        <span><b><%= product.name %></b><small><%= product.category %> · <%= product.tags.split(/[,，]/)[0] %></small></span>
-        <span aria-hidden="true" class="compare-arrow">↗</span>
-      </a>
-      <% }) %>
-      <% if (!products.length) { %><a href="/#collection">前往商品列表</a><% } %>
-    </div>
-  </section>
-
-  <section class="compare-results" aria-labelledby="compare-results-title">
-    <div class="compare-results-head">
+  <div class="consent-strip">
+    <div class="consent-status">
       <div>
-        <h2 id="compare-results-title">媒体广告预览</h2>
-        <p>在相同版位和预算下，比较计入浏览兴趣前后的排序结果。</p>
+        <strong><%- icon(personalized?'shield-check':'shield',17) %><%= personalized?'个性化已开启':'个性化未开启' %></strong>
+        <% if(traffic==='test'){ %><b>验收模式 · 不消耗现场预算</b><% } %>
+        <span class="mini-id">访客 <code data-demo-uid><%= viewer.uid %></code></span>
+        <a href="/privacy">管理授权</a>
       </div>
-      <a href="/demo" class="compare-refresh">刷新预览 <span aria-hidden="true">↻</span></a>
+      <p><%= personalized ? '浏览商品后返回这里，比较广告选择。预览不计费，切换访客将更换身份。' : '同意后将新建匿名访客，使用浏览、媒体互动和模拟订单进行推荐与归因。' %></p>
     </div>
-    <% if (!comparison) { %><p class="compare-unavailable" role="status">广告平台暂时没有响应，请稍后刷新。</p><% } %>
-    <% if (servedSlots.length) { %>
-      <p class="compare-outcome"<% if (changedCount) { %> data-changed<% } %>>
-        <% if (changedCount) { %><strong><%= changedCount %> 个广告位会换一条广告</strong><% } else { %>两种排序目前选到了相同的广告<% } %>
-      </p>
-    <% } %>
-    <div class="compare-result-labels" aria-hidden="true"><span></span><b>只看出价</b><b>计入浏览兴趣</b></div>
-    <% const mediaSites = [
-      {key: 'news', code: 'news_home_top', name: '晨报', slot: '首页横幅'},
-      {key: 'social', code: 'social_feed_1', name: '微光', slot: '信息流第二条'},
-    ];
-    if (talentDemo) mediaSites.push({key: 'talent', code: 'talent_interview_demo', name: 'Talent Agent', slot: '模拟面试示例'});
-    %>
-    <% mediaSites.forEach(site => { const preview = comparison?.find(slot => slot.code === site.code); %>
-      <section class="compare-result demo-media-links" data-preview-slot="<%= site.code %>" aria-label="<%= site.name %>广告">
-        <div class="compare-media">
-          <div><h3><%= site.name %></h3><p><%= site.slot %></p></div>
-          <% if (site.key === 'talent') { %>
-          <div class="compare-partner">
-            <a href="<%= talentDemo.url %>?mode=ordinary">看普通投放</a>
-            <% if (!user) { %><form action="/go/talent" method="post"><button type="submit" title="仅提供当前匿名访客编号，授权有效期两分钟">授权匿名访客并前往</button></form><% } %>
-          </div>
-          <% } else { %>
-          <a href="/go/<%= site.key %>" target="_blank" rel="noopener">去<%= site.name %>看 <span aria-hidden="true">↗</span></a>
-          <% } %>
-        </div>
-        <% const samples = [
-          {key:'ordinary', label:'只看出价', ad:preview?.ordinary},
-          {key:'personalized', label:'计入浏览兴趣', ad:preview?.personalized},
-        ]; %>
-        <% samples.forEach(sample => { %>
-          <div class="compare-example" role="group" aria-label="<%= sample.label %>" data-preview-mode="<%= sample.key %>" <%= sample.ad?.matched ? 'data-match' : '' %> <% if (sample.ad) { %>data-preview-ad="<%= sample.ad.id %>"<% } %>>
-            <span class="compare-mobile-label" aria-hidden="true"><%= sample.label %></span>
-            <% if (sample.ad) { %>
-              <% if (sample.ad.image_url) { %><img src="<%= sample.ad.image_url %>" alt=""><% } %>
-              <div class="compare-ad-copy">
-                <small><%= sample.ad.category %></small><b><%= sample.ad.headline %></b>
-                <p><%= sample.key === 'ordinary' ? '按等效出价排序' : sample.ad.reason %></p>
-              </div>
-            <% } else { %><p class="compare-empty"><%= !comparison ? '等待平台返回' : preview?.available ? '暂无符合条件的广告' : '广告位当前不可用' %></p><% } %>
-          </div>
+    <div class="session-id">
+      <% if(user){ %><form action="/logout" method="post"><button>退出商城账号</button></form>
+      <% } else { %>
+        <form action="/demo/start" method="post"><button class="<%= traffic==='test'?'':'primary' %>"><%= inDemo ? '同意并换访客' : '同意并开始体验' %></button></form>
+        <form action="/demo/test" method="post"><button class="<%= traffic==='test'?'primary':'' %>"><%= traffic==='test'?'换验收访客':'同意并进入验收模式' %></button></form>
+      <% } %>
+    </div>
+  </div>
+  <div class="compare-workspace">
+    <aside class="compare-shopping">
+      <h2>浏览商品</h2>
+      <div class="compare-products">
+        <% products.forEach(product => { %>
+          <a href="/product/<%= product.id %>?from=demo" <%= latest?.product_id === product.id ? 'data-recent-view' : '' %>>
+            <img src="<%= productImage(product.image) %>" alt="">
+            <span><b><%= product.name %></b><span class="short-name"><%= product.tags.split(/[,，]/).find(t=>['相机','耳机','跑鞋','咖啡','麦克风'].includes(t)) || product.name %></span><small><%= product.category %> · <%= product.tags.split(/[,，]/)[0] %></small></span>
+            <%- icon('chevron-right',16) %>
+          </a>
         <% }) %>
-      </section>
-    <% }) %>
-  </section>
+        <% if (!products.length) { %><a href="/#collection">前往商品列表</a><% } %>
+      </div>
+      <form class="all-products" action="/demo/product" method="get">
+        <select name="id" aria-label="从全部商品选择" required>
+          <option value="">全部 <%= directory.length %> 件商品</option>
+          <% for(const [name,items] of Map.groupBy(directory,item=>item.category)){ %>
+            <optgroup label="<%= name %>">
+              <% for (const p of items){ %><option value="<%= p.id %>"><%= p.name %></option><% } %>
+            </optgroup>
+          <% } %>
+        </select><button>浏览</button>
+      </form>
+      <% if(views.length) { %>
+        <section class="view-trail">
+          <h2>最近浏览</h2>
+          <ol><% views.forEach(v=>{ %>
+            <li><b><%= v.name %></b><span><%= v.synced ? '已同步' : '未同步' %></span></li>
+          <% }) %></ol>
+        </section>
+      <% } %>
+    </aside>
 
-  <footer class="compare-session">
-    <div><span>访客</span> <code data-demo-uid><%= viewer.uid %></code></div>
-    <a href="<%= traceUrl %>" target="_blank" rel="noopener">核对实际投放与结算 <span aria-hidden="true">↗</span></a>
-  </footer>
+    <section class="compare-results">
+      <% if (locals.preference && (preference.evidence || preference.top.length)) { %>
+        <section class="taste" aria-labelledby="taste-title">
+          <div class="taste-head">
+            <h2 id="taste-title">当前偏好</h2>
+            <span><%= preference.days %> 个浏览日 · <%= preference.evidence %> 组有效浏览</span>
+          </div>
+          <% if(preference.top.length) { %>
+          <ol class="taste-bars">
+            <% for(const topic of preference.top.slice(0,3)) { %>
+              <li><b><%= topic.category %></b>
+                <div class="taste-track" aria-hidden="true">
+                  <% for(const part of ['history','session','manual']) { %>
+                    <i class="<%= part %>" style="width:<%= Math.max(0,topic[part])/Math.max(0.001,preference.top[0].score,topic.history+topic.session)*100 %>%"></i>
+                  <% } %>
+                </div>
+                <span><%= topic.score.toFixed(2) %> 分 · <%= topic.days %> 天</span>
+              </li>
+            <% } %>
+          </ol>
+          <% } %>
+          <div class="taste-note">
+            <span class="history">近 90 天</span><span class="session">近两小时加分</span>
+            <% if(preference.top.some(t=>t.manual)){ %><span class="manual">人工调整</span><% } %>
+            <small><%= preference.trendAdjusted ? '近 4 个浏览日出现了持续偏好，较早的其他兴趣已降权。' : preference.top.some(t=>t.days>=2) ? '按活跃天数和时间衰减累计，同日同类同标签只计一组。' : '还没有跨天重复的类目，偏好可能变化。' %></small>
+          </div>
+        </section>
+      <% } %>
+      <% if(preference?.feedback?.length){ %>
+        <p class="media-feedback">媒体反馈　<%= preference.feedback.map(x=>x.topic+' '+(x.value>0?'+':'')+x.value).join('　') %></p>
+        <% if(preference.reduced?.length){ %><p class="media-feedback">7 天内优先避开 · <%= preference.reduced.join('、') %></p><% } %>
+      <% } %>
+      <div class="results-title">
+        <h2>广告预览</h2>
+        <a class="compare-refresh" href="/demo"><%- icon('refresh-cw',15) %>刷新预览</a>
+      </div>
+      <% if(!comparison){ %><p role="status" class="offline">广告平台暂时没有响应，请稍后刷新。</p><% } %>
+      <% for(const {slot,sites} of groups.values()){
+        const a = slot?.ordinary, b = slot?.personalized;
+        const changed = a && b && a.id !== b.id;
+      %>
+        <section class="preview-set" aria-label="<%= sites.map(site=>site.name).join('、') %>的预览">
+          <% if (a && b) { %>
+            <div class="creatives <%= changed ? 'paired':'' %>">
+              <% for(const [label,ad] of (changed ? [['只看出价',a],[b.matched?'计入浏览兴趣':'加入素材轮换',b]] : [['两种排序结果相同',b]])){ %>
+                <%- include('partials/creative',{ad,label,isReplay:false}) %>
+              <% } %>
+              <% if(changed){ %><span aria-hidden="true" class="change-arrow"><%- icon('arrow-right',20) %></span><% } %>
+            </div>
+            <div class="verdict">
+              <strong><%= changed ? sites.length+' 个广告位从 #'+a.id+' 改选 #'+b.id : b.matched ? '兴趣与出价选中同一条广告' : '按出价展示' %></strong>
+              <span><%= (b.matched || changed) ? b.reason : personalized ? '还没有匹配的兴趣。浏览相机或跑鞋后再看结果。' : '同意开启体验后，浏览商品即可对比个性化广告。' %></span>
+            </div>
+            <% if (slot.decision) { const d=slot.decision; %>
+              <details class="why-choice">
+                <summary>为什么选中 #<%= b.id %>？</summary>
+                <p>通过预算和频控筛选后，按出价首选 #<%= a.id %>，加入轮换选 #<%= d.controlId %>，计入偏好后选 #<%= b.id %>。<%= b.id===d.controlId?'这次兴趣没有改变轮换结果。':'这次兴趣改变了轮换结果。' %></p>
+                <% if(b.matched){ %><p>类目与标签合计 · 历史 <%= d.history %>，近期 <%= d.session %>，人工调整 <%= d.manual %>，媒体反馈 <%= d.feedback||0 %>。乘以综合系数 <%= d.factor %> 后得 <%= d.score %> 分。分值仅用于排序，不代表点击概率。</p><% } %>
+                <% if(d.forecast){ %><p>近 30 天现场数据平滑估计 · 点击率 <%= (100*d.forecast.ctr).toFixed(2) %>% · 点击后转化率 <%= (100*d.forecast.cvr).toFixed(2) %>% · <%= d.forecast.n %> 次曝光。<%= d.forecast.ready?'已参与排序':'样本不足，仅展示估计值' %></p><% } %>
+              </details>
+            <% } %>
+          <% } else { %>
+            <p class="offline"><%= !comparison ? '等待平台返回' : slot?.available ? '暂无符合条件的广告' : '广告位当前不可用' %></p>
+          <% } %>
+          <div class="placements">
+            <% sites.forEach(({key,name,code,slot:position,slotData})=>{ %>
+              <section class="compare-media" data-preview-slot="<%= code %>" aria-label="<%= name %>广告">
+                <span class="media-symbol <%= key %>" aria-hidden="true"><%- icon(key==='news'?'newspaper':key==='social'?'message-circle':'briefcase-business',19) %></span>
+                <h3><%= name %></h3>
+                <p><%= position %><% if(slotData?.available){ %> · <%= slotData.candidates %> 条候选<% } %></p>
+                <% if (a && b) { %>
+                  <span class="choice-ids" aria-label="出价与兴趣排序的素材编号">
+                    <span data-preview-mode="ordinary" data-preview-ad="<%= a.id %>">#<%= a.id %></span>
+                    <span aria-hidden="true">→</span>
+                    <span data-preview-mode="personalized" data-preview-ad="<%= b.id %>" <%= b.matched?'data-match':'' %>>#<%= b.id %></span>
+                  </span>
+                <% } %>
+                <div class="destination">
+                  <% if(key==='talent'){ %>
+                    <a href="<%= talentDemo.url %>?mode=ordinary">普通投放</a>
+                    <% if(!user && personalized){ %><form action="/go/talent" method="post"><button title="仅授权匿名编号，有效期两分钟">授权匿名访客并前往 <%- icon('arrow-up-right',15) %></button></form><% } %>
+                  <% } else { %>
+                    <a href="/go/<%= key %>" target="_blank" rel="noopener">去<%= name %>看 <%- icon('arrow-up-right',15) %></a>
+                  <% } %>
+                </div>
+              </section>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+      <footer class="compare-session">
+        <details><summary>排序与计费规则</summary><p>当前访客 <%= viewer.uid %>。</p><p><% if(locals.preference){ %>过去 90 天的浏览会逐渐减弱，每 30 天减半。近两小时的浏览另加短期分，每 30 分钟减半。同一类目或标签在最近 4 个浏览日出现至少 3 天时，只出现 0 至 1 天的同类信号，其更早的历史分保留四分之一。按商品类目与标签匹配，兼顾已看次数，分数相同时比较最近命中、轮换与出价。<% } %>相同访客在同一广告位过去 24 小时已确认两次曝光的素材，不再参与新请求。预览不计费，进入媒体后按实际曝光或点击结算。</p></details>
+        <a href="<%= traceUrl %>" target="_blank" rel="noopener">核对实际投放与结算 <%- icon('arrow-up-right',16) %></a>
+      </footer>
+    </section>
+  </div>
 </section>

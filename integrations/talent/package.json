@@ -1,0 +1,12 @@
+{
+  "name": "talent-interview-course",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "lucide-react": "1.16.0",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.6.0"
+  }
+}

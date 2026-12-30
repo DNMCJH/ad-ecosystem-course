@@ -53,7 +53,7 @@ module.exports = function configureTalentPublisher(db, config) {
     }
 
     const headline = '远程面试，从清晰收音开始';
-    const landingUrl = new URL('/product/xinghai-m1', config.shopUrl).href;
+    const landingUrl = require('../../../shared/site').siteUrl(config.shopUrl, '/product/xinghai-m1');
     const assetPath = '/assets/ads/xinghai-mic.webp';
     const existingAd = db.prepare('SELECT id FROM ads WHERE member_id = ? AND image_url = ? AND headline = ?')
       .get(config.shopMemberId, assetPath, headline);

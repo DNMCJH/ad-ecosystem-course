@@ -1,37 +1,59 @@
-<% if (featured) { %>
-<section class="issue-lead" aria-labelledby="issue-title">
-  <div class="issue-lead-copy">
-    <% if (featured.reading) { %>
-    <div class="issue-meta"><span><%= featured.reading.topic %></span><span><%= featured.reading.shortSource %> · <%= featured.reading.date %></span></div>
-    <% } else { %><div class="issue-meta"><span>课程演示文章</span></div><% } %>
-    <h1 id="issue-title"><a href="/article/<%= featured.slug %>"><%= featured.title %></a></h1>
-    <p><%= featured.dek %></p>
-    <a class="issue-read" href="/article/<%= featured.slug %>"><%= featured.reading ? '读英文选段' : '阅读文章' %> <span aria-hidden="true">↗</span></a>
-  </div>
-  <% if (featured.image) { %>
-  <a class="issue-cover" href="/article/<%= featured.slug %>" aria-label="<%= featured.title %>"><img src="<%= editorialImage(featured.image) %>" alt="" fetchpriority="high"></a>
-  <% } %>
+<section class="reading-order" aria-label="精读排序">
+  <nav><% for(const [key,label] of [['recommended','为你推荐'],['latest','最新发布'],['saved','我的收藏']]){ %>
+    <a href="/?sort=<%= key %>" <%- mode===key?'aria-current="page"':'' %>><%= label %></a>
+  <% } %></nav>
+  <% if(mode==='recommended'){ %>
+    <% if(profile.unavailable){ %><p>偏好暂不可用，按时间排序</p>
+    <% } else if(profile.allowed && featured?.score>0){ %><p>首篇匹配「<%= featured.matched %>」兴趣 · <a href="<%= shopUrl %>/privacy">管理偏好</a></p>
+    <% } else { %><p>按发布时间排序 · <a href="<%= shopUrl %>/<%= profile.guest?'demo':'privacy' %>">推荐设置</a></p><% } %>
+  <% } else if(mode==='saved'){ %><p>仅自己可见 · 最近收藏优先</p>
+  <% } else { %><p>按发布时间排序</p><% } %>
 </section>
-<% } else { %><p class="reading-dek">暂无文章。</p><% } %>
-
-<% if (topAd?.ad) { %><div class="issue-ad"><%- include('partials/ad', { ad: topAd, variant: 'leaderboard' }) %></div><% } %>
-
-<div class="issue-columns" id="reading">
-  <section aria-labelledby="issue-readings">
-    <h2 class="issue-section-title" id="issue-readings">外刊精读</h2>
-    <div class="issue-stories">
-      <% rest.forEach(article => { %>
-      <article class="issue-story">
-        <a class="issue-story-image" href="/article/<%= article.slug %>" aria-label="<%= article.title %>"><img src="<%= article.image %>" alt="" loading="lazy"></a>
-        <div>
-          <div class="issue-meta"><span><%= article.reading.topic %></span><span><%= article.reading.shortSource %> · <%= article.reading.date %></span></div>
-          <h3><a href="/article/<%= article.slug %>"><%= article.title %></a></h3>
-          <p><%= article.dek %></p>
-        </div>
-      </article>
-      <% }) %>
-      <% if (!rest.length && featured?.reading) { %><a href="/category/外刊精读">查看全部精读</a><% } %>
-    </div>
+<% if(mode==='saved'){ %>
+  <section class="saved-stories">
+    <h1>我的收藏</h1>
+    <% if(!featured){ %><p>还没有收藏。打开文章，点击「收藏」即可在这里接着读。</p><a class="btn" href="/">浏览晨报</a><% } %>
+    <% for(const article of [featured,...rest].filter(Boolean)){ %>
+      <%- include('partials/story',{article,compact:false}) %>
+    <% } %>
   </section>
-  <aside class="issue-side"><%- include('partials/ad', { ad: sideAd, variant: 'sidebar' }) %></aside>
-</div>
+<% } else if(featured) { const secondary=rest.slice(0,2); const remaining=rest.slice(2); %>
+  <div class="front-page">
+    <section class="issue-lead" aria-labelledby="issue-title">
+      <div class="issue-lead-copy">
+        <div class="issue-meta"><span><%= featured.topic %></span><span><%= featured.shortSource %></span><time datetime="<%= featured.date %>"><%= featured.date %></time></div>
+        <h1 id="issue-title"><a href="/article/<%= featured.slug %>"><%= featured.title %></a></h1>
+        <p class="edition-title" lang="en"><%= featured.englishTitle %></p>
+        <p class="lead-dek"><%= featured.dek %></p>
+        <div class="lead-actions">
+          <a class="issue-read" href="/article/<%= featured.slug %>?lang=en">英文精读 <%- icon('arrow-right',16) %></a>
+          <a class="edition-bilingual" href="/article/<%= featured.slug %>?lang=both">中英对照</a>
+        </div>
+      </div>
+      <a class="issue-cover" href="/article/<%= featured.slug %>" aria-label="<%= featured.title %>"><img src="<%= editorialImage(featured.image) %>" alt="<%= featured.alt||'' %>" fetchpriority="high"></a>
+    </section>
+    <% if(secondary.length){ %>
+      <aside class="front-digest" aria-label="精读选篇">
+        <% for(const article of secondary){ %><%- include('partials/story',{article,compact:true}) %><% } %>
+      </aside>
+    <% } %>
+  </div>
+  <% if(topAd?.ad){ %><div class="issue-ad"><%- include('partials/ad', { ad: topAd, variant: 'leaderboard' }) %></div><% } %>
+  <div class="issue-columns" id="reading">
+    <section aria-labelledby="issue-readings">
+      <header class="column-heading"><h2 id="issue-readings">更多精读</h2><a href="/category/外刊精读">全部文章 <%- icon('arrow-right',15) %></a></header>
+      <div class="issue-stories">
+        <% remaining.forEach((article,i)=>{ %>
+          <%- include('partials/story',{article,compact:false}) %>
+          <% if(i===2 && remaining.length>3){ %><div data-ad-break></div><% } %>
+        <% }) %>
+      </div>
+    </section>
+    <aside class="issue-side">
+      <header class="column-heading"><h2>资料索引</h2><%- icon('book-open') %></header>
+      <% for(const item of [featured,...rest]){ %>
+        <a class="index-link" href="/article/<%= item.slug %>#sources"><b><%= item.topic %></b><span><%= item.shortSource %> <%- icon('arrow-up-right',13) %></span></a>
+      <% } %>
+    </aside>
+  </div>
+<% } else { %><h1 class="reading-dek">暂无文章</h1><% } %>

@@ -1,0 +1,11 @@
+<div class="feed">
+  <% for(const item of feed){ %>
+    <% if(item.type==='post'){ %>
+      <%- include('post-card',{ post:item.post }) %>
+    <% } else if(item.type==='break'){ %>
+      <div data-ad-break data-topic="<%= item.topic %>"></div>
+    <% } else { %>
+      <%- include('ad',{ ad:item.ad,variant:'feed' }) %>
+    <% } %>
+  <% } %>
+</div>

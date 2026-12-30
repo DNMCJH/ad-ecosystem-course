@@ -1,19 +1,23 @@
-<% if (ad && ad.ok && ad.ad) { const inFeed = variant === 'feed'; %>
-  <article class="<%= inFeed ? 'post-card sponsored' : 'side-ad' %>" id="ad-<%= ad.request_id %>" data-impression="<%= ad.impression_path %>" data-ad-match="<%= ad.match %>">
-    <% if (inFeed) { %>
+<% if (ad && ad.ok && ad.ad) { const editorial=ad.ad.campaign_image_url; %>
+<article class="post-card sponsored" id="ad-<%= ad.request_id %>" data-impression="<%= ad.impression_path %>" data-ad-match="<%= ad.match %>">
+  <span class="avatar sponsored-avatar" aria-hidden="true"><%= ad.ad.advertiser_name.slice(0,1) %></span>
+  <div class="post-content">
     <div class="post-head">
-      <span class="avatar sponsored-avatar" aria-hidden="true"><%= ad.ad.advertiser_name.slice(0,1) %></span>
-      <div class="post-author"><b><%= ad.ad.advertiser_name %></b><span class="ad-match <%= ad.match === 'interest' ? 'targeted' : '' %>"><%= ad.match === 'interest' ? '兴趣匹配' : '普通投放' %></span></div>
+      <div class="post-author"><b><%= ad.ad.advertiser_name %></b><span class="ad-match"><%= ad.match==='interest'?'兴趣匹配':'普通投放' %></span></div>
       <span class="sponsor-pill">广告</span>
     </div>
-    <a class="sponsored-link" href="<%= ad.click_path %>" target="_blank" rel="noopener sponsored">
-      <div class="sponsored-image"><img src="<%= ad.ad.image_url %>" alt="" loading="lazy"></div>
-      <div class="sponsored-copy"><h3><%= ad.ad.headline %></h3><p><%= ad.ad.description %></p><span class="sponsored-cta">了解详情 ↗</span></div>
+    <a class="sponsored-link<%= editorial?' illustrated':'' %>" href="<%= ad.click_path %>" target="_blank" rel="noopener sponsored">
+      <div class="sponsored-image"><img src="<%= editorial || ad.ad.image_url %>" alt="" loading="lazy"></div>
+      <div class="sponsored-copy">
+        <h3><%= ad.ad.headline %></h3>
+        <p><%= ad.ad.description %></p>
+        <span class="sponsored-cta">了解详情 <%- icon('arrow-up-right',15) %></span>
+      </div>
     </a>
-    <% } else { %>
-    <div class="side-ad-head"><span>广告</span><small><%= ad.ad.advertiser_name %></small></div>
-    <a href="<%= ad.click_path %>" target="_blank" rel="noopener sponsored"><img src="<%= ad.ad.image_url %>" alt="" loading="lazy"><h3><%= ad.ad.headline %></h3><p><%= ad.ad.description %></p><span>了解详情 ↗</span></a>
-    <% } %>
-    <details class="ad-reason"><summary><%= inFeed ? '为什么看到这条' : (ad.match === 'interest' ? '兴趣匹配详情' : '普通投放详情') %></summary><p><%= ad.reason %></p><small>请求编号 <code><%= ad.request_id.slice(0, 8) %></code> · <%= ad.ad.billing_mode.toUpperCase() %></small></details>
-  </article>
+    <details class="ad-reason">
+      <summary>为什么看到这条<%- icon('chevron-down',14) %></summary>
+      <p><%= ad.reason %></p><small>请求编号 <code><%= ad.request_id.slice(0,8) %></code> · <%= ad.ad.billing_mode.toUpperCase() %></small>
+    </details>
+  </div>
+</article>
 <% } %>

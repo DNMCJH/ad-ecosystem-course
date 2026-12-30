@@ -72,4 +72,9 @@ CREATE INDEX IF NOT EXISTS idx_browse_uid ON browse_events(uid);
 CREATE INDEX IF NOT EXISTS idx_browse_synced ON browse_events(synced);
 `);
 
+const fields=new Set(db.prepare('PRAGMA table_info(browse_events)').all().map(row=>row.name));
+if (!fields.has('sync_attempts')) db.exec('ALTER TABLE browse_events ADD COLUMN sync_attempts INTEGER NOT NULL DEFAULT 0');
+// NULL keeps legacy unsynced fixtures out of the retry queue.
+if (!fields.has('retry_at')) db.exec('ALTER TABLE browse_events ADD COLUMN retry_at INTEGER');
+db.exec('CREATE INDEX IF NOT EXISTS idx_retry_views ON browse_events(retry_at,id) WHERE synced=0 AND retry_at IS NOT NULL');
 module.exports = db;

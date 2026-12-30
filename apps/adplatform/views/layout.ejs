@@ -4,69 +4,87 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %> · 潮汐广告平台</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/platform.css">
-  <link rel="stylesheet" href="/css/deliveries.css">
+  <%- include('styles') %>
 </head>
-<body>
+<%
+  const role = user.role;
+  const workspace = {admin:'管理工作台', advertiser:'广告主工作台', publisher:'媒体工作台'}[role];
+  const channel = locals.reportChannel || 'live';
+  const section = currentPath==='/advertiser/ads/new' ? 'new' : active;
+  const navigation = {
+    admin: [
+      ['数据分析', [['dashboard','','平台总览','layout-dashboard'],['outcomes','/outcomes','转化效果','trending-up'],['ledger','/ledger','结算流水','receipt']]],
+      ['投放管理', [['campaigns','/campaigns','全部投放','megaphone'],['traces','/ad-traces','广告素材库','images'],['review','/review','广告审核','clipboard-check']]],
+      ['账户与受众', [['members','/members','会员管理','users'],['interests','/interests','用户兴趣','activity']]]
+    ],
+    advertiser: [
+      ['数据分析', [['dashboard','','投放总览','layout-dashboard'],['outcomes','/outcomes','转化效果','trending-up']]],
+      ['投放管理', [['campaigns','/campaigns','广告计划','megaphone'],['ads','/ads','广告素材','images'],['new','/ads/new','新建广告','plus']]]
+    ],
+    publisher: [
+      ['媒体运营', [['dashboard','','媒体收益','wallet'],['revenue','/revenue','收益流水','receipt'],['slots','/slots','广告位管理','panels-top-left']]]
+    ]
+  }[role];
+  const preserve = role==='admin' ? ['dashboard','outcomes','traces','ledger'] : ['dashboard','outcomes','revenue','slots','campaigns','ads'];
+  const sites = [[siteUrls.shopUrl,'星海商城','store'], [siteUrls.newsUrl,'晨报','newspaper'], [siteUrls.socialUrl,'微光','messages-square']];
+  if(siteUrls.talentDemoUrl) sites.push([siteUrls.talentDemoUrl,'Talent Agent','briefcase-business']);
+%>
+<body data-site-path="<%= sitePath %>">
+<a class="skip-nav" href="#workbench">跳至工作区</a>
 <div class="app-shell">
-  <aside class="sidebar">
-    <a class="brand" href="/">
-      <span class="brand-mark">T</span>
-      <span><strong>TIDE</strong><small>潮汐广告平台</small></span>
-    </a>
-    <div class="role-chip"><%= user.role === 'admin' ? '系统管理员' : user.role === 'advertiser' ? '广告投放商' : '广告位提供者' %></div>
-    <nav class="nav">
-      <% if (user.role === 'admin') { %>
-        <a class="nav-item <%= active === 'dashboard' ? 'is-active' : '' %>" href="/admin"><span class="nav-ico">◫</span>平台总览</a>
-        <a class="nav-item <%= active === 'review' ? 'is-active' : '' %>" href="/admin/review"><span class="nav-ico">◷</span>广告审核<% if (typeof reviewBadge !== 'undefined' && reviewBadge) { %><b class="nav-badge"><%= reviewBadge %></b><% } %></a>
-        <a class="nav-item <%= active === 'members' ? 'is-active' : '' %>" href="/admin/members"><span class="nav-ico">◎</span>会员管理</a>
-        <a class="nav-item <%= active === 'interests' ? 'is-active' : '' %>" href="/admin/interests"><span class="nav-ico">⌁</span>用户兴趣</a>
-        <a class="nav-item <%= active === 'campaigns' ? 'is-active' : '' %>" href="/admin/campaigns"><span class="nav-ico">▤</span>全部投放</a>
-        <a class="nav-item <%= active === 'traces' ? 'is-active' : '' %>" href="/admin/ad-traces"><span class="nav-ico">↗</span>广告链路</a>
-        <a class="nav-item <%= active === 'ledger' ? 'is-active' : '' %>" href="/admin/ledger"><span class="nav-ico">¥</span>结算流水</a>
-      <% } else if (user.role === 'advertiser') { %>
-        <a class="nav-item <%= active === 'dashboard' ? 'is-active' : '' %>" href="/advertiser"><span class="nav-ico">◫</span>投放总览</a>
-        <a class="nav-item <%= active === 'campaigns' ? 'is-active' : '' %>" href="/advertiser/campaigns"><span class="nav-ico">▤</span>广告计划</a>
-        <a class="nav-item <%= active === 'ads' ? 'is-active' : '' %>" href="/advertiser/ads"><span class="nav-ico">▧</span>广告素材</a>
-        <a class="nav-item" href="/advertiser/ads/new"><span class="nav-ico">＋</span>新建广告</a>
-      <% } else { %>
-        <a class="nav-item <%= active === 'dashboard' ? 'is-active' : '' %>" href="/publisher"><span class="nav-ico">◫</span>媒体收益</a>
-        <a class="nav-item <%= active === 'slots' ? 'is-active' : '' %>" href="/publisher/slots"><span class="nav-ico">▥</span>广告位管理</a>
-        <a class="nav-item <%= active === 'revenue' ? 'is-active' : '' %>" href="/publisher/revenue"><span class="nav-ico">¥</span>收益流水</a>
+  <header class="app-bar">
+    <button type="button" class="icon-btn toggle-nav" aria-expanded="false" aria-controls="rail" aria-label="工作台导航"><%- icon('menu',20) %></button>
+    <%- include('brand') %>
+    <span class="role-chip"><%= workspace %></span>
+    <div class="top-actions">
+      <a class="mobile-studio" href="<%= siteUrls.shopUrl %>/demo">投放对照 <%- icon('arrow-up-right',15) %></a>
+      <details class="site-picker">
+        <summary title="切换站点" aria-label="切换站点"><%- icon('layout-grid',18) %></summary>
+        <nav class="sidebar-sites" aria-label="生态站点">
+          <% for(const [url,name,glyph] of sites){ %>
+            <a href="<%= url %>" target="_blank" rel="noopener"><%- icon(glyph,16) %><%= name %><%- icon('external-link',13) %></a>
+          <% } %>
+        </nav>
+      </details>
+      <div class="sidebar-user">
+        <span class="avatar" aria-hidden="true"><%= user.display_name.slice(0,1) %></span>
+        <span class="sidebar-user-meta"><%= user.display_name %></span>
+        <form method="post" action="/logout"><button class="icon-btn" title="退出登录" aria-label="退出登录"><%- icon('log-out',17) %></button></form>
+      </div>
+    </div>
+  </header>
+  <aside class="sidebar" id="rail" aria-label="工作台">
+    <nav class="nav" aria-label="工作台导航">
+      <% for(const [group,links] of navigation) { %>
+        <section>
+          <h2><%= group %></h2>
+          <% for(const [key,path,label,glyph] of links){
+            const url='/'+role+path+(channel!=='live' && preserve.includes(key)?'?traffic='+channel:'');
+          %>
+          <a class="nav-item<%= section===key?' is-active':'' %>" href="<%= url %>" <%- section===key?'aria-current="page"':'' %> title="<%= label %>">
+            <%- icon(glyph,17) %><span><%= label %></span>
+            <% if(key==='review' && locals.reviewBadge){ %><b class="nav-badge"><%= reviewBadge %></b><% } %>
+          </a>
+          <% } %>
+        </section>
       <% } %>
     </nav>
-    <div class="sidebar-sites">
-      <p>生态站点</p>
-      <a href="<%= siteUrls.shopUrl %>" target="_blank" rel="noopener">星海商城 ↗</a>
-      <a href="<%= siteUrls.newsUrl %>" target="_blank" rel="noopener">晨报 ↗</a>
-      <a href="<%= siteUrls.socialUrl %>" target="_blank" rel="noopener">微光 ↗</a>
-      <% if (siteUrls.talentDemoUrl) { %><a href="<%= siteUrls.talentDemoUrl %>" target="_blank" rel="noopener">Talent Agent ↗</a><% } %>
-    </div>
-    <div class="sidebar-user">
-      <div class="avatar"><%= user.display_name.slice(0, 1) %></div>
-      <div class="sidebar-user-meta"><strong><%= user.display_name %></strong><span>@<%= user.username %></span></div>
-      <form method="post" action="/logout"><button class="icon-btn" title="退出登录">↪</button></form>
+    <div class="rail-foot">
+      <span>当前账户</span><strong>@<%= user.username %></strong>
+      <% if (locals.manageUrl) { %>
+        <a class="edit-access" href="<%= manageUrl %>"><%- icon('key-round',15) %>只读演示 · 管理授权</a>
+      <% } %>
     </div>
   </aside>
-
-  <div class="main-wrap">
-    <header class="topbar">
-      <div>
-        <div class="crumb">潮汐平台 / <%= title %></div>
-        <h1><%= title %></h1>
-      </div>
-      <div class="top-actions">
-        <span class="live-dot"></span><span class="live-text">广告服务运行中</span>
-      </div>
-    </header>
+  <div class="nav-shade" hidden></div>
+  <div class="main-wrap" id="workbench" tabindex="-1">
     <main class="content">
-      <% if (flash && flash.ok) { %><div class="flash flash-ok"><%= flash.ok %></div><% } %>
-      <% if (flash && flash.err) { %><div class="flash flash-err"><%= flash.err %></div><% } %>
+      <% if (flash && flash.ok) { %><div class="flash flash-ok" role="status"><%= flash.ok %></div><% } %>
+      <% if (flash && flash.err) { %><div class="flash flash-err" role="alert"><%= flash.err %></div><% } %>
       <%- body %>
     </main>
   </div>
 </div>
-<script src="/js/app.js"></script>
+<script src="/js/app.js" defer></script>
 </body>
 </html>

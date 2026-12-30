@@ -1,0 +1,27 @@
+<section class="container purchase-view" aria-labelledby="orders-title">
+  <header class="purchase-heading">
+    <h1 id="orders-title">我的订单</h1>
+    <a href="/cart">购物车 ↗</a>
+  </header>
+  <% if(!orders.length){ %>
+    <div class="purchase-empty"><h2>这里还没有订单</h2><p>这里只展示当前账号或访客的模拟订单。</p><a class="buy-action" href="<%= page>1?'/orders':'/#collection' %>"><%= page>1?'返回第一页':'去逛商城 →' %></a></div>
+  <% } else { %>
+    <p class="purchase-note">仅显示当前身份的模拟订单，点击可查看商品明细和广告归因。</p>
+    <% for(const order of orders){ const item=order.items[0]; %>
+      <a class="basket-line order-link" href="/orders/<%= order.order_id %>">
+        <img class="basket-photo" src="<%= productImage(item.image) %>" alt="" loading="lazy">
+        <div class="basket-info">
+          <p><%= formatDate(order.occurred_at) %> · <%= order.order_id.slice(0,8) %></p>
+          <h2><%= item.name %><%= order.items.length>1?' 等 '+order.items.length+' 种商品':'' %></h2>
+          <p><%= order.items.reduce((n,i)=>n+i.quantity,0) %> 件 · <%= order.traffic==='test'?'验收测试':'现场体验' %></p>
+        </div>
+        <strong class="basket-amount"><%= money(order.total_cents) %>　↗</strong>
+      </a>
+    <% } %>
+    <nav class="purchase-pagination" aria-label="订单分页">
+      <% if(page>1){ %><a href="/orders?page=<%= page-1 %>">← 上一页</a><% } %>
+      <span>第 <%= page %> 页</span>
+      <% if(more){ %><a href="/orders?page=<%= page+1 %>">下一页 →</a><% } %>
+    </nav>
+  <% } %>
+</section>

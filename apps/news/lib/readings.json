@@ -1,133 +1,384 @@
 [
   {
     "slug": "us-solar-outlook-2027",
-    "title": "太阳能将带动美国发电量增长",
+    "title": "太阳能能贡献美国新增发电量的八成吗？",
     "topic": "能源与经济",
     "date": "2026-01-16",
     "source": "U.S. Energy Information Administration",
     "shortSource": "EIA",
-    "englishTitle": "Solar power generation drives electricity generation growth over the next two years",
+    "englishTitle": "How Much of America’s Extra Electricity Could Come From the Sun?",
     "url": "https://www.eia.gov/todayinenergy/detail.php?id=67005",
     "image": "/img/news/reading-energy.webp",
     "credit": "太阳能设施配图 · Pexels",
     "alt": "太阳能板",
-    "dek": "美国能源信息署预计，风电和太阳能合计占美国发电量的比重，到 2027 年将从 18% 升至约 21%。",
+    "dek": "翻开美国能源信息署 2026 年 1 月的预测，太阳能在 2027 年的发电份额还不到一成，却可能贡献两年净增量的八成。把两列数字放到一起，差别就清楚了。",
     "passages": [
       [
-        "Electricity generation by the U.S. electric power sector totaled about 4,260 billion kilowatthours (BkWh) in 2025. In our latest Short-Term Energy Outlook (STEO), we expect U.S. electricity generation will grow by 1.1% in 2026 and by 2.6% in 2027, when it reaches an annual total of 4,423 BkWh.",
-        "2025 年，美国电力部门发电量约为 4.26 万亿千瓦时。美国能源信息署在最新一期《短期能源展望》中预计，美国发电量将在 2026 年增长 1.1%，2027 年增长 2.6%，届时全年发电量将达到 4.423 万亿千瓦时。"
+        "Give two people the same electricity forecast and ask how much comes from the sun. One might say a little under a tenth. The other might say more than four fifths. Before checking their arithmetic, ask each of them to draw a circle around the number at the bottom of the fraction.",
+        "把同一份电力预测交给两个人，问其中有多少电来自太阳能。一个人的答案可能是不到一成，另一个人却说超过八成。先别急着检查谁的算术出了错。请两人把各自算式里放在分母位置的数字圈出来。"
       ],
       [
-        "The three main dispatchable sources of electricity generation (natural gas, coal, and nuclear) accounted for 75% of total generation in 2025, but we expect the share of generation from these sources will fall to about 72% in 2027. We expect the combined share of generation from solar power and wind power to rise from about 18% in 2025 to about 21% in 2027.",
-        "天然气、煤炭和核能是三种主要的可调度电源，2025 年合计贡献了美国 75% 的发电量。美国能源信息署预计，这些电源的合计占比到 2027 年将降至约 72%，而太阳能和风电的合计占比预计将由 2025 年的约 18% 升至 2027 年的约 21%。"
+        "Open the January 2026 outlook from the US Energy Information Administration. In its account of the American electric power sector, the agency put output for 2025 at roughly 4,260 terawatt-hours. It expected that figure to reach 4,423 in 2027. A terawatt-hour is a billion kilowatt-hours, the units on a household bill.",
+        "翻开美国能源信息署 2026 年 1 月的《短期能源展望》。按这份报告的电力部门统计口径，美国 2025 年发电量约为 4,260 太瓦时，预计到 2027 年达到 4,423 太瓦时。家中电费单上用的单位是千瓦时，一太瓦时就有十亿千瓦时。"
       ],
       [
-        "In our STEO forecast, utility-scale solar is the fastest-growing source of electricity generation in the United States, increasing from 290 BkWh in 2025 to 424 BkWh by 2027.",
-        "按《短期能源展望》的预测，大型太阳能电站是美国发电量增长最快的电源，其发电量将从 2025 年的 2,900 亿千瓦时增至 2027 年的 4,240 亿千瓦时。"
+        "Now isolate the row for large solar installations. Its two entries are 290 and 424 terawatt-hours. Divide the second figure by the projected national total for the same year. The result, about 9.6 percent, answers a question a reader might reasonably ask about the power mix in 2027.",
+        "接下来，单独看大型太阳能电站这一行。两年的数据分别为 290 和 424 太瓦时。将后一个数除以同年的全国发电量预测值，就得到约 9.6%。如果你关心的是 2027 年电力供应的构成，这就是你要找的比例。"
+      ],
+      [
+        "The second reader subtracts before dividing. Solar output would gain 134 terawatt-hours over the two years. The sector as a whole would gain 163. On those rounded numbers, solar would account for about 82 percent of the net increase. There is no need to revise either reader’s answer.",
+        "第二个人先做减法，再做除法。照预测，大型太阳能电站一年发出的电，两年间将增加 134 太瓦时，整个电力部门的年发电量则将增加 163 太瓦时。按报告列出的取整数值估算，太阳能贡献了约 82% 的净增量。两个人的答案都说得通。"
+      ],
+      [
+        "A curious property of that second fraction is that it can exceed 100 percent. Imagine a small system where solar plants add twelve units of electricity and coal stations lose four. With every other source unchanged, the grid gains eight units. Solar has supplied 150 percent of the net gain.",
+        "这个分数还有个容易让人意外的性质，它可以超过 100%。假设一个小电网里，太阳能电站多发了十二份电，燃煤电站少发了四份，其他电源维持原样。整个电网净增八份电，太阳能的增量便相当于净增量的 150%。"
+      ],
+      [
+        "Behind the national forecast sits a construction calendar. Developers had scheduled almost 70 gigawatts of new solar capacity for 2026 and 2027. A gigawatt tells us how much power equipment can deliver under specified conditions. What a customer pays for depends on how much energy flows over time.",
+        "全国预测背后还有一张电站建设日程表。按当时的项目计划，2026 和 2027 两年将有接近 70 吉瓦的太阳能装机投产。吉瓦描述的是设备在规定条件下能输出多大功率，而用户付电费时，要看这段时间里累计用了多少电能。"
+      ],
+      [
+        "Consider two identical solar farms on adjoining fields. One connects to the grid in January, the other in December. Both appear in the December tally of installed capacity. Even in a year of perfect sunshine the second farm has missed eleven months in which its neighbour could sell electricity.",
+        "设想相邻两块地上各建了一座配置相同的太阳能电站，一座一月并网，另一座十二月才并网。到了年底盘点装机容量时，两座电站都能列入统计。即使这一年阳光格外充足，后者也已错过了邻居可以向电网售电的整整十一个月。"
+      ],
+      [
+        "The clock matters within a day, too. Suppose a battery can deliver 100 megawatts and has 400 megawatt-hours of usable energy when full. In an ideal calculation it can sustain that output for four hours. Double the discharge power alone and the time available at full output falls to two hours.",
+        "把时间缩短到一天之内，道理也相似。假如一套电池的放电功率是 100 兆瓦，充满后有 400 兆瓦时可用电量，按理想情况计算，它可以按这一功率连续供电四小时。如果只把放电功率提高一倍，那么满功率供电时间就会缩短到两小时。"
+      ],
+      [
+        "That distinction is useful in Texas. On the grid managed by ERCOT, the agency projected a rise in annual solar output from 56 to 106 terawatt-hours. Plans called for battery power capacity to grow from about 15 to 37 gigawatts over the same period. The second pair of figures leaves the duration question open.",
+        "这一区分恰好能用来读得克萨斯州的数据。在得州电力可靠性委员会运营的电网内，能源信息署预计太阳能年发电量将从 56 升至 106 太瓦时。同期，电池储能的功率规模计划从约 15 吉瓦扩大到 37 吉瓦。仅凭后面这两个数，还算不出电池能撑过几个小时。"
+      ],
+      [
+        "The Texas figures also complicate a familiar story about one fuel replacing another. In the very region where solar output was expected to nearly double, the agency also projected a 23 percent rise in generation from natural gas. Growing demand from data centres was among the reasons it gave.",
+        "得州的情况还提示我们，不能简单地把一种电源的增长理解成对另一种电源的替代。就在这片预计太阳能发电量接近翻番的地区，能源信息署也预计天然气发电量会增加 23%。报告列出的原因之一，是数据中心用电需求上升。"
+      ],
+      [
+        "Zoom out to the national figures and gas loses a little ground as a share of the total. The January projection put it at 39 percent in 2027, down from 40 percent in 2025. A source can generate more electricity and still lose market share when the rest of the system grows faster.",
+        "把视野拉回全国，天然气在总发电量中的占比却小幅回落。按照一月份的预测，这一占比将从 2025 年的 40% 降至 2027 年的 39%。只要其他电源合计增长得更快，一种电源完全可能在发电量上升的同时失去一部分市场份额。"
+      ],
+      [
+        "Keep the date on the forecast when you save the chart. Once the annual figures arrive, repeat both divisions with the same definition of the power sector. If the answers move in opposite directions, check the total first. A surprise in electricity demand can change the second fraction dramatically even if solar construction runs exactly to schedule.",
+        "保存图表时，记得把预测发布的时间也留下。等实际年度数据公布，可以沿用相同的电力部门口径，再做一次开头的两道除法。如果两项占比朝着相反方向变化，先看看总量。即便太阳能电站完全按计划建成，用电需求偏离预期也可能让第二个分数大幅变化。"
       ]
     ],
     "vocab": [
       [
+        "power mix",
+        "电力结构。问某种电源在某年共发了多少电、占总量多少。"
+      ],
+      [
         "account for",
-        "占总量的某一比例。后面接百分比时，不译作「解释」。"
+        "表示某部分占总体的比例。留意 of 后面接的是总量还是净增量。"
       ],
       [
-        "dispatchable",
-        "可根据调度指令调整出力的。"
+        "net increase",
+        "净增量。把各类电源的增加和减少相抵后得到。"
       ],
       [
-        "utility-scale",
-        "大型公用事业级的。这里与住宅屋顶光伏相区别。"
+        "installed capacity",
+        "装机容量，常用 MW、GW 标注。发电量则带有时间单位。"
+      ],
+      [
+        "sustain",
+        "使某一水平持续一段时间。这里指电池维持特定输出功率。"
       ]
     ],
-    "sentence": "rise from 18% to 21% 表示占比从 18% 升到 21%，也就是增加 3 个百分点。增长量用 rise by 表达。",
-    "question": "据报道，18% 升至约 21% 的是哪项指标？试着用 The combined share of … 来回答。",
-    "answer": "The combined share of U.S. electricity generation from solar and wind is forecast to rise from about 18% in 2025 to about 21% in 2027."
+    "sentence": "比较 a rise from 56 to 106 与 a rise of 50。前者同时给出起点和终点，后者只写变化量。朗读时可以试着给两个表达都补上 terawatt-hours。",
+    "question": "请用英语解释，为什么大型太阳能发电的占比还不到一成，却可能贡献八成以上的新增发电量？",
+    "answer": "I divided 424 by 4,423 to estimate solar’s share of all electricity in 2027. For the share of growth, I compared two changes instead. The forecast adds 134 terawatt-hours of solar generation to a system that gains 163 in total.",
+    "facts": [
+      [
+        "2025 年电力部门发电量",
+        "约 4,260 太瓦时"
+      ],
+      [
+        "2027 年大型太阳能发电量预测",
+        "424 太瓦时"
+      ],
+      [
+        "两年太阳能发电增量预测",
+        "134 太瓦时"
+      ]
+    ],
+    "sections": {
+      "0": "一张表，两种份额",
+      "4": "从电站铭牌到用户电表",
+      "8": "把预测放回电网"
+    },
+    "links": [
+      {
+        "title": "EIA · 各类电源发电量及分地区预测",
+        "url": "https://www.eia.gov/todayinenergy/detail.php?id=67005"
+      },
+      {
+        "title": "EIA · 2026 年 1 月版《短期能源展望》",
+        "url": "https://www.eia.gov/outlooks/steo/archives/jan26.pdf"
+      },
+      {
+        "title": "EIA · 装机容量和发电量的区别",
+        "url": "https://www.eia.gov/tools/faqs/faq.php?id=101"
+      },
+      {
+        "title": "EIA · 储能电池的功率、容量与时长",
+        "url": "https://www.eia.gov/todayinenergy/detail.php?id=34432"
+      }
+    ]
   },
   {
     "slug": "nasa-global-temperature-2025",
-    "title": "2025 年有多热？NASA 如何给全球气温排名",
+    "title": "差了百分之一度，2025 年究竟排第几？",
     "topic": "气候",
     "date": "2026-01-14",
     "source": "NASA · Jessica Taveau",
     "shortSource": "NASA",
-    "englishTitle": "NASA Releases Global Temperature Data",
+    "englishTitle": "A Hundredth of a Degree and Two Ways to Rank a Year",
     "url": "https://www.nasa.gov/news-release/nasa-releases-global-temperature-data/",
     "image": "/img/news/reading-earth.webp",
     "credit": "地球配图 · NASA / Apollo 17",
     "alt": "阿波罗 17 号拍摄的地球",
-    "dek": "NASA 的分析显示，2025 年略暖于 2023 年，但差距在误差范围内。2024 年仍是有记录以来最热的一年。",
+    "dek": "NASA 把 2025 年和 2023 年视为并列，欧洲的哥白尼气候变化服务则把 2025 年排在第三。要读懂这两张成绩单，先跟着一支温度计从山顶走到海边。",
     "passages": [
       [
-        "Earth’s global surface temperature in 2025 was slightly warmer than 2023 – but within the margin of error: the two years are effectively tied according to an analysis by NASA scientists. Since record-keeping began in 1880, the hottest year on record remains 2024.",
-        "NASA 科学家的分析显示，2025 年全球地表温度略高于 2023 年，但差值落在误差范围内，因此两年实际上并列。自 1880 年开始记录以来，2024 年仍是最热的一年。"
+        "On 14 January 2026, readers of two annual climate reports had a small puzzle to solve. NASA gave 2025 and 2023 a joint place behind the record holder, 2024. Europe’s Copernicus Climate Change Service put 2025 in third place. Its estimate separated the two contenders by a hundredth of a degree Celsius.",
+        "2026 年 1 月 14 日，读完两份年度气候报告的人会遇到一个小谜题。在 NASA 的榜单上，2025 年与 2023 年并列，排在纪录保持者 2024 年之后。欧洲的哥白尼气候变化服务把 2025 年排在第三位。按它的估计，争夺第二名的两年只差百分之一摄氏度。"
       ],
       [
-        "Global temperatures in 2025 were cooler than 2024, with average temperatures of 2.14 degrees Fahrenheit (1.19 degrees Celsius) above the 1951 to 1980 average.",
-        "2025 年全球气温比 2024 年低，但年平均气温仍比 1951 至 1980 年的平均值高 2.14 华氏度（1.19 摄氏度）。"
+        "To see how a difference that small comes into the picture, imagine a weather station on a mountain and another in the town below. On a particular January day the summit records minus six degrees while the town records eight. Which of the two places is having an unusually warm day?",
+        "要理解这么小的差别是怎样算出来的，先设想山顶和山脚的小镇各有一座气象站。一月里的某一天，山顶气温是零下六摄氏度，镇上则是零上八摄氏度。光看这两支温度计，你能判断出哪个地方的天气暖得反常吗？"
       ],
       [
-        "The data are analyzed using methods that account for the changing distribution of temperature stations and for urban heating effects that could skew the calculations.",
-        "分析数据所用的方法考虑了测温站分布的变化，以及可能使计算结果产生偏差的城市增温效应。"
+        "Suppose the summit usually records minus ten at this point in the season and the town averages seven. The mountain is four degrees above its usual temperature. The town is only one degree above its own. The colder place has the larger positive anomaly, the term scientists use for a departure from a reference average.",
+        "假设在一年中的这个时候，山顶往年平均是零下十摄氏度，小镇则是零上七摄氏度。山顶比平常暖了四度，镇上只暖了一度。绝对温度更低的山顶，反而有更大的正距平。气候研究中的「距平」，指的就是观测值与参考平均值之差。"
+      ],
+      [
+        "NASA’s Goddard Institute for Space Studies uses the years 1951 through 1980 as its reference period. When the agency reported a global anomaly of 1.19 degrees Celsius for 2025, those thirty years supplied the comparison. The calculation starts with departures from local averages for the appropriate time of year.",
+        "NASA 戈达德空间研究所选取 1951 至 1980 年作为基准期。公报写到 2025 年全球地表温度距平为正 1.19 摄氏度，比较的对象正是这三十年。计算时，要先在各个地点找到一年中相应时段的平均值，再求出当地的温度偏差。"
+      ],
+      [
+        "A mountain and a town are easy enough to put on a map. Now add the more than 25,000 weather stations that contribute to NASA’s analysis. Give each station a pin. In some parts of the world the pins would overlap. Elsewhere there would be stretches of land with very few pins indeed.",
+        "在地图上标出一座山和一座小镇并不难。现在把参与 NASA 这项分析的两万五千多座气象站也都添上去，每座站插一枚图钉。世界上有些地方的图钉会密得叠在一起，另一些地方则要跨过大片陆地才能见到寥寥几枚。"
+      ],
+      [
+        "Try a small experiment with two regions of equal size. Ten instruments in one region each report an anomaly of one degree, while a single instrument in the other reports three. Averaging all eleven readings gives about 1.18 degrees. Giving equal weight to the two regional estimates gives two degrees.",
+        "不妨用面积相等的两个地区做个小实验。甲地有十台仪器，测得的距平都是正一度。乙地只有一台仪器，测得正三度。把十一条读数直接平均，结果约为正 1.18 度。先算两个地区各自的距平，再按相等面积加权，结果就成了正两度。"
+      ],
+      [
+        "That simplified example shows what can go wrong when instruments get a vote simply for being there. NASA’s analysis uses a grid of equal-area boxes to organise the observations. Researchers must also consider changes in the station network and the extra heat that can build up as a town grows around a thermometer.",
+        "这个简化的例子展示了让每台仪器各投一票可能带来的偏差。NASA 的分析用等面积网格组织观测记录。研究人员还得考虑几十年间哪些站点加入或退出，以及原本空旷的气象站周围逐渐建起城镇后，局地温度可能受到的影响。"
+      ],
+      [
+        "At the coast the instruments change. Ships and buoys measure the temperature of water near the ocean surface. Those observations enter NASA’s combined land and ocean record. Someone trying to reproduce the result with air temperatures alone would already be working with a different set of measurements before doing any arithmetic.",
+        "走到海岸边，测量工具也换了。船只和浮标测量接近海面的水温，这些观测值进入 NASA 的海陆综合温度记录。倘若有人想仅凭空气温度重算一遍，那么在按下计算器的第一个键之前，手里使用的测量对象就已经变了。"
+      ],
+      [
+        "Copernicus reports a global average for air near the surface. Its ERA5 system combines observations with a weather model to reconstruct conditions across the planet, a process called reanalysis. For 2025 it reported 14.97 degrees Celsius, or 0.59 degrees above its own reference average for 1991 through 2020.",
+        "哥白尼发布的是全球近地表空气温度的平均值。它所用的 ERA5 系统把观测资料与气象模型结合起来，重建全球各地的天气状况，气象学上称之为再分析。该系统给出的 2025 年平均气温为 14.97 摄氏度，比它所用的 1991 至 2020 年基准平均值高 0.59 度。"
+      ],
+      [
+        "Would changing the reference period switch the order of two years? Take any two values in one series and subtract the same number from each. Their distance stays exactly the same. A change of baseline alone cannot explain why the two reports put different years a fraction ahead.",
+        "把基准期改成一样的，两个年份会交换名次吗？从同一条时间序列中挑出两个数，各自减去同一个常数，它们之间的距离丝毫不会改变。仅仅更换参考零点，解释不了为什么两份报告会对哪一年略微领先给出不同的答案。"
+      ],
+      [
+        "In NASA’s calculation, 2025 came out slightly warmer than 2023. The gap was small enough to fall within the margin of error, so the agency treated the years as effectively tied. ERA5 placed 2025 just below 2023. For comparison, its gap between 2025 and 2024 was thirteen times as large.",
+        "在 NASA 的计算中，2025 年略暖于 2023 年。由于这点差别落在误差范围内，研究人员把两年视为并列。ERA5 算出的 2025 年则比 2023 年略冷。作为对照，按哥白尼公报给出的数字，2025 年与 2024 年的差距是前者的十三倍。"
+      ],
+      [
+        "Cover the column of ranks with your hand and read the dates instead. In the Copernicus record, the eleven warmest years up to that point were the eleven years from 2015 through 2025. Swapping two labels near the top of the table leaves every single one of those dates in place.",
+        "试着用手遮住榜单上的名次，只读年份。按哥白尼的记录，截至当时最暖的十一个年份，恰好就是从 2015 年到 2025 年连续的这十一年。哪怕把榜单前列两个年份的位置对调，留在这张名单上的年份依然一个都不会改变。"
       ]
     ],
     "vocab": [
       [
-        "margin of error",
-        "误差范围。within the margin of error 指差异落在估计的误差范围内。"
+        "anomaly",
+        "距平。正距平表示比参考平均值高，即便气温本身在零下。"
+      ],
+      [
+        "give equal weight to",
+        "在计算或判断中赋予相等权重。这里比较按仪器数和按地区面积取平均。"
+      ],
+      [
+        "reanalysis",
+        "再分析。把历史观测和气象模型结合起来重建过去的天气。"
+      ],
+      [
+        "within the margin of error",
+        "落在误差范围内。注意小数位数不能直接告诉我们估计值有多可靠。"
       ],
       [
         "effectively tied",
-        "实际上并列。effectively 在这里指「从实际判断看」。"
-      ],
-      [
-        "skew",
-        "使结果偏离。这里说的是城市增温效应可能带来的偏差。"
+        "可以视为并列。两份估计值可以很接近，却没有恰好相等。"
       ]
     ],
-    "sentence": "with average temperatures … above … 补充说明 2025 年的平均气温比基准期高多少。above 后面的平均值是比较基准。",
-    "question": "用英文解释 NASA 为什么把 2023 年和 2025 年视为并列。",
-    "answer": "The difference in global surface temperature between the two years was within the margin of error."
+    "sentence": "The colder place has the larger positive anomaly 中有两组比较。colder 比的是两地当天的绝对温度，larger 比的是两地各自偏离常年的程度。",
+    "question": "在同一组数据中统一更换基准期，会改变哪一年更热吗？用英语说明理由，再解释两份报告为何可能给出不同名次。",
+    "answer": "Subtracting the same reference value from both years leaves their difference unchanged. NASA and Copernicus use different measurements and methods. The two years were so close that NASA treated them as a tie.",
+    "facts": [
+      [
+        "NASA · 2025 年相对 1951—1980 年",
+        "高 1.19 °C"
+      ],
+      [
+        "ERA5 · 2025 年比 2023 年",
+        "低 0.01 °C"
+      ],
+      [
+        "ERA5 · 2025 年比 2024 年",
+        "低 0.13 °C"
+      ]
+    ],
+    "sections": {
+      "0": "从山脚和山顶的两支温度计说起",
+      "4": "当一张地图上的站点疏密不一",
+      "8": "把两份年度报告放在一起读"
+    },
+    "links": [
+      {
+        "title": "NASA · 2025 年全球地表温度公报",
+        "url": "https://www.nasa.gov/news-release/nasa-releases-global-temperature-data/"
+      },
+      {
+        "title": "NASA GISS · 基准期、温度距平与空间平均方法",
+        "url": "https://data.giss.nasa.gov/gistemp/faq/"
+      },
+      {
+        "title": "Copernicus · 2025 年全球气候年度分析",
+        "url": "https://climate.copernicus.eu/copernicus-2025-was-third-hottest-year-record"
+      },
+      {
+        "title": "Copernicus · ERA5 如何融合观测与气象模型",
+        "url": "https://pulse.climate.copernicus.eu/faqs"
+      }
+    ]
   },
   {
     "slug": "webb-toi-421-b",
-    "title": "韦布望远镜看见一颗「亚海王星」的大气",
+    "title": "韦布望远镜怎样从一线星光里读出水蒸气？",
     "topic": "太空",
     "date": "2025-05-05",
     "source": "NASA Webb Mission Team",
     "shortSource": "NASA Science",
-    "englishTitle": "NASA’s Webb Lifts Veil on Common but Mysterious Type of Exoplanet",
+    "englishTitle": "What Starlight Revealed About a Planet With a Five-Day Year",
     "url": "https://science.nasa.gov/missions/webb/nasas-webb-lifts-veil-on-common-but-mysterious-type-of-exoplanet/",
     "image": "/img/news/reading-webb.webp",
     "credit": "TOI-421 b 艺术想象图 · NASA、ESA、CSA、Dani Player（STScI）",
     "alt": "近距离绕宿主恒星运行的系外行星想象图",
-    "dek": "在 TOI-421 b 的大气中，研究人员发现了水蒸气，并从光谱推断氢含量很高。",
+    "dek": "观测前的模拟图把二氧化碳标得清清楚楚，真正拿到数据后，研究团队却没有确认这种气体。比较 TOI-421 b 的两张光谱图，就能看出预测与发现之间的距离。",
     "passages": [
       [
-        "A key finding prior to Webb was that most sub-Neptune atmospheres had flat or featureless transmission spectra.",
-        "在韦布望远镜投入使用前，一项关键发现是，多数亚海王星大气的透射光谱趋于平坦，缺少可辨认的特征。"
+        "There is a graph on NASA’s website that appears to settle a question about a distant planet. Near a wavelength of 4.4 micrometres, a peak rises above its neighbours. A label identifies the molecule responsible for the extra absorption. It says carbon dioxide. The most important word on the page, however, is in the title.",
+        "NASA 网站上有一张图，乍看足以解决关于一颗遥远行星的争论。沿着横轴找到波长约 4.4 微米的地方，可以看到一座突起的峰。旁边的标注给出了造成额外吸收的分子名称，二氧化碳。不过，读懂这张图最关键的那个词，藏在它的标题里。"
       ],
       [
-        "The team found water vapor in the planet’s atmosphere, as well as tentative signatures of carbon monoxide and sulfur dioxide. Then there are molecules they didn’t detect, such as methane and carbon dioxide. From the data, they can also infer that a large amount of hydrogen is in TOI-421 b’s atmosphere.",
-        "团队在这颗行星的大气中发现了水蒸气，还发现了一氧化碳和二氧化硫的初步迹象。他们未探测到甲烷、二氧化碳等分子。根据这些数据，他们还推断 TOI-421 b 的大气中含有大量氢。"
+        "The word is ‘simulated’. The scientists who made that early chart were exploring what the James Webb Space Telescope might see if a particular mixture of gases surrounded the planet. By May 2025, a team had made the observations. It could identify water vapour with confidence. Carbon dioxide remained elusive.",
+        "这个词是 simulated，意为「模拟的」。绘制这张早期图表的科学家想知道，假如行星周围有某种特定配比的气体，詹姆斯·韦布空间望远镜可能看见什么。到 2025 年 5 月，研究团队已经完成实际观测。他们有把握认出水蒸气，二氧化碳却依然踪迹难寻。"
+      ],
+      [
+        "Their target, TOI-421 b, takes just over five Earth days to complete a trip around a star similar to our Sun. Its orbit lies at about 0.056 times the average distance between Earth and the Sun. A person who took a week off work would miss an entire year on this planet and part of the next.",
+        "这次观测的目标叫 TOI-421 b。它围绕一颗与太阳相似的恒星运行，绕行一周只需大约 5.2 个地球日，轨道尺度约为日地平均距离的 0.056 倍。如果有人在地球上休了一周假，等他回来，这颗行星上已经过去了整整一年，下一年也过掉了一部分。"
+      ],
+      [
+        "In size it belongs to a family called sub-Neptunes. Astronomers encounter these planets often in surveys of other stars, yet there is no member of the family close enough for a spacecraft to visit in our own solar system. For clues to what surrounds one, it helps to watch its star dim.",
+        "按大小划分，它属于「亚海王星」。天文学家在对其他恒星开展的巡天观测中经常遇到这类行星，可在我们自己的太阳系里，却找不到这样一颗能派探测器前去考察的近邻。要打听它的外层包裹着什么，可以从观察它的恒星何时变暗入手。"
+      ],
+      [
+        "Picture a dark coin moving across a bright window. If the coin covers one part in a thousand of a uniformly lit pane, the light reaching an observer falls by a tenth of a percent. A planet crossing the face of its star produces a similar dip. Astronomers call the crossing a transit.",
+        "想象一枚深色硬币从明亮的窗前经过。假定玻璃各处透出的光一样亮，当硬币遮住千分之一的窗面，观察者收到的光就会减少百分之零点一。从地球上看，行星经过恒星表面时也会造成类似的亮度下降。天文学家称这一过程为凌星。"
+      ],
+      [
+        "Now give the coin a thin rim of coloured glass. At one wavelength the rim lets nearly all the light through. At another it absorbs much of it. An observer measuring the shadow in those two colours would assign two different sizes to the very same coin.",
+        "现在给硬币镶上一圈薄薄的彩色玻璃。在某个波长上，这个玻璃圈几乎能让所有的光通过。换一个波长，它却吸收了很大一部分光。如果观察者分别用这两种颜色的光测量阴影，就会给同一枚硬币量出两种不同的大小。"
+      ],
+      [
+        "The thin rim around a planet is made of gas. Webb’s instruments split the incoming starlight into narrow bands and track the dip in each one. Plot the fraction of light blocked against wavelength and a pattern emerges. This is the transmission spectrum that Brian Davenport and his colleagues studied from 0.83 to 5 micrometres.",
+        "行星边缘的那一圈由气体构成。韦布望远镜上的仪器把星光分成许多窄小的波段，逐一追踪亮度的下降。横轴画波长，纵轴画被挡住的光所占的比例，就能得到一条透射光谱。布赖恩·达文波特和同事研究的光谱覆盖 0.83 至 5 微米。"
+      ],
+      [
+        "A blanket of fine particles high in the atmosphere can hide these differences. At many wavelengths, starlight then encounters a barrier at much the same altitude. The resulting curve may look frustratingly flat. To an astronomer, that leaves the composition of the gas beneath the particles an open question.",
+        "如果高空悬浮着一层细小颗粒，波长之间的这些差异就可能被遮住。在许多波段，星光都会在几乎相同的高度遇到阻挡。最后得到的曲线可能平坦得让人泄气。对于观测者来说，颗粒层下方的气体究竟由什么组成，仍有待查明。"
+      ],
+      [
+        "Heat gave the team a reason to try this particular world. One proposed route to haze involves sunlight acting on methane. At sufficiently high temperatures, researchers expected less methane to be available for those reactions. The team picked a hot planet to improve its chances of seeing features in the spectrum.",
+        "团队选择这颗行星，理由之一恰恰是它够热。按照一种解释，形成霾的一条途径涉及阳光照射甲烷引发的化学反应。研究人员预计，温度足够高时，能够参与这类反应的甲烷会减少。因此，选择一颗高温行星，或许更有机会看到光谱里的细节。"
+      ],
+      [
+        "The gamble paid off. Water left a recognisable pattern in observations made with an instrument called NIRISS. A second instrument, NIRSpec, picked up possible traces of carbon monoxide and sulphur dioxide. The team judged those signals too weak relative to the noise for a confident identification. It also reported no detection of methane.",
+        "这次选择有了收获。名为 NIRISS 的仪器记录下了可辨认的水蒸气吸收特征。另一台仪器 NIRSpec 捕捉到一氧化碳和二氧化硫可能存在的迹象。研究人员认为，相对于背景噪声，这些信号还太弱，无法作出可靠确认。团队也没有探测到甲烷。"
+      ],
+      [
+        "The water features offered a second clue. At a given temperature and gravity, a gas made of lighter molecules extends farther upwards. The difference in the planet’s apparent size across a water absorption band can therefore carry information about the surrounding gas. The team inferred a light atmosphere rich in hydrogen.",
+        "水蒸气的吸收特征还提供了另一条线索。在温度与重力条件相同的情况下，分子较轻的气体更容易向高处延伸。因此，比较水蒸气吸收带内外行星看上去有多大，也能透露周围其他气体的性质。研究团队由此推断，这颗行星的大气较轻，富含氢。"
+      ],
+      [
+        "Which part of that story would travel well to another planet? An observer could repeat the experiment on a cooler world circling a similar star, or a similarly hot world around a smaller star. Either choice would help separate two possible influences on the result. For now, keeping both graphs and their dates is a useful precaution.",
+        "这套解释中，有多少能用在另一颗行星上？下一次可以挑一颗同样围绕类太阳恒星运行、但温度更低的行星，也可以找一颗温度相近、宿主恒星却更小的行星。两种选择都有助于分别考察这两个因素。眼下再看那两张光谱图，最好把各自的日期也一起保留下来。"
       ]
     ],
     "vocab": [
       [
+        "simulated",
+        "模拟得到的。图表里可以出现模型预设的分子，读图时要先核对数据来源。"
+      ],
+      [
+        "transit",
+        "凌星。从观测者的角度看，行星经过恒星前方并遮住部分星光。"
+      ],
+      [
         "transmission spectrum",
-        "透射光谱。行星从恒星前方经过时，可通过不同波长的吸收差异研究行星大气。"
+        "透射光谱。本文的图以被遮挡的光所占的比例为纵轴，因此吸收增强时曲线向上。"
       ],
       [
-        "tentative signatures",
-        "初步迹象，表示证据尚不足以确认存在。"
+        "possible traces",
+        "可能存在的微量迹象。possible 限定了结论的可靠程度。"
       ],
       [
-        "infer from",
-        "根据证据推断。from 后面接推断的依据。"
+        "infer",
+        "推断。文中用来说明研究者怎样借助水蒸气吸收特征判断大气的整体性质。"
       ]
     ],
-    "sentence": "as well as 把「发现水蒸气」和「发现初步迹象」连在一起。tentative 只修饰后者，区分两类证据的强度。",
-    "question": "原文如何区分已发现、仍待确认和未探测到的分子？试着用三个动词复述。",
-    "answer": "The team found water vapor, reported tentative signatures of carbon monoxide and sulfur dioxide, and did not detect methane or carbon dioxide."
+    "sentence": "Plot the fraction of light blocked against wavelength and a pattern emerges. 祈使句加 and 引出操作的结果。读到 plot A against B 时，通常把 A 画在纵轴，B 画在横轴。",
+    "question": "如何用英语回答一位拿着模拟光谱的读者，他认为科学家已经发现了二氧化碳？请再指出一项可靠发现和一项仍待确认的信号。",
+    "answer": "The graph you saw came from a simulation. The observations did not establish the presence of carbon dioxide. They did reveal water vapour, while the possible signal from sulphur dioxide was too weak to confirm.",
+    "facts": [
+      [
+        "公转周期",
+        "约 5.2 个地球日"
+      ],
+      [
+        "与恒星的距离",
+        "约 0.056 天文单位"
+      ],
+      [
+        "论文报告的光谱范围",
+        "0.83 至 5 微米"
+      ]
+    ],
+    "sections": {
+      "0": "两张图，哪一张来自望远镜",
+      "4": "一颗行星有多少种大小",
+      "8": "从水蒸气到氢，证据有多强"
+    },
+    "links": [
+      {
+        "title": "NASA Science · 韦布任务团队的观测解读与实测光谱",
+        "url": "https://science.nasa.gov/missions/webb/nasas-webb-lifts-veil-on-common-but-mysterious-type-of-exoplanet/"
+      },
+      {
+        "title": "Davenport 等 · TOI-421 b 大气研究论文",
+        "url": "https://iopscience.iop.org/article/10.3847/2041-8213/adcd76"
+      },
+      {
+        "title": "NASA Science · 观测前的模拟透射光谱",
+        "url": "https://science.nasa.gov/asset/webb/simulated-transmission-spectrum-of-exoplanet-toi-421-b/"
+      },
+      {
+        "title": "NASA · TOI-421 b 行星档案",
+        "url": "https://science.nasa.gov/exoplanet-catalog/toi-421-b/"
+      },
+      {
+        "title": "NASA · 光谱学入门，吸收与透射",
+        "url": "https://science.nasa.gov/mission/webb/science-overview/science-explainers/spectroscopy-101-types-of-spectra-and-spectroscopy/"
+      }
+    ]
   }
 ]

@@ -1,0 +1,14 @@
+<section class="container retail-catalog">
+  <nav class="retail-crumb"><a href="/demo">投放对照</a>　/　个性化设置</nav>
+  <div class="privacy-body">
+    <h1>个性化设置</h1>
+    <p><%= viewer.name %> · <%= viewer.uid %></p>
+    <% if(permission?.pending){ %><p role="status">商城已暂停个性化，正在等待广告平台同步。同步前其他站点可能仍显示上次偏好。</p><% } %>
+    <h2>跨站兴趣与转化归因 · <%= personalized?'已开启':'已关闭' %></h2>
+    <p>开启后，商城会将浏览的商品类目、标签和时间与当前访客编号发送到广告平台。从商城进入晨报与微光后，阅读停留、点赞、收藏和减少推荐也会影响排序。面试回答不会上传给广告平台。</p>
+    <p>完成模拟订单时，商城会提交订单编号、商品编号、数量、金额和时间。平台只把订单归给同一访客七天内最近点击的同款商品。不会收取真实款项。</p>
+    <h2>关闭后会怎样？</h2>
+    <p>默认关闭时，你可以直接浏览、使用购物车和模拟下单。广告仍可能参考页面主题。撤回后清空商城浏览历史和平台兴趣，不再共享新行为。订单、既有投放与结算记录保留供核对。</p>
+    <form method="post" action="/privacy"><button class="privacy-choice" name="choice" value="<%= permission?.enabled?'revoke':'allow' %>"><%= permission?.enabled?'撤回授权并清空兴趣':'同意并开启个性化' %></button>　<a href="/demo">返回投放对照</a></form>
+  </div>
+</section>

@@ -8,6 +8,10 @@
   ],
   "scripts": {
     "seed": "node scripts/seed-all.js",
+    "preview:five": "node scripts/preview-five.js",
+    "demo:five": "node scripts/start-all.js --demo --talent",
+    "demo": "node scripts/start-all.js --demo",
+    "test": "node --test scripts/targeting.test.js scripts/delivery.test.js scripts/preference.test.js scripts/sync.test.js scripts/editorial.test.js scripts/commerce.test.js scripts/conversions.test.js scripts/loop.test.js scripts/content.test.js scripts/settlement-http.test.js scripts/views.test.js",
     "start": "node scripts/start-all.js",
     "smoke": "node scripts/smoke-test.js",
     "verify": "node scripts/verify-isolation.js",
@@ -17,6 +21,7 @@
     "node": ">=22.5"
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "marked": "^18.3.0"
   }
 }

@@ -1,19 +1,27 @@
 <%
   const category = categories.find(item => item.name === product.category);
   const image = productImage(product.image);
+  const available = locals.commerceAvailable?.(product.id,product.stock) ?? product.stock;
+  const campaign = image.match(/^\/img\/products\/(x1-camera|yunbu-run|aurora-headphone|xinghai-mic)\.webp$/)?.[1];
   const tags = product.tags.split(/[,，]/).map(tag => tag.trim()).filter(Boolean);
 %>
 <div class="container retail-detail-page">
   <nav class="retail-crumb" aria-label="面包屑">
-    <a href="/">商城首页</a><span aria-hidden="true">›</span>
-    <% if (category) { %><a href="/category/<%= category.slug %>"><%= category.name %></a><span aria-hidden="true">›</span><% } %>
+    <a href="/">商城首页</a><%- icon('chevron-right',14) %>
+    <% if (category) { %><a href="/category/<%= category.slug %>"><%= category.name %></a><%- icon('chevron-right',14) %><% } %>
     <span aria-current="page"><%= product.name %></span>
   </nav>
 
   <section class="retail-detail" aria-labelledby="product-title">
     <figure class="retail-product-photo">
       <img src="<%= image %>" alt="<%= product.name %>" fetchpriority="high" decoding="async">
-      <% if (image !== product.image || image === '/img/products/xinghai-mic.webp') { %><figcaption>商品展示配图</figcaption><% } %>
+      <% if (campaign) { %>
+        <figcaption class="photo-options" hidden>
+          <button type="button" data-photo="<%= image %>" aria-pressed="true"><img src="<%= image %>" alt="商品图"></button>
+          <button type="button" data-photo="/campaigns/<%= campaign %>.webp" aria-pressed="false"><img src="/campaigns/<%= campaign %>.webp" alt="场景图" loading="lazy"></button>
+          <span>商品展示配图</span>
+        </figcaption>
+      <% } else if (image !== product.image) { %><figcaption>商品展示配图</figcaption><% } %>
     </figure>
     <div class="retail-product-info detail-info">
       <p class="retail-brand-name"><%= product.brand %></p>
@@ -21,12 +29,18 @@
       <p class="retail-product-sub"><%= product.subtitle %></p>
       <div class="retail-product-meta">
         <% if (product.reviews > 0) { %><span class="retail-score"><span aria-hidden="true">★</span> <b><%= product.rating %></b> · <%= product.reviews.toLocaleString('zh-CN') %> 条评价</span><% } %>
-        <span><%= product.stock > 0 ? '库存 ' + product.stock + ' 件' : '暂时缺货' %></span>
+        <span><%= available > 0 ? '模拟库存 ' + available + ' 件' : '暂时缺货' %></span>
       </div>
       <div class="retail-price-panel">
         <span>售价</span><strong><%= money(product.price_cents) %></strong>
         <% if (product.original_price_cents > product.price_cents) { %><s><%= money(product.original_price_cents) %></s><% } %>
       </div>
+      <form class="purchase-bar" action="/cart/add" method="post">
+        <input type="hidden" name="product_id" value="<%= product.id %>">
+        <button class="buy-action" <%= available>0?'':'disabled' %>><%- icon('shopping-bag',19) %><%= available>0?'加入购物车':'已售罄' %></button>
+        <a href="/orders">我的订单 ↗</a>
+        <small>模拟购买，无需付款</small>
+      </form>
       <div class="retail-product-about">
         <h2>商品介绍</h2>
         <p><%= product.description %></p>
@@ -34,11 +48,11 @@
       </div>
       <div class="retail-product-demo<%= fromDemo ? ' from-comparison' : '' %>">
         <div>
-          <span class="browse-status<%= sync.ok ? '' : ' is-failed' %>"><%= sync.ok ? '浏览已实时同步到广告平台' : '平台同步暂时失败' %></span>
+          <span class="browse-status<%= sync.private ? ' is-private' : sync.ok ? '' : ' is-failed' %>"><%= sync.private ? '未开启个性化，本次浏览不上报' : sync.ok ? '浏览已实时同步到广告平台' : '平台同步暂时失败' %></span>
           <small>访客 <code><%= viewer.uid %></code></small>
-          <% if (!sync.ok) { %><small>商城已保存这次浏览。</small><% } %>
+          <% if (sync.private) { %><a href="/privacy">管理个性化选项 →</a><% } else if (!sync.ok) { %><small><%= sync.retrying ? '已保存在商城，稍后自动重试。' : '已保存在商城，未同步到广告平台。' %></small><% } %>
         </div>
-        <a class="feature-link" href="/demo">查看投放对照 <span aria-hidden="true">→</span></a>
+        <a class="feature-link" href="/demo">查看投放对照 <%- icon('arrow-right',16) %></a>
         <div class="retail-media-links">
           <a href="/go/news" target="_blank" rel="noopener">晨报广告 <span aria-hidden="true">↗</span></a>
           <a href="/go/social" target="_blank" rel="noopener">微光广告 <span aria-hidden="true">↗</span></a>

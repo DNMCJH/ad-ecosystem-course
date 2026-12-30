@@ -7,18 +7,12 @@ const { DatabaseSync } = require('node:sqlite');
 const { verifyIsolation } = require('./verify-isolation');
 
 const root = path.resolve(__dirname, '..');
-const base = {
-  shop: 'http://127.0.0.1:3001',
-  platform: 'http://127.0.0.1:3002',
-  news: 'http://127.0.0.1:3003',
-  social: 'http://127.0.0.1:3004',
-};
-const serverDirs = [
-  { name: 'shop', dir: 'apps/shop', port: 3001 },
-  { name: 'platform', dir: 'apps/adplatform', port: 3002 },
-  { name: 'news', dir: 'apps/news', port: 3003 },
-  { name: 'social', dir: 'apps/social', port: 3004 },
-];
+const portBase = Number(process.env.SMOKE_PORT_BASE || 3000);
+if (!Number.isInteger(portBase) || portBase < 1024 || portBase > 65531) throw new Error('Invalid test port range');
+const serverDirs = ['shop','platform','news','social'].map((name,index) => ({
+  name, dir:'apps/' + (name==='platform' ? 'adplatform' : name), port:portBase+index+1,
+}));
+const base = Object.fromEntries(serverDirs.map(app => [app.name,'http://127.0.0.1:'+app.port]));
 
 class CookieJar {
   constructor() { this.cookies = new Map(); }
@@ -78,10 +72,14 @@ async function health(url) {
 async function ensureServers() {
   const started = [];
   for (const app of serverDirs) {
-    if (await health(base[app.name])) continue;
+    if (await health(base[app.name])) {
+      if (process.env.SMOKE_PORT_BASE) throw new Error('Test port already in use: '+app.port);
+      continue;
+    }
     const child = spawn(process.execPath, ['server.js'], {
       cwd: path.join(root, app.dir),
-      env: { ...process.env, NODE_NO_WARNINGS: '1' },
+      env: { ...process.env, NODE_NO_WARNINGS:'1', PORT:String(app.port),
+        SHOP_URL:base.shop, ADPLATFORM_URL:base.platform, NEWS_URL:base.news, SOCIAL_URL:base.social },
       stdio: 'ignore',
     });
     started.push(child);
@@ -145,6 +143,8 @@ function pass(name) {
     assert.equal(r.res.status, 200);
     assert.ok(r.text.includes('alice'), 'shop login did not render alice');
     pass('商城消费者 alice 登录');
+    const enable=await request(jar,base.shop+'/privacy',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'choice=allow'});
+    assert.ok(enable.text.includes('个性化已开启'));
 
     r = await request(jar, base.shop + '/product/1');
     assert.equal(r.res.status, 200);
@@ -254,6 +254,30 @@ function pass(name) {
       return Array.from(html.matchAll(pattern), (match) => Number(match[1]));
     }
 
+    const replayPath = '/api/partner/replay';
+    const anonymous = await fetch(base.platform+replayPath,{method:'POST'});
+    assert.equal(anonymous.status,401);
+    const replayStore=shopDb(), replayPlatform=platformDb();
+    function counts() {
+      return [replayStore.prepare('SELECT COUNT(*) n FROM browse_events').get().n,
+        ...['track_events','ad_requests','ledger','user_profiles'].map(name=>
+          replayPlatform.prepare('SELECT COUNT(*) n FROM '+name).get().n)];
+    }
+    const initial=counts();
+    try {
+      for(const [query,expected] of [['1.1.1.1',1],['1.1.1.1.2',1],['1.1.1.1.2.2.2.2',3],
+          ['1.1.1.1.2.2.2.2&wait=91',2],['2.2.2.2.1',3],['4',2]]) {
+        const r=await request(jar,base.shop+'/demo/replay?days='+query);
+        assert.equal(r.res.status,200);
+        assert.equal(Number(r.text.match(/data-replay-ad="(\d+)"/)?.[1]),expected,query);
+      }
+      for (const invalid of ['1.-3','999999','1&wait=-1','1&wait=4','1.'.repeat(20)+'2']) {
+        assert.equal((await request(jar,base.shop+'/demo/replay?days='+invalid)).res.status,400);
+      }
+      assert.deepEqual(counts(),initial,'replay cannot write real visits or deliveries');
+      pass('模拟多日偏好、一次误点、持续转向、历史过期和反向例子，全程无写入');
+    } finally {replayStore.close();replayPlatform.close();}
+
     const comparePath = '/api/partner/ad-comparison?uid=anon_test';
     assert.equal((await fetch(base.platform + comparePath)).status, 401);
 
@@ -274,6 +298,17 @@ function pass(name) {
         assert.equal(before.res.status, 200);
         assert.equal(before.text.match(/data-ad-match="([^"]+)"/)?.[1], 'fallback');
       }
+      for (const options of [{method:'HEAD'},{headers:{Purpose:'prefetch'}},{headers:{'Sec-Purpose':'prefetch;prerender'}}]) {
+        await request(guestJar, base.shop + '/product/3', options);
+      }
+      for (const [open,table] of [[shopDb,'browse_events'],[platformDb,'track_events']]) {
+        const db = open();
+        try {
+          assert.equal(db.prepare('SELECT COUNT(*) n FROM '+table+' WHERE uid=?').get(uid).n,
+            0,table+' must ignore HEAD and speculative product loads');
+        } finally { db.close(); }
+      }
+      pass('探测与预加载不写入两站浏览记录');
       const viewed = await request(guestJar, base.shop + '/product/' + productId + '?from=demo');
       assert.ok(viewed.text.includes('浏览已实时同步到广告平台'));
 
@@ -342,6 +377,7 @@ function pass(name) {
     pass('商家从商城提交广告，平台状态为待审核');
 
     const buyer = new CookieJar();
+    await request(buyer,base.shop+'/demo/start',{method:'POST'});
     const buyerPage = await request(buyer, base.shop + '/product/8');
     assert.ok(buyerPage.text.includes('浏览已实时同步到广告平台'));
     const track = platformDb();
@@ -386,6 +422,25 @@ function pass(name) {
       assert.ok(impression, 'new ad impression path missing');
       const requestId = impression.split('/').pop();
       billedIds.push(requestId);
+      for (const endpoint of [impression,'/ad/click/'+requestId]) {
+        const stranger = await fetch(base[site]+endpoint,{redirect:'manual'});
+        assert.equal(stranger.status,404,site+' must reject another viewer before reporting');
+        const cross = await fetch(base[site]+endpoint,{redirect:'manual',headers:{
+          cookie:buyer.header(),'Sec-Fetch-Site':'cross-site'}});
+        assert.equal(cross.status,403,site+' must reject a cross-site trigger');
+      }
+      for (const endpoint of [impression, '/ad/click/'+requestId]) {
+        for (const options of [{method:'HEAD'},{headers:{Purpose:'prefetch'}}]) {
+          await fetch(base[site]+endpoint,{...options,redirect:'manual',headers:{...options.headers,cookie:buyer.header()}});
+        }
+      }
+      const check=platformDb();
+      try {
+        const row=check.prepare('SELECT * FROM ad_requests WHERE request_id=?').get(requestId);
+        assert.deepEqual([row.impressed_at,row.clicked_at,row.cost_micros],[null,null,0],
+          site+' must not bill speculative requests');
+      } finally { check.close(); }
+      pass(site+' 广告探测和预加载不产生曝光、点击或扣费');
       assert.equal((await fetch(base[site] + impression, { headers: { cookie: buyer.header() } })).status, 200);
       const click = await request(buyer, base[site] + '/ad/click/' + requestId);
       assert.equal(click.url, base.shop + '/product/8');
@@ -438,7 +493,11 @@ function pass(name) {
       media.close();
     }
     p6.prepare('DELETE FROM ads WHERE id = ?').run(pendingAd.id);
+    const spent = p6.prepare('SELECT sum(amount_micros) total FROM campaign_spend WHERE campaign_id=?').get(pendingAd.campaign_id);
+    assert.equal(spent.total,1000000,'daily spend must include both 0.50 charges exactly once');
+    p6.prepare('DELETE FROM campaign_spend WHERE campaign_id=?').run(pendingAd.campaign_id);
     p6.prepare('DELETE FROM campaigns WHERE id = ?').run(pendingAd.campaign_id);
+    assert.deepEqual(p6.prepare('PRAGMA foreign_key_check').all(),[]);
     p6.close();
     const s6 = shopDb();
     s6.prepare('DELETE FROM ad_submissions WHERE ad_id = ?').run(pendingAd.id);

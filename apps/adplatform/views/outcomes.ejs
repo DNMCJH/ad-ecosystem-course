@@ -1,0 +1,114 @@
+<%
+  const tracks = traffic==='live' || traffic==='test';
+  const manager = role==='admin';
+  const trace = id => (manager ? '/admin/ad-traces/'+id : '/advertiser/ads/'+id+'/trace')+'?traffic='+traffic;
+  const spend = row => fmt.moneyFromMicros(row.spend_micros);
+  const cvr = row => tracks ? fmt.percent(row.conversions,row.clicks) : '—';
+  const cpa = row => tracks && row.orders ? fmt.moneyFromMicros(Math.round(row.spend_micros/row.orders)) : '—';
+  const roas = row => tracks && row.spend_micros && row.orders ? (row.sales_cents*10000/row.spend_micros).toFixed(2)+'×' : '—';
+  const sales = row => tracks ? fmt.moneyFromCents(row.sales_cents) : '—';
+  const metrics = [
+    ['归因成交额',sales(total),tracks ? total.orders+' 笔订单 · '+total.buyers+' 位访客' : '没有回传订单'],
+    ['点击转化率 · CVR',cvr(total),tracks ? total.conversions+' 次转化 / '+total.clicks+' 次点击' : '未采集转化'],
+    ['每单成本 · CPA',cpa(total),'广告消耗 '+spend(total)],
+    ['广告支出回报 · ROAS',roas(total),'归因成交额 ÷ 广告消耗']
+  ];
+%>
+<section class="overview outcomes">
+  <header class="overview-head">
+    <div>
+      <h1>转化效果</h1>
+      <p><%= manager ? '全部广告主' : '我的广告' %> · 按商品匹配下单前 7 天内的最后一次点击</p>
+    </div>
+    <a href="#receipts" class="btn btn-ghost">查看归因明细 <%- icon('arrow-down',15) %></a>
+  </header>
+  <%- include('channels',{channel:traffic,prefix:'?',suffix:'',description:labels[traffic]+' · '+total.impressions+' 次曝光 · '+total.clicks+' 次点击'}) %>
+  <div class="kpis" data-outcomes="<%= traffic %>">
+    <% for(const [label,value,note] of metrics){ %>
+      <div><span><%= label %></span><strong><%= value %></strong><small><%= note %></small></div>
+    <% } %>
+  </div>
+  <div class="outcome-notes">
+    <% if(!tracks){ %>
+      <p>这组历史数据只记录了曝光、点击和消耗，未模拟下单。转化相关指标留空。</p>
+    <% } else { %>
+      <p>课堂模拟订单，不发生真实支付。<%= traffic==='test'?'本页只含验收测试。':'既往现场记录可能包含功能测试，订单回传上线前的点击没有配套订单。' %></p>
+      <% if(total.buyers){ %>
+        <p>每位转化访客成本 <b><%= fmt.moneyFromMicros(Math.round(total.spend_micros/total.buyers)) %></b>，同一访客多次下单只计一人。当前数据无法区分首次购买和复购。</p>
+      <% } %>
+      <% if(manager && organic){ %><p>未归因商品共 <b><%= organic.lines %></b> 行，合计 <b><%= fmt.moneyFromCents(organic.cents) %></b>，不计入广告回报。</p><% } %>
+      <% if(!total.orders){ %>
+        <p>暂无归因订单。<a class="text-link" href="<%= siteUrls.shopUrl %>/demo">从商城开始体验 ↗</a></p>
+      <% } %>
+    <% } %>
+    <details>
+      <summary>计算口径与限制</summary>
+      <p>订单行按访客、流量来源和商品分别匹配，只有已授权的有效点击可以获得归因。一次点击最多计一次转化，同一件商品购买多件也只计一次。下单不再次扣广告费。</p>
+      <p>点击转化率 = 获得归因的点击数 ÷ 全部点击数。每单成本 = 广告消耗 ÷ 归因订单数。同一订单可以包含多条广告的商品，汇总会按订单号去重。分组订单数不能直接相加。</p>
+      <p>有归因成交和广告消耗时展示回报倍数。这里的成交额只统计匹配商品，未扣商品成本，不等于利润。各来源分别累计，广告费按原始请求统计，分母为零时显示「—」。</p>
+    </details>
+  </div>
+
+  <% for(const [heading,rows,creative] of [['媒体渠道',media,false],['广告素材',ads,true]]){ %>
+    <section class="panel">
+      <div class="panel-head"><h2><%= heading %></h2>
+        <% if(creative && pages>1){ %>
+          <nav aria-label="广告分页">
+            <% if(page>1){ %><a class="text-link" href="?traffic=<%= traffic %>&page=<%= page-1 %>#creatives">上一页</a><% } %>
+            <span>第 <%= page %> / <%= pages %> 页</span>
+            <% if(page<pages){ %><a class="text-link" href="?traffic=<%= traffic %>&page=<%= page+1 %>#creatives">下一页</a><% } %>
+          </nav>
+        <% } %>
+      </div>
+      <% if(!rows.length){ %><p class="muted">此来源暂无投放记录。</p><% } else { %>
+        <table class="data-table outcome-table" aria-label="<%= heading %>转化" <%- creative?'id="creatives"':'' %>>
+          <thead><tr><th scope="col"><%= heading %></th><th scope="col">点击 / 曝光</th><th scope="col">广告消耗</th><th scope="col">订单</th><th scope="col">归因成交额</th><th scope="col">CVR</th><th scope="col">CPA</th><th scope="col">ROAS</th></tr></thead>
+          <tbody>
+            <% for(const row of rows){ %>
+              <tr>
+                <th scope="row">
+                  <% if(creative){ %><a class="text-link" href="<%= trace(row.id) %>">#<%= row.id %>　<%= row.name %> ↗</a>
+                  <% } else { %><%= row.name %><% } %>
+                </th>
+                <td data-label="点击 / 曝光"><%= row.clicks %> / <%= row.impressions %></td>
+                <td data-label="广告消耗"><%= spend(row) %></td>
+                <td data-label="订单"><%= tracks?row.orders:'—' %></td>
+                <td data-label="归因成交额"><b><%= sales(row) %></b></td>
+                <td data-label="CVR"><%= cvr(row) %></td>
+                <td data-label="CPA"><%= cpa(row) %></td>
+                <td data-label="ROAS"><%= roas(row) %></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  <% } %>
+
+  <section class="panel" id="receipts">
+    <div class="panel-head"><h2>归因明细</h2><small>最近 30 条 · 北京时间</small></div>
+    <% if(!receipts.length){ %><p class="muted">当前来源暂无可追溯的商品转化。</p><% } else { %>
+      <table class="data-table outcome-table" aria-label="归因明细">
+        <thead><tr><th scope="col">广告素材</th><th scope="col">媒体</th><th scope="col">点击时间</th><th scope="col">下单时间</th><th scope="col">订单尾号</th><th scope="col">请求编号</th><th scope="col">商品数</th><th scope="col">归因金额</th></tr></thead>
+        <tbody>
+          <% for(const row of receipts){ %>
+            <tr>
+              <th scope="row"><a class="text-link" href="<%= trace(row.ad_id) %>">#<%= row.ad_id %>　<%= row.headline %> ↗</a></th>
+              <td data-label="媒体"><%= row.media %></td>
+              <td data-label="点击时间"><%= fmt.shortDate(row.clicked_at) %></td>
+              <td data-label="下单时间"><%= fmt.shortDate(row.occurred_at) %></td>
+              <td data-label="订单尾号"><code><%= row.order_id.slice(-8) %></code></td>
+              <td data-label="请求编号">
+                <% if(manager){ %>
+                  <a class="text-link" href="/admin/ledger?request=<%= encodeURIComponent(row.request_id) %>&traffic=<%= traffic %>"><%= row.request_id.slice(0,8) %> ↗</a>
+                <% } else { %><code><%= row.request_id.slice(0,8) %></code><% } %>
+              </td>
+              <td data-label="商品数"><%= row.quantity %></td>
+              <td data-label="归因金额"><b><%= fmt.moneyFromCents(row.amount_cents) %></b></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+</section>

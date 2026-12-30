@@ -29,7 +29,9 @@ const specs = {
 function verifyIsolation({ quiet = false } = {}) {
   const results = [];
   const paths = new Set();
-  for (const [name, spec] of Object.entries(specs)) {
+  const folder = process.argv.includes('--demo-five') ? 'demo-five' : process.argv.includes('--demo') ? 'demo' : '';
+  for (const [name, site] of Object.entries(specs)) {
+    const spec = { ...site, file: path.join(path.dirname(site.file), folder, path.basename(site.file)) };
     if (!fs.existsSync(spec.file)) throw new Error(name + ' database missing: ' + spec.file);
     const db = new DatabaseSync(spec.file);
     const info = db.prepare('PRAGMA database_list').all();

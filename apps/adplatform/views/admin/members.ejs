@@ -1,5 +1,5 @@
 <div class="page-head">
-  <div><p class="eyebrow">MEMBERS</p><h2>会员管理</h2><p class="muted">电商与媒体都是平台会员。广告主会员拥有投放账号，媒体会员拥有广告位与站点密钥。</p></div>
+  <div><h1>会员管理</h1><p class="muted">电商与媒体都是平台会员。广告主会员拥有投放账号，媒体会员拥有广告位与站点密钥。</p></div>
   <div class="head-actions"><a class="btn btn-primary" href="#new-member">新增会员</a></div>
 </div>
 
@@ -15,10 +15,10 @@
         <td><span class="status-dot status-<%= m.status %>"></span><%= statusText[m.status] || m.status %></td>
         <td><%= m.user_count %></td>
         <td><%= m.type === 'advertiser' ? m.ad_count + ' 条广告' : m.slot_count + ' 个广告位' %></td>
-        <td><code class="key-mask"><%= m.site_key.slice(0, 12) %>…</code></td>
+        <td><code class="key-mask"><%= showIntegrationKeys ? m.site_key.slice(0, 12) + '…' : '已隐藏' %></code></td>
         <td>
           <form method="post" action="/admin/members/<%= m.id %>/status" class="inline-form">
-            <select name="status">
+            <select name="status" aria-label="<%= m.name %>的状态">
               <option value="active" <%= m.status === 'active' ? 'selected' : '' %>>启用</option>
               <option value="pending" <%= m.status === 'pending' ? 'selected' : '' %>>待激活</option>
               <option value="suspended" <%= m.status === 'suspended' ? 'selected' : '' %>>停用</option>
@@ -43,6 +43,6 @@
     <label>站点地址<input name="site_url" placeholder="http://127.0.0.1:3001"></label>
     <label>登录账号<input name="username" placeholder="选填，创建平台账号"></label>
     <label>初始密码<input name="password" type="password" placeholder="选填，至少 6 位"></label>
-    <div class="form-actions"><button class="btn btn-primary">创建会员</button><span class="muted small">媒体会员创建后，在详情页可复制 site_key / site_secret。</span></div>
+    <div class="form-actions"><button class="btn btn-primary">创建会员</button><span class="muted small"><%= showIntegrationKeys ? '媒体会员创建后，可在详情页复制接入密钥。' : '当前环境不显示站点凭据。' %></span></div>
   </form>
 </section>

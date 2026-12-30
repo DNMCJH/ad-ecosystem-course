@@ -1,7 +1,8 @@
 <div class="page-head">
-  <div><p class="eyebrow">REVENUE LEDGER</p><h2>收益流水</h2><p class="muted">平台按每次曝光 / 点击生成分账流水；媒体分成 70%。</p></div>
-  <div class="head-actions"><a class="btn btn-ghost" href="/publisher">← 媒体收益</a></div>
+  <div><h1>收益流水</h1><p class="muted">平台按每次曝光 / 点击生成分账流水；媒体分成 70%。</p></div>
+  <div class="head-actions"><a class="btn btn-ghost" href="/publisher?traffic=<%= reportChannel %>">← 媒体收益</a></div>
 </div>
+<%- include('../channels',{channel:reportChannel,prefix:'?',suffix:'',description:'仅统计所选来源，媒体收益按 70% 分成'}) %>
 
 <div class="stat-grid three">
   <div class="stat-card accent"><span>累计收益</span><strong><%= fmt.moneyFromMicros(totals.revenue_micros) %></strong><small><%= totals.impressions %> 次曝光</small></div>
@@ -9,11 +10,12 @@
   <div class="stat-card"><span>媒体分成比例</span><strong>70%</strong><small>平台 30%</small></div>
 </div>
 
-<div class="panel">
+<div class="panel" tabindex="0">
   <table class="data-table">
     <thead><tr><th>时间</th><th>广告</th><th>事件</th><th>收益</th></tr></thead>
     <tbody>
-    <% ledger.forEach(l => { %><tr><td><%= fmt.shortDate(l.created_at) %></td><td class="truncate"><%= l.headline %></td><td><%= l.event_type === 'click' ? '点击' : '曝光' %></td><td class="money-in">+<%= fmt.moneyFromMicros(l.amount_micros) %></td></tr><% }) %>
+    <% if(!ledger.length){ %><tr><td colspan="4" class="table-empty">此来源暂无收益记录</td></tr><% } %>
+    <% ledger.forEach(l => { %><tr><td><%= fmt.shortDate(l.created_at) %> · <%= l.traffic==='test'?'验收':l.traffic==='simulation'?'模拟':l.traffic==='sample'?'样例':'现场' %></td><td class="truncate"><%= l.headline %></td><td><%= l.event_type === 'click' ? '点击' : '曝光' %></td><td class="money-in">+<%= fmt.moneyFromMicros(l.amount_micros) %></td></tr><% }) %>
     </tbody>
   </table>
 </div>

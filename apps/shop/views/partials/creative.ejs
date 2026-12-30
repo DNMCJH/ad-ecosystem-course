@@ -1,0 +1,8 @@
+<div class="creative <%= ad.campaign_image_url ? 'scene' : 'packshot' %>"<% if(isReplay){ %> data-replay-ad="<%= ad.id %>"<% } %>>
+  <% if(ad.campaign_image_url || ad.image_url){ %><img src="<%= ad.campaign_image_url || ad.image_url %>" alt=""><% } %>
+  <div class="creative-copy">
+    <small><%= label %></small>
+    <h3><%= ad.headline %></h3>
+    <p><%= ad.category %>　/　素材 #<%= ad.id %></p>
+  </div>
+</div>

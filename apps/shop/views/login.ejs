@@ -2,10 +2,10 @@
   <div class="auth-card">
     <h1>登录星海商城</h1>
     <p class="muted">消费者与商家共用入口。</p>
-    <% if (err) { %><div class="form-error"><%= err %></div><% } %>
+    <% if (err) { %><div class="form-error" role="alert"><%= err %></div><% } %>
     <form method="post" action="/login" class="stack-form">
-      <label>账号<input name="username" autocomplete="username" placeholder="alice / merchant" required></label>
-      <label>密码<input name="password" type="password" autocomplete="current-password" placeholder="demo123" required></label>
+      <label>账号<input name="username" autocomplete="username" placeholder="请输入账号" required></label>
+      <label>密码<input name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required></label>
       <button class="btn btn-primary btn-block">登录</button>
     </form>
     <p class="auth-switch">还没有账号？<a href="/register">注册一个</a></p>

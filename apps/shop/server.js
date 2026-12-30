@@ -10,15 +10,18 @@ const productImage = require('./lib/product-image');
 const talentDemo = require('./lib/talent-demo')(db, config);
 
 const app = express();
-app.disable('x-powered-by');
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+const site = require('../../shared/site');
+const renderView = site.configureSite(app, __dirname, ejs);
 app.get('/img/products/:asset', (req, res, next) => {
   const image = productImage(req.path);
   if (image === req.path) return next();
   res.redirect(image);
 });
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders(res, file) {
+    if (/\.(webp|svg)$/i.test(file)) res.setHeader('Cache-Control', 'public, max-age=86400');
+  },
+}));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
@@ -48,6 +51,8 @@ function redirectWith(res, path, type, message) {
 async function renderPage(req, res, view, data = {}) {
   const locals = {
     title: '星海商城',
+    personalized:req.personalized,traffic:req.traffic,commerceAvailable:res.locals.commerceAvailable,
+    cartCount:res.locals.cartCount,
     siteUrls: config,
     productImage,
     active: '',
@@ -61,27 +66,20 @@ async function renderPage(req, res, view, data = {}) {
     talentDemo,
     ...data,
   };
-  const body = await ejs.renderFile(path.join(__dirname, 'views', view + '.ejs'), locals);
-  res.render('layout', { ...locals, body });
+  return renderView(res, view, locals);
 }
 
 function yuanToCents(value) {
-  const n = Number(String(value || '').replace(/[^0-9.]/g, ''));
-  return Number.isFinite(n) ? Math.round(n * 100) : 0;
+  const text = String(value ?? '').trim();
+  if (!/^(?:\d{1,8}(?:\.\d{0,2})?|\.\d{1,2})$/.test(text)) return 0;
+  return Math.round(Number(text) * 100);
 }
 
-async function recordBrowse(viewer, product) {
-  const eventId = 'shop_' + crypto.randomUUID();
-  const createdAt = new Date().toISOString();
-  db.prepare(`
-    INSERT INTO browse_events (uid, product_id, category, tags, event_id, synced, created_at)
-    VALUES (?, ?, ?, ?, ?, 0, ?)
-  `).run(viewer.uid, product.id, product.category, product.tags, eventId, createdAt);
-  const result = await platform.trackView({ viewer, product, eventId });
-  db.prepare('UPDATE browse_events SET synced = ?, sync_error = ? WHERE event_id = ?')
-    .run(result.ok ? 1 : 0, result.ok ? '' : String(result.error || '同步失败').slice(0, 180), eventId);
-  return { eventId, ok: result.ok, error: result.error, detail: result.data };
-}
+const {isAllowed,revokedAt}=require('./lib/privacy')({app,db,platform,auth,renderPage,config});
+require('./lib/commerce')({app,db,platform,renderPage,config,talentDemo,isAllowed,revokedAt});
+const viewQueue=require('./lib/view-queue').createQueue(db,view=>
+  isAllowed(view.viewer.uid) ? platform.trackView(view) : {ok:false,status:403,error:'未授权'});
+const search=require('./lib/search');
 
 function findProduct(id) {
   return db.prepare('SELECT * FROM products WHERE id = ?').get(Number(id));
@@ -93,7 +91,7 @@ app.get('/health', (req, res) => res.json({ ok: true, app: 'shop', db: path.base
 app.get('/', (req, res, next) => {
   Promise.resolve().then(async () => {
     const products = db.prepare('SELECT * FROM products ORDER BY id').all();
-    const history = db.prepare(`
+    const history = !req.personalized ? [] : db.prepare(`
       SELECT p.*, MAX(b.created_at) AS viewed_at, COUNT(*) AS views
       FROM browse_events b JOIN products p ON p.id = b.product_id
       WHERE b.uid = ? GROUP BY p.id ORDER BY viewed_at DESC LIMIT 4
@@ -107,32 +105,49 @@ app.get('/', (req, res, next) => {
   }).catch(next);
 });
 
+app.get('/demo/replay', async (req,res,next) => {
+  res.set('Cache-Control','private, no-store');
+  try {
+    const products=db.prepare('SELECT id,name,category,tags,image FROM products ORDER BY category,id').all();
+    const scenario=require('./lib/replay').parseReplay(req.query,products);
+    if (!scenario) return res.status(400).send('模拟记录无效，请返回投放对照重新开始。');
+    const response=await platform.replay(scenario);
+    if (!response.ok) res.status(503);
+    await renderPage(req,res,'replay',{
+      active:'demo', title:'偏好回放 · 星海商城', products, ...scenario,
+      result:response.ok ? response.data : null,
+    });
+  } catch (error) { next(error); }
+});
+
 app.get('/demo', async (req, res, next) => {
   res.setHeader('Cache-Control', 'private, no-store');
   try {
-    const sampleIds = [1, 2, 8];
+    const sampleIds = [1, 2, 4, 8];
     if (talentDemo) sampleIds.push(talentDemo.productId);
-    const products = db.prepare('SELECT * FROM products WHERE id IN (?, ?, ?, ?) ORDER BY id')
-      .all(sampleIds[0], sampleIds[1], sampleIds[2], sampleIds[3] ?? null);
-    const views = db.prepare(`
-      SELECT p.name, b.product_id, b.synced
+    const products = db.prepare('SELECT * FROM products WHERE id IN (?, ?, ?, ?, ?) ORDER BY id')
+      .all(sampleIds[0], sampleIds[1], sampleIds[2], sampleIds[3], sampleIds[4] ?? null);
+    const directory = db.prepare('SELECT id, name, category FROM products ORDER BY category,id').all();
+    const views = !req.personalized ? [] : db.prepare(`
+      SELECT p.name, b.product_id, b.synced, b.created_at
       FROM browse_events b JOIN products p ON p.id = b.product_id
-      WHERE b.uid = ? ORDER BY b.created_at DESC, b.rowid DESC LIMIT 1
+      WHERE b.uid = ? ORDER BY b.created_at DESC, b.rowid DESC LIMIT 4
     `).all(req.viewer.uid);
-    const comparison = await platform.compareAds(req.viewer.uid);
+    const comparison = await platform.compareAds(req.personalized ? req.viewer.uid : 'private_preview');
     const tracePath = '/admin/interests/' + encodeURIComponent(req.viewer.uid);
     await renderPage(req, res, 'demo', {
       comparison: comparison.ok ? comparison.data.slots : null,
-      title: '投放对照 · 星海商城', active: 'demo', products, views,
+      preference: comparison.ok ? comparison.data.preference : null,
+      title: '投放对照 · 星海商城', active: 'demo', replayAvailable:true, products, views, directory,
       traceUrl: config.platformUrl + '/login?next=' + encodeURIComponent(tracePath),
     });
   } catch (err) { next(err); }
 });
 
-app.post('/demo/start', (req, res) => {
-  if (req.user) return redirectWith(res, '/demo', 'err', '请在商城退出登录后，以新访客开始。');
-  auth.newGuest(res, '体验访客');
-  res.redirect(303, '/demo');
+app.get('/demo/product', (req,res) => {
+  const id = Number(req.query.id);
+  if (!Number.isSafeInteger(id) || !findProduct(id)) return redirectWith(res,'/demo','err','请选择在售商品');
+  res.redirect('/product/' + id + '?from=demo');
 });
 
 app.get('/product/:id', (req, res, next) => {
@@ -142,7 +157,12 @@ app.get('/product/:id', (req, res, next) => {
       : req.params.id;
     const product = productId === undefined ? null : findProduct(productId);
     if (!product) return res.status(404).render('error', { title: '商品不存在', message: '这件商品可能已经下架', user: req.user, viewer: req.viewer, categories: res.locals.categories, money: res.locals.money });
-    const sync = await recordBrowse(req.viewer, product);
+    // Express also routes HEAD through GET. Speculative fetches carry no user intent.
+    res.set('Cache-Control','private, no-store');
+    if (req.method === 'HEAD') return res.status(200).end();
+    const purpose = [req.get('Sec-Purpose'), req.get('Purpose'), req.get('X-Moz')].join(' ');
+    if (/\b(prefetch|prerender)\b/i.test(purpose)) return res.status(204).end();
+    const sync = req.personalized ? await viewQueue.record(req.viewer,product) : {ok:false,private:true};
     const related = db.prepare('SELECT * FROM products WHERE category = ? AND id <> ? ORDER BY id LIMIT 3').all(product.category, product.id);
     await renderPage(req, res, 'product', {
       title: product.name + ' · 星海商城',
@@ -181,11 +201,9 @@ app.get('/search', (req, res, next) => {
   Promise.resolve().then(async () => {
     const query = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
     const sort = catalogSort(req.query.sort);
-    const match = '%' + query + '%';
-    const products = db.prepare(`
-      SELECT * FROM products WHERE name LIKE ? OR brand LIKE ? OR tags LIKE ? OR description LIKE ?
-      ORDER BY ${catalogOrders.get(sort)}
-    `).all(match, match, match, match);
+    const history=req.personalized ? db.prepare(`SELECT category,count(DISTINCT date(created_at,'+8 hours')) days
+      FROM browse_events WHERE uid=? AND created_at>? GROUP BY category`).all(req.viewer.uid,new Date(Date.now()-90*86400000).toISOString()) : [];
+    const products=search(db.prepare('SELECT * FROM products').all(),query,sort,history);
     await renderPage(req, res, 'catalog', {
       title: (query ? '搜索 ' + query : '全部商品') + ' · 星海商城', active: '', category: null, products, query, sort,
     });
@@ -255,15 +273,16 @@ app.get('/merchant', auth.requireRole('merchant'), (req, res, next) => {
       const r = remoteMap.get(Number(s.ad_id));
       return { ...s, status: r ? r.status : s.status, reject_reason: r?.reject_reason || '', remote: r || null };
     });
-    const synced = db.prepare('SELECT COUNT(*) n FROM browse_events WHERE synced = 1').get().n;
-    const totalEvents = db.prepare('SELECT COUNT(*) n FROM browse_events').get().n;
-    const todayEvents = db.prepare("SELECT COUNT(*) n FROM browse_events WHERE substr(created_at,1,10) = ?").get(new Date().toISOString().slice(0, 10)).n;
+    const synced = db.prepare("SELECT COUNT(*) n FROM browse_events WHERE synced = 1 AND uid NOT GLOB 'sim_*'").get().n;
+    const totalEvents = db.prepare("SELECT COUNT(*) n FROM browse_events WHERE uid NOT GLOB 'sim_*'").get().n;
+    const retrying=db.prepare('SELECT COUNT(*) n FROM browse_events WHERE synced=0 AND retry_at IS NOT NULL').get().n;
+    const todayEvents = db.prepare("SELECT COUNT(*) n FROM browse_events WHERE uid NOT GLOB 'sim_*' AND date(created_at,'+8 hours') = date('now','+8 hours')").get().n;
     await renderPage(req, res, 'merchant/dashboard', {
       title: '商家中心 · 星海商城',
       active: 'merchant',
       products,
       submissions,
-      stats: { synced, totalEvents, todayEvents, pending: submissions.filter((s) => s.status === 'pending').length },
+      stats: { synced, totalEvents, todayEvents, retrying, pending: submissions.filter((s) => s.status === 'pending').length },
       platformOnline: remote.ok,
     });
   }).catch(next);
@@ -344,7 +363,7 @@ app.post('/merchant/ads', auth.requireRole('merchant'), (req, res, next) => {
       campaign_name: String(req.body.campaign_name || '').trim() || product.name + ' · 商城投放',
       headline,
       description: String(req.body.description || '').trim() || product.subtitle,
-      image_url: new URL(productImage(product.image), config.baseUrl).href,
+      image_url: site.siteUrl(config.baseUrl, productImage(product.image)),
       landing_url: config.baseUrl + '/product/' + product.id,
       category: product.category,
       tags: product.tags,
@@ -367,8 +386,9 @@ app.post('/merchant/ads', auth.requireRole('merchant'), (req, res, next) => {
 // ---------- Identity bridge ----------
 app.post('/go/talent', (req, res) => {
   if (!talentDemo) return res.sendStatus(404);
-  if (req.get('origin') !== new URL(config.baseUrl).origin) return res.sendStatus(403);
-  if (!/^anon_[a-f0-9]{16}$/.test(req.viewer.uid)) {
+  if (req.get('origin') !== (req.courseOrigin || new URL(config.baseUrl).origin)) return res.sendStatus(403);
+  if(!req.personalized) return res.redirect(303,'/privacy');
+  if (!/^anon_(?:qa_)?[a-f0-9]{16}$/.test(req.viewer.uid)) {
     return redirectWith(res, '/demo', 'err', '请用新访客开启 Talent Agent 投放体验。');
   }
   res.set({ 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' });
@@ -378,6 +398,7 @@ app.post('/go/talent', (req, res) => {
 app.get('/go/:site', (req, res) => {
   const target = req.params.site === 'news' ? config.newsUrl : req.params.site === 'social' ? config.socialUrl : null;
   if (!target) return res.redirect('/');
+  if(!req.personalized) return res.redirect(target+'/logout-identity');
   const token = auth.createIdentityToken(req.viewer.uid, req.viewer.name, req.params.site);
   res.redirect(target + '/bridge?token=' + encodeURIComponent(token) + '&next=/');
 });
@@ -392,11 +413,14 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).render('error', {
-    title: '服务异常', message: err.message || '服务器内部错误', user: req.user, viewer: req.viewer,
+    title: '服务异常', message: site.errorMessage(err), user: req.user, viewer: req.viewer,
     categories: res.locals.categories, money: res.locals.money,
   });
 });
 
 app.listen(config.port, config.host, () => {
+  const drain=()=>viewQueue.drain().catch(err=>console.error('[shop] retry queue',err.message));
+  drain();
+  setInterval(drain,3000).unref();
   console.log(`[shop] http://127.0.0.1:${config.port}`);
 });

@@ -1,17 +1,23 @@
-<article class="reading-article" data-reading>
+<% const words=reading.passages.reduce((n,p)=>n+p[0].trim().split(/\s+/).length,0);
+   const context=({'艺术与影像':'摄影','旅行与经济':'旅行','科技与教育':'数码','城市与交通':'旅行'})[reading.topic]||''; %>
+<article class="reading-article" data-section="外刊精读" data-reading data-content-id="<%= article.id %>" data-content-proof="<%= article.proof %>" <%= article.canRead?'data-content-read':'' %>>
   <header class="reading-header">
-    <nav class="reading-path" aria-label="当前位置"><a href="/">晨报</a><span aria-hidden="true">/</span><a href="/category/外刊精读">外刊精读</a></nav>
-    <div class="issue-meta"><span><%= reading.topic %></span><span><%= reading.date %></span></div>
-    <h1><%= article.title %></h1>
-    <p class="reading-english-title" lang="en"><%= reading.englishTitle %></p>
-    <p class="reading-dek"><%= article.dek %></p>
-    <p class="reading-source"><%= reading.source %> · 英文选段与中文译注 <a href="<%= reading.url %>" target="_blank" rel="noopener">查看原文 <span aria-hidden="true">↗</span></a></p>
+    <div>
+      <nav class="reading-path" aria-label="当前位置"><a href="/">晨报</a><span aria-hidden="true">/</span><a href="/category/外刊精读">外刊精读</a></nav>
+      <div class="issue-meta"><span><%= reading.topic %></span><span><%= reading.date %></span></div>
+      <h1><%= article.title %></h1>
+      <p class="reading-english-title" lang="en"><%= reading.englishTitle %></p>
+      <p class="reading-dek"><%= article.dek %></p>
+      <p class="reading-source"><%= reading.shortSource %> · 根据公开资料编写 · 双语精读 · <%= words %> 词 · 约 <%= Math.ceil(words/140) %> 分钟 <a href="<%= reading.url %>" target="_blank" rel="noopener">来源报道 <span aria-hidden="true">↗</span></a></p>
+      <%- include('partials/feedback', {article}) %>
+    </div>
+    <figure><img src="<%= reading.image %>" alt="<%= reading.alt %>" fetchpriority="high"><figcaption><%= reading.credit %></figcaption></figure>
   </header>
 
   <div class="reading-columns">
     <section aria-labelledby="reading-text" class="reading-text">
-      <div class="reading-tools">
-        <h2 id="reading-text">正文选段</h2>
+      <div class="reading-tools" data-ad-occluder>
+        <h2 id="reading-text">深度阅读</h2>
         <nav class="reading-modes" aria-label="阅读语言">
           <% [['en','英文'],['both','中英对照'],['zh','中文']].forEach(([value,label]) => { %>
           <a href="?lang=<%= value %>" data-reading-mode="<%= value %>" <%= mode === value ? 'aria-current=page' : '' %>><%= label %></a>
@@ -20,13 +26,22 @@
       </div>
       <div class="reading-passages">
         <% reading.passages.forEach(([english,chinese], index) => { %>
+        <% if(reading.sections?.[index]){ %>
+          <h3 class="chapter" id="chapter-<%= index %>"><span><%= String(Math.floor(index/4)+1).padStart(2,'0') %></span> <%= reading.sections[index] %></h3>
+        <% } %>
         <div class="reading-passage">
           <p lang="en" data-passage-lang="en" <%= mode === 'zh' ? 'hidden' : '' %>><%= english %></p>
           <p data-passage-lang="zh" <%= mode === 'en' ? 'hidden' : '' %>><%= chinese %></p>
         </div>
-        <% if (index === 1) { %><%- include('partials/ad', { ad: inlineAd, variant: 'inline' }) %><% } %>
+        <% if ([3, 8].includes(index) && index<reading.passages.length-2) { %>
+          <div data-ad-break data-topic="<%= context %>"></div>
+        <% } %>
         <% }) %>
       </div>
+      <section id="sources" class="reading-sources">
+        <h2>资料来源</h2>
+        <% for (const link of reading.links||[]){ %><a href="<%= link.url %>" rel="noopener noreferrer" target="_blank"><%= link.title %> ↗</a><% } %>
+      </section>
       <section class="reading-exercise">
         <h2>读后复述</h2>
         <p><%= reading.question %></p>
@@ -41,7 +56,12 @@
     </section>
 
     <aside class="reading-margin">
-      <figure><img src="<%= reading.image %>" alt="<%= reading.alt %>" loading="lazy"><figcaption><%= reading.credit %></figcaption></figure>
+      <nav class="reading-toc" aria-label="文章章节"><h2>本文目录</h2>
+        <% for(const [idx,title] of Object.entries(reading.sections||{})){ %><a href="#chapter-<%= idx %>"><%= title %></a><% } %>
+      </nav>
+      <div class="reading-facts"><h2>关键数据</h2>
+        <% for (const [k,v] of reading.facts||[]){ %><div><b><%= v %></b><span><%= k %></span></div><% } %>
+      </div>
       <section aria-labelledby="reading-vocab">
         <h2 id="reading-vocab">词句笔记</h2>
         <dl>
@@ -49,8 +69,7 @@
         </dl>
         <p class="reading-sentence"><%= reading.sentence %></p>
       </section>
-      <%- include('partials/ad', { ad: sideAd, variant: 'sidebar' }) %>
+
     </aside>
   </div>
 </article>
-<script src="/js/reading-mode.js" defer></script>

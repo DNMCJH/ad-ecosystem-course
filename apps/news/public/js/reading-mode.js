@@ -1,6 +1,25 @@
-const reading = document.querySelector('[data-reading]');
+const identity = document.querySelector('.identity');
+document.addEventListener('click',event=>{
+  if (identity?.open && !identity.contains(event.target)) identity.open=false;
+});
+document.addEventListener('keydown',event=>{
+  if (event.key!=='Escape' || !identity?.open) return;
+  identity.open=false;
+  identity.querySelector('summary').focus();
+});
 
-if (reading) {
+function bindReading(){
+  // Instant navigation swaps <main>, keeping the masthead in place.
+  const section = document.querySelector('main [data-section]')?.dataset.section;
+  if (section) {
+    for(const link of document.querySelectorAll('.issue-navigation a')){
+      if(link.textContent===section) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  const reading = document.querySelector('[data-reading]');
+  if (!reading) return;
   const modes = [...reading.querySelectorAll('[data-reading-mode]')];
   const passages = reading.querySelectorAll('[data-passage-lang]');
 
@@ -17,6 +36,9 @@ if (reading) {
         else option.removeAttribute('aria-current');
       }
       history.replaceState(null, '', link.href);
+      document.dispatchEvent(new Event('reading:mode'));
     });
   }
 }
+document.addEventListener('reader:open',bindReading);
+bindReading();

@@ -1,10 +1,72 @@
-<div class="page-head">
-  <div><h2>按广告查投放</h2><p class="muted">从审核状态追踪到两家媒体的结算。</p></div>
-  <form method="get" class="inline-form"><input name="q" value="<%= query %>" aria-label="搜索广告标题" placeholder="广告标题"><button class="btn btn-primary">搜索</button></form>
-</div>
-<div class="panel">
-  <% if (!rows.length) { %><p>没有匹配的广告。</p><% } else { %>
-  <div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">广告</th><th scope="col">商家</th><th scope="col">提交时间</th><th scope="col">审核状态</th></tr></thead>
-  <tbody><% rows.forEach(row => { %><tr><td><a href="/admin/ad-traces/<%= row.id %>"><%= row.headline %> ↗</a></td><td><%= row.advertiser_name %></td><td><%= fmt.shortDate(row.created_at) %></td><td><span class="pill pill-<%= row.status %>"><%= statusText[row.status] %></span></td></tr><% }) %></tbody></table></div>
-  <% } %>
-</div>
+<%
+  const link = n => '?' + new URLSearchParams({q:query,brand,category,traffic,sort,page:n});
+%>
+<section class="library" aria-labelledby="library-title">
+  <header class="library-head">
+    <div>
+      <h1 id="library-title">广告素材库</h1>
+      <span><%= total %> 条素材</span>
+    </div>
+    <a class="btn btn-ghost queue-link" href="/admin/review"><%- icon('clipboard-check',16) %> 审核队列</a>
+  </header>
+  <form method="get" class="creative-search" role="search">
+    <label class="creative-query">
+      <%- icon('search',17) %>
+      <input name="q" value="<%= query %>" aria-label="搜索广告或商品" placeholder="搜索标题、商品、标签或编号">
+    </label>
+    <select name="category" aria-label="品类"><option value="">全部品类</option>
+      <% categories.forEach(c=>{ %><option <%= c.category===category?'selected':'' %>><%= c.category %></option><% }) %>
+    </select>
+    <select name="brand" aria-label="广告主"><option value="">全部广告主</option>
+      <% brands.forEach(m=>{ %><option <%= m.name===brand?'selected':'' %>><%= m.name %></option><% }) %>
+    </select>
+    <select name="traffic" aria-label="数据来源">
+      <option value="test" <%= traffic==='test'?'selected':'' %>>验收测试</option>
+      <option value="sample" <%= traffic==='sample'?'selected':'' %>>初始样例</option>
+      <option value="simulation" <%= traffic==='simulation'?'selected':'' %>>模拟回放</option>
+      <option value="live" <%= traffic==='live'?'selected':'' %>>现场投放</option>
+    </select>
+    <select name="sort" aria-label="素材排序">
+      <option value="volume" <%= sort==='volume'?'selected':'' %>>投放量优先</option>
+      <option value="id" <%= sort==='id'?'selected':'' %>>最新编号</option>
+    </select>
+    <button class="btn btn-primary"><%- icon('list-filter',16) %>筛选</button>
+    <a class="text-link" href="/admin/ad-traces">重置</a>
+  </form>
+  <div class="library-context">
+    <p><b><%= ({live:'现场投放',simulation:'模拟回放',test:'验收测试',sample:'初始样例'})[traffic] %></b><%= '仅统计本来源投放数据' %></p>
+    <div class="library-tools">
+      <span>选择素材查看投放与结算</span>
+      <div class="view-picker" role="group" aria-label="素材视图" hidden>
+        <% for(const [key,name,glyph] of [['grid','网格','layout-grid'],['list','列表','layout-list']]) { %>
+          <button type="button" aria-label="<%= name %>" title="<%= name %>" data-library-view="<%= key %>" aria-pressed="<%= key==='grid' %>"><%- icon(glyph,16) %></button>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <% if (!rows.length) { %><div class="empty-state">没有匹配的广告。<a class="text-link" href="/admin/ad-traces">查看全部</a></div><% } %>
+  <div class="library-grid" data-view="grid">
+    <% for(const row of rows){ %>
+      <a class="library-ad" href="/admin/ad-traces/<%= row.id %>?traffic=<%= traffic %>">
+        <div class="library-photo<%= row.campaign_image_url?' wide-photo':'' %>">
+          <img src="<%= row.campaign_image_url || row.image_url || '/assets/ads/placeholder.svg' %>" alt="" loading="lazy">
+        </div>
+        <div class="library-copy">
+          <div class="library-meta">
+            <span><%= row.advertiser_name %> · <%= row.category %></span>
+            <span class="creative-state state-<%= row.status %>"><%= statusText[row.status] || row.status %></span>
+          </div>
+          <h3><%= row.headline %></h3>
+          <div class="library-rate"><span>#<%= row.id %></span><span><%= row.billing_mode.toUpperCase() %>　<%= fmt.moneyFromCents(row.bid_cents) %></span></div>
+          <div class="creative-performance">
+            <div>返回<b><%= row.requests %></b></div><div>曝光<b><%= row.impressions %></b></div>
+            <div>点击<b><%= row.clicks %></b></div><div>消耗<b><%= fmt.moneyFromMicros(row.spend) %></b></div>
+          </div>
+        </div>
+      </a>
+    <% } %>
+  </div>
+  <% if(pages>1){ %><nav class="library-pages" aria-label="素材页码">
+    <% for(let n=1;n<=pages;n++){ %><a href="<%= link(n) %>" <%= n===page?'aria-current=page':'' %>><%= n %></a><% } %>
+  </nav><% } %>
+</section>

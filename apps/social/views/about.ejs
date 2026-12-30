@@ -1,12 +1,15 @@
-<section class="about-feed">
-  <p class="eyebrow">WHY THIS AD</p>
-  <h1>广告怎么出现在你的信息流里</h1>
-  <p class="about-lede">微光不拥有你的商城浏览记录。你在星海商城看过的商品，会由商城上报给潮汐平台；你带着签名身份来到微光，微光再用这个 uid 向平台要一条广告。</p>
+<article class="about-feed">
+  <p class="eyebrow">广告说明</p>
+  <h1>微光如何挑选广告？</h1>
+  <p>动态中的广告有专门的「广告」标记，展开「为什么看到这条」可以查看选择原因和请求编号。微光不直接读取商城的数据库。</p>
   <div class="flow-list">
-    <div><b>01 / 商城</b><span>浏览商品，本地记录 + 平台上报</span></div>
-    <div><b>02 / 身份</b><span>签名令牌从商城带到微光，不共享数据库</span></div>
-    <div><b>03 / 平台</b><span>读取兴趣权重，类目优先、标签补充</span></div>
-    <div><b>04 / 微光</b><span>渲染广告，曝光与点击由媒体回传结算</span></div>
+    <div><b>兴趣与话题</b><span>从商城授权进入后，平台结合近期浏览和跨日偏好进行选择。没有授权时，也可能根据当前话题展示相关广告。</span></div>
+    <div><b>阅读与反馈</b><span>授权后，前台连续阅读满 8 秒、点赞、收藏和「减少此类」会影响后续推荐。同一条动态每 24 小时最多计一次阅读。</span></div>
+    <div><b>展示与计费</b><span>后续广告在你向下滚动时按需加载。广告至少一半可见并持续一秒后才回传曝光。主动点击时也能补记一次曝光。</span></div>
   </div>
-  <div class="about-id"><span>当前身份</span><code><%= viewer.uid %></code><p>如果广告不相关，回商城多看几件同类商品，再从商品页进入微光。平台会重新计算兴趣权重。</p><a class="btn-publish" href="<%= shopUrl %>">去星海商城</a></div>
-</section>
+  <p>预置动态是虚构的社区样例。资料帖可通过文末链接查阅原始数据。</p>
+  <div class="about-id">
+    <p>在商城调整授权，关闭期间的收藏与点赞仅保留在本站。</p>
+    <a class="btn-publish" href="<%= shopUrl %>/privacy">管理授权</a>
+  </div>
+</article>

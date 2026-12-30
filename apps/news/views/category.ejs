@@ -1,13 +1,26 @@
-<%- include('partials/ad', { ad: topAd, variant: 'leaderboard' }) %>
-<div class="category-head"><p class="eyebrow">SECTION</p><h1><%= category %></h1><p><%= articles.length %> 篇<%= category === '外刊精读' ? '精读' : '演示文章' %></p></div>
+<header class="category-head">
+  <h1><%= category %></h1><p><%= articles.length %> 篇<%= category==='外刊精读'?'双语精读':'文章' %></p>
+</header>
 <div class="category-layout">
   <div class="category-list">
-    <% articles.forEach((a, i) => { %>
-      <article class="category-story <%= i === 0 ? 'is-lead' : '' %>">
-        <a class="category-thumb" href="/article/<%= a.slug %>"><img src="<%= editorialImage(a.image) %>" alt=""></a>
-        <div><span class="section-label"><%= a.category %> · <%= formatDate(a.published_at) %></span><h2><a href="/article/<%= a.slug %>"><%= a.title %></a></h2><p><%= a.dek %></p><div class="story-meta"><span><%= a.author %></span></div></div>
+    <% articles.forEach((a,i)=>{ %>
+      <article class="category-story">
+        <a class="category-thumb" href="/article/<%= a.slug %>" aria-label="<%= a.title %>"><img src="<%= editorialImage(a.image) %>" alt="" <%= i?'loading=lazy':'' %>></a>
+        <div>
+          <div class="issue-meta"><span><%= a.author %></span><time datetime="<%= a.published_at %>"><%= a.published_at.slice(0,10) %></time></div>
+          <h2><a href="/article/<%= a.slug %>"><%= a.title %></a></h2>
+          <p><%= a.dek %></p>
+          <% if(category==='外刊精读'){ %><a class="parallel-link" href="/article/<%= a.slug %>?lang=both">中英对照 <%- icon('arrow-right',14) %></a><% } %>
+        </div>
       </article>
+      <% if(i===0 && topAd?.ad){ %><div class="issue-ad"><%- include('partials/ad',{ad:topAd,variant:'leaderboard'}) %></div><% } %>
+      <% if(i===5 && articles.length>6){ %><div data-ad-break></div><% } %>
     <% }) %>
   </div>
-  <aside class="article-side"><%- include('partials/ad', { ad: sideAd, variant: 'sidebar' }) %><div class="side-heading"><span>栏目说明</span><small>ABOUT</small></div><p class="section-note"><%= category === '外刊精读' ? '英文原文选段、中文译文、词句笔记与复述。' : '课程项目演示内容。' %></p></aside>
+  <aside class="article-side">
+    <div class="side-heading">栏目</div>
+    <% for (const label of ['外刊精读','城市','科技','文化','商业','社会','生活']){ %>
+      <a class="index-link" href="/category/<%= label %>" <%- label===category?'aria-current="page"':'' %>><b><%= label %></b><%- icon('chevron-right',15) %></a>
+    <% } %>
+  </aside>
 </div>

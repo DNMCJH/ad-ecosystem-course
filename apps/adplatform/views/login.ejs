@@ -1,61 +1,67 @@
+<%
+  const icons = {admin:'shield-check',advertiser:'megaphone',news_pub:'newspaper',social_pub:'messages-square',talent_pub:'briefcase-business'};
+  const destination = !next ? '登录工作台'
+    : next.startsWith('/admin/outcomes') ? '转化效果'
+    : next === '/admin/ad-traces' ? '广告素材库'
+    : next.startsWith('/admin/ad-traces/') ? '广告投放记录'
+    : next.startsWith('/admin/interests/') ? '访客投放与结算'
+    : next.includes('traffic=simulation') ? '模拟回放' : '现场投放';
+  const roles = [
+    ['admin','admin123','平台管理员','审核与结算'],
+    ['advertiser','demo123','广告投放商','投放与预算'],
+    ['news_pub','demo123','晨报运营','广告位与收益'],
+    ['social_pub','demo123','微光运营','广告位与收益'],
+  ];
+  if (showTalentDemoRole) roles.push(['talent_pub','demo123','Talent Agent 运营','广告位与收益']);
+%>
 <!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= title %></title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/platform.css">
-  <link rel="stylesheet" href="/css/deliveries.css">
+  <title><%= next ? destination + ' · ' : '' %><%= title %></title>
+  <%- include('styles') %>
 </head>
 <body class="auth-body">
-  <div class="auth-shell">
-    <section class="auth-brand">
-      <div class="auth-logo" aria-hidden="true"><span>T</span></div>
-      <p class="eyebrow">TIDE AD PLATFORM</p>
-      <h1>潮汐广告平台</h1>
-      <p class="auth-lede">审核广告素材，按用户兴趣投放，跟踪每次曝光和点击。</p>
-      <div class="auth-points">
-        <div><b>商家</b><span>创建投放计划，查看预算与消耗</span></div>
-        <div><b>媒体</b><span>管理广告位，查看曝光与收益</span></div>
-        <div><b>平台</b><span>审核素材，维护兴趣档案与结算记录</span></div>
-      </div>
-      <div class="auth-sites">
-        <a href="<%= shopUrl %>/demo">返回商城投放对照 ↗</a>
-      </div>
-    </section>
-    <section class="auth-panel">
+  <main class="auth-shell">
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <header class="auth-header">
+        <%- include('brand') %>
+        <a href="<%= shopUrl %>/demo">商城投放对照 <%- icon('arrow-up-right',15) %></a>
+      </header>
       <div class="auth-panel-inner">
-        <h2><%= next ? '登录后查看投放记录' : '登录工作台' %></h2>
+        <h1 id="auth-title"><%= destination %></h1>
         <% if (err) { %><div class="flash flash-err" role="alert"><%= err %></div><% } %>
         <% if (ok) { %><div class="flash flash-ok" role="status"><%= ok %></div><% } %>
+        <% if (next) { %>
+          <p class="auth-summary">需要管理员权限。可使用演示账号直接进入。</p>
+          <div class="demo-role">
+            <button type="submit" class="btn btn-primary btn-block" form="demo-admin">以平台管理员身份试用 <%- icon('arrow-right',16) %></button>
+          </div>
+          <div class="auth-divider">或使用账号登录</div>
+        <% } %>
         <form method="post" action="/login" class="stack-form">
           <input type="hidden" name="next" value="<%= next %>">
           <label>账号<input name="username" autocomplete="username" required></label>
           <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
-          <button class="btn btn-primary btn-block">登录 <span aria-hidden="true">↗</span></button>
+          <button class="btn <%= next ? 'btn-ghost' : 'btn-primary' %> btn-block">登录</button>
         </form>
-        <div class="demo-box">
-          <p>演示账号</p>
-          <% const roles = [
-            ['admin', 'admin123', '平台管理员', '审核与结算'],
-            ['advertiser', 'demo123', '广告投放商', '投放与预算'],
-            ['news_pub', 'demo123', '晨报运营', '广告位与收益'],
-            ['social_pub', 'demo123', '微光运营', '广告位与收益'],
-          ];
-          if (showTalentDemoRole) roles.push(['talent_pub', 'demo123', 'Talent Agent 运营', '广告位与收益']);
-          %>
-          <% roles.filter(([username]) => !next || username === 'admin').forEach(([username, password, name, description]) => { %>
-          <form method="post" action="/login" class="demo-role">
+        <% if (!next) { %><div class="auth-divider">演示账号 · 选择身份直接进入</div><% } %>
+        <% for (const [username, password, name, description] of (next ? roles.slice(0,1) : roles)) { %>
+          <form method="post" action="/login" id="demo-<%= username %>" class="<%= next ? 'admin-credentials' : 'demo-role' %>">
             <input type="hidden" name="next" value="<%= next %>">
             <input type="hidden" name="username" value="<%= username %>">
             <input type="hidden" name="password" value="<%= password %>">
-            <button type="submit">以<%= name %>身份试用 <small><%= description %> ↗</small></button>
+            <% if (!next) { %>
+              <button type="submit" class="role-row">
+                <%- icon(icons[username],17) %><span><%= name %></span><small><%= description %></small><%- icon('chevron-right',15) %>
+              </button>
+            <% } %>
           </form>
-          <% }) %>
-        </div>
+        <% } %>
       </div>
     </section>
-  </div>
+    <div class="auth-coast" aria-hidden="true"></div>
+  </main>
 </body>
 </html>

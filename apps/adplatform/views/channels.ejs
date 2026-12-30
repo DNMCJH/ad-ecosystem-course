@@ -1,0 +1,8 @@
+<div class="report-filter">
+  <nav class="channel-tabs" aria-label="数据来源">
+    <% for(const [key,name] of [['live','现场投放'],['test','验收测试'],['simulation','模拟回放'],['sample','初始样例']]) { %>
+      <a href="<%= prefix %>traffic=<%= key %><%= suffix %>" <%- channel===key?'aria-current="page"':'' %>><%= name %></a>
+    <% } %>
+  </nav>
+  <span><%= description %></span>
+</div>

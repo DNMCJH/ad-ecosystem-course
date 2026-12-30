@@ -10,13 +10,24 @@ const platform = require('./lib/platform');
 require('./lib/publish-readings')(db);
 
 const app = express();
-app.disable('x-powered-by');
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
-app.use(express.static(path.join(__dirname, 'public')));
+const site = require('../../shared/site');
+const renderView = site.configureSite(app, __dirname, ejs);
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders(res, file) {
+    if (/\.(webp|svg)$/i.test(file)) res.setHeader('Cache-Control', 'public, max-age=86400');
+  },
+}));
 app.use(express.urlencoded({ extended: false }));
 
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+
+// Suppress speculative page requests and tracking before creating a viewer.
+app.get(['/', '/bridge', '/logout-identity', '/ad/impression/:id', '/ad/click/:id', '/article/:slug', '/category/:name'], (req, res, next) => {
+  res.set('Cache-Control','private, no-store');
+  const purpose = [req.get('Sec-Purpose'), req.get('Purpose'), req.get('X-Moz')].join(' ');
+  if (req.method === 'HEAD' || /\b(prefetch|prerender)\b/i.test(purpose)) return res.status(204).end();
+  next();
+});
 
 app.use((req, res, next) => {
   req.viewer = identity.ensureViewer(req, res);
@@ -50,47 +61,42 @@ async function renderPage(req, res, view, data = {}) {
     formatDate: res.locals.formatDate,
     formatTime: res.locals.formatTime,
     shopUrl: config.shopUrl,
+    publicDemo:Boolean(process.env.PUBLIC_PATH),
     platformUrl: config.platformUrl,
     socialUrl: config.socialUrl,
     editorialImage: (source) => editorialPhotos.get(source) || source,
     ...data,
   };
-  const body = await ejs.renderFile(path.join(__dirname, 'views', view + '.ejs'), locals);
-  res.render('layout', { ...locals, body });
+  return renderView(res, view, locals);
 }
 
-async function loadAds(slots, uid) {
-  const out = [];
-  const exclude = [];
-  for (const slot of slots) {
-    const result = await platform.getAd(slot, uid, exclude);
-    if (result.ok) {
-      const data = result.data;
-      db.prepare(`
-        INSERT OR REPLACE INTO ad_requests (request_id, slot, uid, ad_id, headline, reason, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `).run(data.request_id, slot, uid, data.ad.id, data.ad.headline, data.reason, new Date().toISOString());
-      exclude.push(data.ad.id);
-      out.push({ ...data, slot, ok: true });
-    } else {
-      out.push({ slot, ok: false, error: result.error, ad: null, reason: result.error });
-    }
-  }
-  return out;
-}
+const {createContent,rankContent,modeOf}=require('../../shared/content');
+const content=createContent({db,site:'news',platform,secret:config.siteSecret});
+app.post('/content/feedback',content.handle);
+
+const chooseAd=require('../../shared/media')(app,db,platform,'news');
 
 app.get('/health', (req, res) => res.json({ ok: true, app: 'news', db: path.basename(config.dbFile) }));
 
 app.get('/', async (req, res, next) => {
   try {
-    const ads = await loadAds(['news_home_top', 'news_sidebar'], req.viewer.uid);
+    const mode=modeOf(req.query.sort);
+    const {uid}=req.viewer;
+    const [profile,topAd]=await Promise.all([
+      mode==='recommended'?content.preferences(uid):null,
+      mode==='saved'?null:chooseAd('news_home_top',uid),
+    ]);
     const articles = db.prepare(`
-      SELECT a.*, r.content FROM articles a
-      JOIN article_readings r ON r.article_id = a.id ORDER BY a.published_at DESC
-    `).all().map(row => ({ ...row, reading: JSON.parse(row.content) }));
-    const [featured, ...rest] = articles;
+      SELECT a.id,a.title,a.dek,a.slug,a.image,
+        json_extract(r.content,'$.topic') topic,json_extract(r.content,'$.shortSource') shortSource,
+        json_extract(r.content,'$.date') date,json_extract(r.content,'$.englishTitle') englishTitle,
+        json_extract(r.content,'$.alt') alt FROM articles a
+      LEFT JOIN article_readings r ON r.article_id = a.id
+      WHERE r.article_id IS NOT NULL OR ?=1 ORDER BY a.published_at DESC
+    `).all(Number(mode==='saved')).map(row => ({ ...row, reading: row.topic?row:null }));
+    const [featured,...rest]=rankContent(content.decorate(uid,articles),profile,mode);
     await renderPage(req, res, 'home', {
-      title: '晨报 · 外刊精读', active: 'home', topAd: ads[0], sideAd: ads[1], featured, rest,
+      title: '晨报 · 外刊精读', active: 'home', mode,profile,topAd,featured,rest,
     });
   } catch (err) { next(err); }
 });
@@ -102,13 +108,12 @@ app.get('/article/:slug', async (req, res, next) => {
       LEFT JOIN article_readings r ON r.article_id = a.id WHERE a.slug = ?
     `).get(req.params.slug);
     if (!article) return res.status(404).render('error', { title: '文章不存在', message: '这篇文章可能已经下线', viewer: req.viewer });
-    const ads = await loadAds(['news_article_inline', 'news_sidebar'], req.viewer.uid);
     const related = db.prepare('SELECT * FROM articles WHERE category = ? AND id <> ? ORDER BY published_at DESC LIMIT 3').all(article.category, article.id);
     const popular = db.prepare('SELECT * FROM articles ORDER BY published_at DESC LIMIT 5').all();
     const reading = article.content ? JSON.parse(article.content) : null;
     const mode = ['en', 'both', 'zh'].includes(req.query.lang) ? req.query.lang : 'en';
     await renderPage(req, res, reading ? 'reading' : 'article', {
-      title: article.title + ' · 晨报', active: 'article', article, reading, mode, inlineAd: ads[0], sideAd: ads[1], related, popular,
+      title: article.title + ' · 晨报', active: 'article', article:content.decorate(req.viewer.uid,[article])[0], reading, mode, related, popular,
     });
   } catch (err) { next(err); }
 });
@@ -118,9 +123,9 @@ app.get('/category/:name', async (req, res, next) => {
     const name = String(req.params.name);
     const articles = db.prepare('SELECT * FROM articles WHERE category = ? ORDER BY published_at DESC').all(name);
     if (!articles.length) return res.status(404).render('error', { title: '栏目不存在', message: '没有找到这个栏目', viewer: req.viewer });
-    const ads = await loadAds(['news_home_top', 'news_sidebar'], req.viewer.uid);
+    const topAd=await chooseAd('news_home_top',req.viewer.uid);
     await renderPage(req, res, 'category', {
-      title: name + ' · 晨报', active: name, category: name, articles, topAd: ads[0], sideAd: ads[1],
+      title: name + ' · 晨报', active: name, category: name, articles, topAd,
     });
   } catch (err) { next(err); }
 });
@@ -138,30 +143,42 @@ app.get('/logout-identity', (req, res) => {
   res.redirect('/');
 });
 
+// The request ID is a lookup key. Only the viewer who received it can report it.
+app.get(['/ad/impression/:id','/ad/click/:id'], (req,res,next) => {
+  const origin=req.get('Sec-Fetch-Site');
+  if (origin && !['same-origin','none'].includes(origin)) return res.sendStatus(403);
+  const row=db.prepare('SELECT * FROM ad_requests WHERE request_id=? AND uid=?')
+    .get(req.params.id,req.viewer.uid);
+  if (!row) return res.sendStatus(404);
+  req.delivery=row;
+  next();
+});
+
 app.get('/ad/impression/:id', async (req, res) => {
   const requestId = String(req.params.id || '');
-  const row = db.prepare('SELECT * FROM ad_requests WHERE request_id = ?').get(requestId);
-  const result = row ? await platform.reportImpression(requestId) : { ok: false, error: 'unknown request' };
-  if (row) {
-    db.prepare(`
-      INSERT OR IGNORE INTO ad_events (request_id, event_type, uid, ad_id, platform_ok, detail, created_at)
-      VALUES (?, 'impression', ?, ?, ?, ?, ?)
-    `).run(requestId, row.uid, row.ad_id, result.ok ? 1 : 0, result.error || '', new Date().toISOString());
-  }
+  const row = req.delivery;
+  const result = await platform.reportImpression(requestId);
+  db.prepare(`
+    INSERT INTO ad_events (request_id, event_type, uid, ad_id, platform_ok, detail, created_at)
+    VALUES (?, 'impression', ?, ?, ?, ?, ?)
+    ON CONFLICT(request_id,event_type) DO UPDATE SET platform_ok=1, detail='', created_at=excluded.created_at
+    WHERE ad_events.platform_ok=0 AND excluded.platform_ok=1
+  `).run(requestId, row.uid, row.ad_id, result.ok ? 1 : 0, result.error || result.data?.error || '', new Date().toISOString());
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  if (!result.ok) return res.sendStatus(503);
   res.type('gif').send(GIF);
 });
 
 app.get('/ad/click/:id', async (req, res) => {
   const requestId = String(req.params.id || '');
-  const row = db.prepare('SELECT * FROM ad_requests WHERE request_id = ?').get(requestId);
-  const result = row ? await platform.reportClick(requestId) : { ok: false, error: 'unknown request' };
-  if (row) {
-    db.prepare(`
-      INSERT OR IGNORE INTO ad_events (request_id, event_type, uid, ad_id, platform_ok, detail, created_at)
-      VALUES (?, 'click', ?, ?, ?, ?, ?)
-    `).run(requestId, row.uid, row.ad_id, result.ok ? 1 : 0, result.error || '', new Date().toISOString());
-  }
+  const row = req.delivery;
+  const result = await platform.reportClick(requestId);
+  db.prepare(`
+    INSERT INTO ad_events (request_id, event_type, uid, ad_id, platform_ok, detail, created_at)
+    VALUES (?, 'click', ?, ?, ?, ?, ?)
+    ON CONFLICT(request_id,event_type) DO UPDATE SET platform_ok=1, detail='', created_at=excluded.created_at
+    WHERE ad_events.platform_ok=0 AND excluded.platform_ok=1
+  `).run(requestId, row.uid, row.ad_id, result.ok ? 1 : 0, result.error || result.data?.error || '', new Date().toISOString());
   const landing = result.data?.landing_url || config.shopUrl;
   res.redirect(landing);
 });
@@ -175,7 +192,7 @@ app.use((req, res) => {
 });
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).render('error', { title: '服务异常', message: err.message || '服务器内部错误', viewer: req.viewer });
+  res.status(500).render('error', { title: '服务异常', message: site.errorMessage(err), viewer: req.viewer });
 });
 
 app.listen(config.port, config.host, () => console.log(`[news] http://127.0.0.1:${config.port}`));

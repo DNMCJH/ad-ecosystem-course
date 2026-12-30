@@ -1,0 +1,98 @@
+<%
+ const url = (days,delay=0) => '/demo/replay?days='+days+'&wait='+delay;
+ const stepUrl = item => url(item.days,item.wait);
+ const next = stages[stage+1] || stages[0];
+ const selected = result?.slots.find(slot=>slot.personalized);
+ const ad = selected?.personalized;
+ const topics = result?.preference.top || [];
+ const source = timeline.at(-1);
+ const titles = ['连续四天看相机，会推荐什么？','只点一次跑鞋，会换广告吗？','连续四天改看跑鞋，偏好会变吗？','三个月没逛商城，还会追着投吗？'];
+ const channels = {news_home_top:'晨报',social_feed_1:'微光',talent_interview_demo:'Talent Agent'};
+%>
+<section class="container comparison replay">
+  <header class="play-head">
+    <div><h1>偏好回放</h1><p>模拟时间 · 使用当前广告库存，不写入个人档案，不产生曝光或费用。</p></div>
+    <a href="/demo"><%- icon('arrow-left',16) %>返回投放对照</a>
+  </header>
+  <nav class="play-steps" aria-label="选择回放阶段">
+    <% stages.forEach((s,i)=>{ %>
+      <a href="<%= stepUrl(s) %>" <%- i===stage?'aria-current="step"':'' %>>
+        <small>第 <%= s.days.split('.').length+s.wait %> 天</small><b><%= s.title %></b>
+      </a>
+    <% }) %>
+  </nav>
+  <div class="play-title">
+    <h2><%= titles[stage] || '第 '+(timeline.length+wait)+' 天的投放结果' %></h2>
+    <div class="play-actions">
+      <% if(result && stage>=0 && stage<3){ %>
+        <button type="button" data-play-replay="<%= stage %>" aria-pressed="false" hidden>自动演示</button>
+      <% } %>
+      <a class="play-next" href="<%= stepUrl(next) %>"><%= stage<0 || stage===3 ? '重新回放' : '下一步 · '+next.title %> <%- icon('arrow-right',16) %></a>
+    </div>
+  </div>
+  <% if(!result){ %><p class="offline" role="alert">广告平台暂时没有响应。<a href="<%= url(key,wait) %>">重试本次回放</a></p>
+  <% } else { %>
+  <div class="play-grid">
+    <div class="play-story">
+      <% if (ad){ %><p class="compact-verdict">当前首选 · <%= ad.headline %></p><% } %>
+      <h3>浏览轨迹 <small><%= stage>=0 ? stages[stage].description : '最后浏览 · '+source.name %></small></h3>
+      <ol class="play-days <%= timeline.length>5 ? 'many-days' : '' %>">
+        <% timeline.forEach((p,i)=>{ %>
+          <li><a href="<%= url(timeline.slice(0,i+1).map(p=>p.id).join('.')) %>" title="回到第 <%= i+1 %> 天 · <%= p.name %>">
+            <img src="<%= productImage(p.image) %>" alt="<%= p.name %>"><small>第 <%= i+1 %> 天</small>
+          </a></li>
+        <% }) %>
+      </ol>
+      <div class="play-scores">
+        <h3>类目偏好 <small>近 90 天有 <%= result.preference.days %> 个浏览日</small></h3>
+        <% if(topics.length){ %>
+          <ol class="taste-bars">
+            <% for (const topic of topics){ %>
+              <li><b><%= topic.category %></b>
+                <div class="taste-track" aria-hidden="true">
+                  <i class="history" style="width:<%= topic.history*25 %>%"></i>
+                  <i class="session" style="width:<%= topic.session*25 %>%"></i>
+                </div>
+                <span><%= topic.days %> 天　<strong><%= topic.score.toFixed(2) %> 分</strong></span>
+              </li>
+            <% } %>
+          </ol>
+          <div class="taste-note"><span class="history">历史积累</span><span class="session">近期加分</span></div>
+        <% } else { %><p>所有浏览已超过 90 天，当前没有有效偏好。</p><% } %>
+      </div>
+      <p class="play-insight"><%= result.preference.trendAdjusted ? '最近 4 个浏览日里，有一项兴趣出现了至少 3 天。其余出现不足 2 天的兴趣，早期分数只保留四分之一。' : wait===91 ? '此时出价更高的候选占优。再次浏览商品可以建立新的偏好。' : wait===30 ? '30 天没有新浏览，每次浏览的基础权重减半，近期加分归零。类目总分还受上限影响。' : stage===1 ? '跑鞋获得了近期加分。此前四天积累的摄影兴趣仍然参与排序。' : '同日重复刷新只计一组。跨天浏览会积累历史分，时间越久，影响越小。' %></p>
+    </div>
+    <div class="play-choice">
+      <% if(ad){ %>
+        <%- include('partials/creative',{ad,label:channels[selected.code]+' · 模拟首选',isReplay:true}) %>
+        <div class="play-reason"><b><%= ad.matched ? ad.reason : '没有匹配兴趣，按出价选择' %></b>
+          <p>只看出价 #<%= selected.ordinary.id %>　→　综合排序 #<%= ad.id %>　·　<%= selected.candidates %> 条候选</p>
+        </div>
+        <ul class="play-sites">
+          <% for(const s of result.slots){ %><li><%= channels[s.code] %> <b><%= s.personalized?'#'+s.personalized.id:'暂无候选' %></b></li><% } %>
+        </ul>
+      <% } else { %><p class="offline">当前没有满足预算及版位条件的广告。</p><% } %>
+    </div>
+  </div>
+  <section class="play-edit">
+    <h3>自定义回放</h3>
+    <% if(timeline.length<14 && !wait){ %>
+    <form action="/demo/replay" method="get" class="all-products">
+      <input type="hidden" name="days" value="<%= key %>">
+      <select name="add" aria-label="下一天浏览的商品" required>
+        <% for(const [category,group] of Map.groupBy(products,p=>p.category)){ %>
+          <optgroup label="<%= category %>"><% for (const p of group){ %>
+            <option value="<%= p.id %>" <%= p.id===(source.id===2?1:2)?'selected':'' %>><%= p.name %></option>
+          <% } %></optgroup>
+        <% } %>
+      </select>
+      <button>追加一天</button>
+    </form>
+    <% } else { %><a href="<%= url(wait ? key : String(source.id)) %>"><%= wait?'回到最后浏览日':'从最后一件商品重新开始' %></a><% } %>
+    <div class="play-jump"><% for(const gap of [30,91]){ %>
+      <a href="<%= url(key,gap) %>" <%- gap===wait?'aria-current="true"':'' %>>暂停浏览 <%= gap %> 天</a>
+    <% } %></div>
+  </section>
+  <p class="play-foot">点击商品回到当天，最多模拟 14 个浏览日。广告还会匹配细分标签。回放使用未曝光的模拟访客，现场投放会额外考虑已看次数。</p>
+  <% } %>
+</section>

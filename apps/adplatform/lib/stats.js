@@ -1,14 +1,15 @@
 const db = require('../db');
 
-function dayKeys(days = 7) {
-  const out = [];
-  const now = new Date();
-  for (let i = days - 1; i >= 0; i -= 1) {
-    const d = new Date(now);
-    d.setDate(now.getDate() - i);
-    out.push(d.toISOString().slice(0, 10));
-  }
-  return out;
+const { eligibleCount } = require('./engine');
+
+function dayKeys(days = 7, now = new Date()) {
+  const local = now.getTime() + 8 * 3600000;
+  return Array.from({ length: days }, (_, i) =>
+    new Date(local - (days - 1 - i) * 86400000).toISOString().slice(0, 10));
+}
+
+function sinceMidnight(days) {
+  return new Date(dayKeys(days)[0] + 'T00:00:00+08:00').toISOString();
 }
 
 function series(rows, days = 7) {
@@ -17,61 +18,79 @@ function series(rows, days = 7) {
   return keys.map((day) => ({ day, ...(map.get(day) || { requests: 0, impressions: 0, clicks: 0, spend_micros: 0 }) }));
 }
 
-function adminSummary() {
-  const members = db.prepare('SELECT type, status, COUNT(*) AS n FROM members GROUP BY type, status').all();
-  const ads = db.prepare('SELECT status, COUNT(*) AS n FROM ads GROUP BY status').all();
-  const totals = db.prepare(`
-    SELECT COUNT(*) AS requests,
-      SUM(CASE WHEN impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
-      SUM(CASE WHEN clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks,
-      COALESCE(SUM(cost_micros), 0) AS spend_micros,
-      COALESCE(SUM(publisher_micros), 0) AS publisher_micros,
-      COALESCE(SUM(platform_micros), 0) AS platform_micros
-    FROM ad_requests
-  `).get();
-  const today = db.prepare(`
-    SELECT COUNT(*) AS requests,
-      SUM(CASE WHEN impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
-      SUM(CASE WHEN clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks,
-      COALESCE(SUM(cost_micros), 0) AS spend_micros
-    FROM ad_requests WHERE substr(created_at, 1, 10) = ?
-  `).get(new Date().toISOString().slice(0, 10));
-  const daily = series(db.prepare(`
-    SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS requests,
-      SUM(CASE WHEN impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
-      SUM(CASE WHEN clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks,
-      COALESCE(SUM(cost_micros), 0) AS spend_micros
-    FROM ad_requests GROUP BY day
-  `).all());
-  const review = db.prepare("SELECT COUNT(*) AS n FROM ads WHERE status = 'pending'").get().n;
-  const recentRequests = db.prepare(`
-    SELECT r.*, a.headline, m.name AS site_name, u.username AS advertiser_name
-    FROM ad_requests r JOIN ads a ON a.id = r.ad_id
-    JOIN members m ON m.id = r.site_member_id
-    LEFT JOIN users u ON u.member_id = a.member_id AND u.role = 'advertiser'
-    ORDER BY r.created_at DESC LIMIT 8
-  `).all();
-  const topCampaigns = db.prepare(`
-    SELECT c.*, m.name AS member_name,
-      COALESCE(SUM(r.cost_micros), 0) AS spend_micros,
-      SUM(CASE WHEN r.impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
-      SUM(CASE WHEN r.clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks
-    FROM campaigns c JOIN members m ON m.id = c.member_id
-    LEFT JOIN ads a ON a.campaign_id = c.id
-    LEFT JOIN ad_requests r ON r.ad_id = a.id
-    GROUP BY c.id ORDER BY spend_micros DESC LIMIT 6
-  `).all();
-  return { members, ads, totals, today, daily, review, recentRequests, topCampaigns };
+// Only actual deliveries carrying a recorded bid-only winner enter this cohort.
+function liveDecisions(traffic) {
+  return db.prepare(`
+    WITH receipts AS (
+      SELECT request_id,
+        SUM(CASE WHEN entry_type='advertiser_debit' THEN amount_micros ELSE 0 END) debit,
+        SUM(CASE WHEN entry_type='publisher_credit' THEN amount_micros ELSE 0 END) media,
+        SUM(CASE WHEN entry_type='platform_credit' THEN amount_micros ELSE 0 END) fee
+      FROM ledger GROUP BY request_id
+    )
+    SELECT COUNT(*) requests, COUNT(impressed_at) impressions, COUNT(clicked_at) clicks,
+      COUNT(*) FILTER (WHERE match_tier > 0) matches,
+      COUNT(*) FILTER (WHERE baseline_ad_id <> ad_id) switches,
+      COUNT(decision_json) FILTER (WHERE COALESCE(json_extract(decision_json,'$.contextApplied'),0)=0) measured,
+      COUNT(*) FILTER (WHERE COALESCE(json_extract(decision_json,'$.contextApplied'),0)=0 AND json_extract(decision_json,'$.controlId') <> ad_id) preference_switches,
+      COALESCE(SUM(cost_micros),0) spend, COALESCE(SUM(publisher_micros),0) publisher,
+      COALESCE(SUM(platform_micros),0) platform,
+      COUNT(*) FILTER (WHERE cost_micros <> publisher_micros + platform_micros
+        OR cost_micros <> COALESCE(debit,0) OR publisher_micros <> COALESCE(media,0)
+        OR platform_micros <> COALESCE(fee,0)) discrepancies
+    FROM ad_requests LEFT JOIN receipts USING(request_id)
+    WHERE baseline_ad_id IS NOT NULL AND traffic=?
+  `).get(traffic);
 }
 
-function advertiserSummary(memberId) {
+function adminSummary(traffic='live', days=7) {
+  const summary = db.prepare(`
+    SELECT COUNT(*) requests, COUNT(impressed_at) impressions, COUNT(clicked_at) clicks,
+      COUNT(DISTINCT uid) viewers, COUNT(DISTINCT ad_id) creatives,
+      COALESCE(SUM(cost_micros),0) spend_micros,
+      COALESCE(SUM(publisher_micros),0) publisher_micros,
+      COALESCE(SUM(platform_micros),0) platform_micros
+    FROM ad_requests WHERE traffic=? AND created_at >= ?`);
+  const totals = summary.get(traffic,'');
+  const today = summary.get(traffic,sinceMidnight(1));
+  const daily = series(db.prepare(`
+    SELECT date(created_at, '+8 hours') AS day, COUNT(*) requests,
+      COUNT(impressed_at) impressions, COUNT(clicked_at) clicks, SUM(cost_micros) spend_micros
+    FROM ad_requests WHERE traffic=? AND created_at>=? GROUP BY day
+  `).all(traffic,sinceMidnight(days)),days);
+  const review = db.prepare("SELECT COUNT(*) AS n FROM ads WHERE status = 'pending'").get().n;
+  const recentRequests = db.prepare(`
+    SELECT r.*, a.headline, m.name AS site_name
+    FROM ad_requests r JOIN ads a ON a.id = r.ad_id
+    JOIN members m ON m.id = r.site_member_id
+    WHERE r.traffic=? ORDER BY r.created_at DESC, r.rowid DESC LIMIT 8
+  `).all(traffic);
+  const topCampaigns = db.prepare(`
+    SELECT c.*, m.name AS member_name,
+      SUM(r.cost_micros) AS spend_micros, COUNT(r.impressed_at) impressions, COUNT(r.clicked_at) clicks
+    FROM campaigns c JOIN members m ON m.id = c.member_id
+    JOIN ad_requests r ON r.campaign_id=c.id AND r.traffic=?
+    GROUP BY c.id ORDER BY spend_micros DESC LIMIT 6
+  `).all(traffic);
+  const inventory = db.prepare(`SELECT COUNT(*) ads,COUNT(DISTINCT category) categories,
+    COUNT(DISTINCT member_id) brands FROM ads`).get();
+  return { traffic, inventory, totals, today, daily, review, recentRequests, topCampaigns,
+    live: liveDecisions(traffic), eligible: eligibleCount(new Date().toISOString()) };
+}
+
+function cohort(value) {
+  return ['simulation','sample','test'].includes(value) ? value : 'live';
+}
+function advertiserSummary(memberId,channel) {
+  const source=cohort(channel);
   const totals = {
     ads: db.prepare('SELECT COUNT(*) n FROM ads WHERE member_id = ?').get(memberId).n,
+    requests: db.prepare('SELECT COUNT(*) n FROM ad_requests r JOIN ads a ON a.id=r.ad_id WHERE a.member_id=? AND r.traffic=?').get(memberId,source).n,
     approved_ads: db.prepare("SELECT COUNT(*) n FROM ads WHERE member_id = ? AND status = 'approved'").get(memberId).n,
     pending_ads: db.prepare("SELECT COUNT(*) n FROM ads WHERE member_id = ? AND status = 'pending'").get(memberId).n,
-    spend_micros: db.prepare('SELECT COALESCE(SUM(r.cost_micros), 0) n FROM ad_requests r JOIN ads a ON a.id = r.ad_id WHERE a.member_id = ?').get(memberId).n,
-    impressions: db.prepare('SELECT COUNT(*) n FROM ad_requests r JOIN ads a ON a.id = r.ad_id WHERE a.member_id = ? AND r.impressed_at IS NOT NULL').get(memberId).n,
-    clicks: db.prepare('SELECT COUNT(*) n FROM ad_requests r JOIN ads a ON a.id = r.ad_id WHERE a.member_id = ? AND r.clicked_at IS NOT NULL').get(memberId).n,
+    spend_micros: db.prepare('SELECT COALESCE(SUM(r.cost_micros), 0) n FROM ad_requests r JOIN ads a ON a.id = r.ad_id WHERE a.member_id = ? AND r.traffic=?').get(memberId,source).n,
+    impressions: db.prepare('SELECT COUNT(*) n FROM ad_requests r JOIN ads a ON a.id = r.ad_id WHERE a.member_id = ? AND r.traffic=? AND r.impressed_at IS NOT NULL').get(memberId,source).n,
+    clicks: db.prepare('SELECT COUNT(*) n FROM ad_requests r JOIN ads a ON a.id = r.ad_id WHERE a.member_id = ? AND r.traffic=? AND r.clicked_at IS NOT NULL').get(memberId,source).n,
   };
   const campaigns = db.prepare(`
     SELECT c.*, COUNT(DISTINCT a.id) AS ad_count,
@@ -79,7 +98,7 @@ function advertiserSummary(memberId) {
       SUM(CASE WHEN r.impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
       SUM(CASE WHEN r.clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks
     FROM campaigns c LEFT JOIN ads a ON a.campaign_id = c.id
-    LEFT JOIN ad_requests r ON r.ad_id = a.id
+    LEFT JOIN ad_requests r ON r.ad_id = a.id AND r.traffic='${source}'
     WHERE c.member_id = ? GROUP BY c.id ORDER BY c.created_at DESC
   `).all(memberId);
   const ads = db.prepare(`
@@ -88,50 +107,51 @@ function advertiserSummary(memberId) {
       SUM(CASE WHEN r.impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
       SUM(CASE WHEN r.clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks
     FROM ads a JOIN campaigns c ON c.id = a.campaign_id
-    LEFT JOIN ad_requests r ON r.ad_id = a.id
+    LEFT JOIN ad_requests r ON r.ad_id = a.id AND r.traffic='${source}'
     WHERE a.member_id = ? GROUP BY a.id ORDER BY a.created_at DESC
   `).all(memberId);
   const daily = series(db.prepare(`
-    SELECT substr(r.created_at, 1, 10) AS day, COUNT(*) AS requests,
+    SELECT date(r.created_at, '+8 hours') AS day, COUNT(*) AS requests,
       SUM(CASE WHEN r.impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
       SUM(CASE WHEN r.clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks,
       COALESCE(SUM(r.cost_micros), 0) AS spend_micros
     FROM ad_requests r JOIN ads a ON a.id = r.ad_id
-    WHERE a.member_id = ? GROUP BY day
-  `).all(memberId));
+    WHERE a.member_id = ? AND r.traffic='${source}' AND r.created_at >= ? GROUP BY day
+  `).all(memberId, sinceMidnight(7)));
   const totalBudget = campaigns.reduce((sum, c) => sum + c.budget_cents, 0);
   return { totals, campaigns, ads, daily, totalBudget };
 }
 
-function publisherSummary(memberId) {
+function publisherSummary(memberId,channel) {
+  const source=cohort(channel);
   const totals = db.prepare(`
     SELECT COUNT(*) AS requests,
       SUM(CASE WHEN impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
       SUM(CASE WHEN clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks,
       COALESCE(SUM(cost_micros), 0) AS spend_micros,
       COALESCE(SUM(publisher_micros), 0) AS revenue_micros
-    FROM ad_requests WHERE site_member_id = ?
+    FROM ad_requests WHERE site_member_id = ? AND traffic='${source}'
   `).get(memberId);
   const slots = db.prepare(`
     SELECT s.*,
       COUNT(r.request_id) AS requests,
       SUM(CASE WHEN r.impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
       COALESCE(SUM(r.publisher_micros), 0) AS revenue_micros
-    FROM slots s LEFT JOIN ad_requests r ON r.slot_id = s.id AND r.site_member_id = s.member_id
+    FROM slots s LEFT JOIN ad_requests r ON r.slot_id = s.id AND r.site_member_id = s.member_id AND r.traffic='${source}'
     WHERE s.member_id = ? GROUP BY s.id ORDER BY s.id
   `).all(memberId);
   const daily = series(db.prepare(`
-    SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS requests,
+    SELECT date(created_at, '+8 hours') AS day, COUNT(*) AS requests,
       SUM(CASE WHEN impressed_at IS NOT NULL THEN 1 ELSE 0 END) AS impressions,
       SUM(CASE WHEN clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicks,
       COALESCE(SUM(publisher_micros), 0) AS spend_micros
-    FROM ad_requests WHERE site_member_id = ? GROUP BY day
-  `).all(memberId));
+    FROM ad_requests WHERE site_member_id = ? AND traffic='${source}' AND created_at >= ? GROUP BY day
+  `).all(memberId, sinceMidnight(7)));
   const ledger = db.prepare(`
-    SELECT l.*, r.created_at AS request_created, a.headline
+    SELECT l.*, r.traffic, r.created_at AS request_created, a.headline
     FROM ledger l JOIN ad_requests r ON r.request_id = l.request_id
     JOIN ads a ON a.id = r.ad_id
-    WHERE l.entry_type = 'publisher_credit' AND l.member_id = ?
+    WHERE l.entry_type = 'publisher_credit' AND l.member_id = ? AND r.traffic='${source}'
     ORDER BY l.created_at DESC LIMIT 20
   `).all(memberId);
   return { totals, slots, daily, ledger };
@@ -162,7 +182,7 @@ function interestProfiles(search = '') {
       (SELECT COUNT(*) FROM user_interest i WHERE i.uid = p.uid) AS interest_count
     FROM user_profiles p
     WHERE p.uid LIKE ? OR p.display_name LIKE ?
-    ORDER BY p.updated_at DESC LIMIT 100
+    ORDER BY p.updated_at DESC,p.uid
   `).all(q, q);
   return profiles.map((p) => {
     let parsed = { categories: [], tags: [] };
@@ -173,22 +193,28 @@ function interestProfiles(search = '') {
 
 function allCampaigns() {
   return db.prepare(`
-    SELECT c.*, m.name AS member_name, COUNT(DISTINCT a.id) AS ad_count,
+    SELECT c.*, m.name AS member_name, COUNT(DISTINCT a.id) AS ad_count, COUNT(r.impressed_at) impressions,
       COALESCE(SUM(r.cost_micros), 0) AS spend_micros
     FROM campaigns c JOIN members m ON m.id = c.member_id
     LEFT JOIN ads a ON a.campaign_id = c.id
-    LEFT JOIN ad_requests r ON r.ad_id = a.id
+    LEFT JOIN ad_requests r ON r.ad_id = a.id AND r.traffic<>'test'
     GROUP BY c.id ORDER BY c.created_at DESC
   `).all();
 }
 
-function ledgerRows(limit = 80) {
+function ledgerRows(limit = 30, request = '', traffic = '') {
   return db.prepare(`
-    SELECT l.*, a.headline, r.uid, r.created_at AS request_created
+    WITH recent AS (
+      SELECT l.request_id, MAX(l.id) last_id FROM ledger l JOIN ad_requests r USING(request_id)
+      WHERE (? = '' OR substr(l.request_id, 1, length(?)) = ?) AND (?='' OR r.traffic=?)
+      GROUP BY l.request_id ORDER BY MAX(l.created_at) DESC,last_id DESC LIMIT ?
+    )
+    SELECT l.*, a.headline, r.uid, r.traffic, r.created_at AS request_created
     FROM ledger l JOIN ad_requests r ON r.request_id = l.request_id
     JOIN ads a ON a.id = r.ad_id
-    ORDER BY l.created_at DESC LIMIT ?
-  `).all(limit);
+    JOIN recent ON recent.request_id=l.request_id
+    ORDER BY recent.last_id DESC, l.id
+  `).all(request, request, request, traffic, traffic, limit);
 }
 
 function profileDeliveries(uid) {

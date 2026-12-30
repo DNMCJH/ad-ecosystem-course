@@ -4,41 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %></title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/news.css">
-  <link rel="stylesheet" href="/css/edition.css">
-  <link rel="stylesheet" href="/css/reading.css">
+  <%- include('styles') %>
 </head>
 <body>
-<div class="utility">
-  <div class="paper-width utility-inner">
-    <span><%= new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }) %></span>
-    <span class="identity"><b><%= viewer.name %></b> <code><%= viewer.uid %></code><a href="<%= shopUrl %>/demo">投放对照 ↗</a><% if (!viewer.uid.startsWith('guest_news_')) { %><a href="/logout-identity">清除身份</a><% } %></span>
-  </div>
-</div>
+<a class="skip-link" href="#newspaper">跳到正文</a>
 <header class="issue-masthead paper-width">
-  <a class="issue-brand" href="/"><strong>晨报</strong><small>MORNING POST</small></a>
+  <div class="paper-top">
+    <div class="dateline">
+      <time><%= new Date().toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'long'}) %></time>
+      <span>双语深度阅读</span>
+    </div>
+    <%- include('brand') %>
+    <div class="edition-account">
+      <a href="/?sort=saved" class="saved-nav" aria-label="我的收藏"><%- icon('bookmark',17) %><span>我的收藏</span></a>
+      <details class="identity">
+        <summary aria-label="当前身份与阅读偏好"><%- icon('circle-user-round',20) %><b><%= viewer.name %></b><%- icon('chevron-down',13) %></summary>
+        <div>
+          <b><%= viewer.name %></b><code><%= viewer.uid %></code>
+          <a href="<%= shopUrl %>/privacy">推荐设置</a>
+          <a href="<%= shopUrl %>/demo">投放对照 <%- icon('arrow-up-right',14) %></a>
+          <% if(!viewer.uid.startsWith('guest_news_')){ %><a href="/logout-identity">清除身份</a><% } %>
+        </div>
+      </details>
+    </div>
+  </div>
   <nav class="issue-navigation" aria-label="晨报栏目">
     <a href="/" <%= active === 'home' ? 'aria-current=page' : '' %>>首页</a>
-    <a href="/category/外刊精读" <%= active === '外刊精读' || active === 'article' ? 'aria-current=page' : '' %>>外刊精读</a>
-    <a href="/about" <%= active === 'about' ? 'aria-current=page' : '' %>>广告说明</a>
+    <% for(const section of ['外刊精读','城市','科技','文化']){ %>
+      <a href="/category/<%= section %>" <%= active===section||(active==='article' && article.category===section)?'aria-current=page':'' %>><%= section %></a>
+    <% } %>
+    <a href="/about" <%= active==='about'?'aria-current=page':'' %>>广告说明</a>
+    <a href="<%= shopUrl %>/demo" class="demo-link">投放对照 <%- icon('arrow-up-right',15) %></a>
   </nav>
 </header>
-
-<main class="paper-width">
-  <% if (flash && flash.ok) { %><div class="flash flash-ok"><%= flash.ok %></div><% } %>
-  <% if (flash && flash.err) { %><div class="flash flash-err"><%= flash.err %></div><% } %>
+<main class="paper-width" id="newspaper">
+  <% if(flash?.ok){ %><p class="flash" role="status"><%= flash.ok %></p><% } %>
+  <% if(flash?.err){ %><p class="flash flash-err" role="alert"><%= flash.err %></p><% } %>
   <%- body %>
 </main>
-
 <footer class="site-footer">
   <div class="paper-width footer-grid">
-    <div><strong>晨报</strong><p>国际报道选读与英文原文。</p></div>
-    <div><b>阅读</b><a href="/category/外刊精读" <%= active === '外刊精读' || active === 'article' ? 'aria-current=page' : '' %>>外刊精读</a><a href="/about">广告说明</a></div>
-    <div><b>生态</b><a href="<%= shopUrl %>">星海商城</a><a href="<%= platformUrl %>">潮汐广告平台</a><a href="<%= socialUrl %>">微光</a></div>
+    <a href="/" class="footer-name">晨报</a>
+    <nav aria-label="阅读与收藏"><a href="/category/外刊精读">外刊精读</a><a href="/?sort=saved">我的收藏</a><a href="/about">广告说明</a></nav>
+    <nav aria-label="相关站点"><a href="<%= shopUrl %>">星海商城</a><a href="<%= platformUrl %>">潮汐广告平台</a><a href="<%= socialUrl %>">微光</a></nav>
   </div>
-  <div class="paper-width footer-bottom"><span>晨报 · 课程项目</span></div>
 </footer>
+<script src="/js/instant.js" defer></script>
+<script src="/js/reading-mode.js" defer></script>
+<script src="/js/content-client.js" defer></script>
 <script src="/js/ad-visibility.js" defer></script>
+<script src="/js/stream.js" defer></script>
 </body>
 </html>

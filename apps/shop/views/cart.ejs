@@ -1,0 +1,47 @@
+<section class="container purchase-view" aria-labelledby="cart-title">
+  <header class="purchase-heading">
+    <h1 id="cart-title">购物车</h1>
+    <a href="/orders">我的订单 ↗</a>
+  </header>
+  <% if (!basket.items.length) { %>
+    <div class="purchase-empty"><h2>购物车里还没有商品</h2><p>打开商品详情，就能把喜欢的商品加到这里。</p><a class="buy-action" href="/#collection">去逛商城 →</a></div>
+  <% } else { %>
+    <div class="purchase-columns">
+      <div>
+        <% for(const item of basket.items){ %>
+          <article class="basket-line">
+            <% if(item.image){ %><a href="/product/<%= item.product_id %>" tabindex="-1" aria-hidden="true"><img class="basket-photo" src="<%= productImage(item.image) %>" alt=""></a><% } else { %><span></span><% } %>
+            <div class="basket-info">
+              <h2><% if(item.valid){ %><a href="/product/<%= item.product_id %>"><%= item.name %></a><% } else { %><%= item.name || '商品已下架' %><% } %></h2>
+              <p><%= item.valid ? '单价 '+money(item.price_cents) : '暂不可购买' %></p>
+              <% if(!item.valid || item.quantity>item.available){ %>
+                <p class="purchase-alert">剩余 <%= item.available %> 件，请修改数量或移除。</p>
+              <% } %>
+              <form class="quantity" action="/cart/update" method="post">
+                <input type="hidden" name="product_id" value="<%= item.product_id %>">
+                <input type="hidden" name="version" value="<%= item.version %>">
+                <button name="quantity" aria-label="减少一件 <%= item.name %>" value="<%= Math.max(1,Math.min(item.available,item.quantity-1)) %>" <%= item.quantity<=1||!item.available?'disabled':'' %>><%- icon('minus',16) %></button>
+                <span aria-label="数量"><%= item.quantity %></span>
+                <button name="quantity" aria-label="增加一件 <%= item.name %>" value="<%= item.quantity+1 %>" <%= item.quantity>=Math.min(99,item.available)?'disabled':'' %>><%- icon('plus',16) %></button>
+                <button class="remove-line" name="quantity" value="0" aria-label="移除 <%= item.name %>"><%- icon('trash-2',16) %> 移除</button>
+              </form>
+            </div>
+            <strong class="basket-amount"><%= item.valid ? money(item.price_cents*item.quantity) : '—' %></strong>
+          </article>
+        <% } %>
+        <a class="purchase-return" href="/#collection"><%- icon('arrow-left',16) %> 继续选购</a>
+      </div>
+      <aside class="receipt">
+        <h2>订单确认</h2>
+        <div class="receipt-line"><span>商品数量</span><b><%= basket.items.reduce((n,i)=>n+i.quantity,0) %> 件</b></div>
+        <div class="receipt-line sum"><span>合计</span><strong><%= money(basket.total) %></strong></div>
+        <form action="/orders/checkout" method="post">
+          <input type="hidden" name="checkout_id" value="<%= basket.checkoutId %>">
+          <button class="buy-action" <%= basket.ready?'':'disabled' %>>提交模拟订单 <%- icon('arrow-right',16) %></button>
+        </form>
+        <p>仅演示下单过程，不会扣款或发货。模拟库存按访客独立计算。</p>
+        <p><%= tracking ? '已开启个性化。广告平台将核对近 7 天的同款商品点击。' : '个性化已关闭，订单仅保存在商城。' %></p>
+      </aside>
+    </div>
+  <% } %>
+</section>

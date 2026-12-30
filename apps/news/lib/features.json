@@ -1,0 +1,442 @@
+[
+  {
+    "slug": "london-rail-station-counts",
+    "title": "一趟车，三张榜单。伦敦哪座车站最忙？",
+    "topic": "城市与交通",
+    "date": "2025-12-04",
+    "source": "Office of Rail and Road",
+    "shortSource": "ORR",
+    "englishTitle": "The busiest station depends on where you stand",
+    "credit": "城市通勤主题配图 · 非伦敦车站现场",
+    "alt": "暮色中的街道、车流和高楼",
+    "dek": "利物浦街站一年进出约 9,800 万人次。换个位置，站到换乘通道里数人，冠军就变成了另一座伦敦车站。",
+    "sections": {
+      "0": "在车站门口，数一数来往的人",
+      "4": "一张车票没有写下的路",
+      "8": "换乘冠军与错过的那班车"
+    },
+    "facts": [
+      [
+        "利物浦街站进出量",
+        "9,800 万人次"
+      ],
+      [
+        "滑铁卢站进出量",
+        "7,040 万人次"
+      ],
+      [
+        "克拉珀姆枢纽站换乘量",
+        "2,040 万人次"
+      ]
+    ],
+    "vocab": [
+      [
+        "entries and exits",
+        "一个站作为行程起点或终点的进出总人次。同一位通勤者会被反复计入。"
+      ],
+      [
+        "flow",
+        "铁路统计中一对车站之间的出行量。文中的数字合并了两个方向。"
+      ],
+      [
+        "interchange",
+        "行程中途改乘另一班列车的行为。这里指换乘次数。"
+      ]
+    ],
+    "sentence": "The busiest station depends on where you stand. 句中 where you stand 作介词 on 的宾语。它既能指观察者所站的位置，也能指判断问题的角度。",
+    "question": "同一条路线为什么会给两座车站增加进出量，却给第三座车站增加换乘量？试用 origin、destination 和 change trains 说明。",
+    "answer": "The station at the origin records an entry and the destination records an exit. If the passenger changes trains along the way, the intermediate station also gains an interchange.",
+    "image": "/img/news/city-night.webp",
+    "url": "https://dataportal.orr.gov.uk/media/msigcn24/station-usage-2024-25-statistical-release.pdf",
+    "links": [
+      {
+        "title": "英国铁路与公路办公室 · 2024/25 车站使用量统计公报",
+        "url": "https://dataportal.orr.gov.uk/media/msigcn24/station-usage-2024-25-statistical-release.pdf"
+      },
+      {
+        "title": "Steer · 车站使用量估算方法报告",
+        "url": "https://dataportal.orr.gov.uk/media/1904/station-usage-steer-methodology-report.pdf"
+      }
+    ],
+    "passages": [
+      [
+        "Stand outside a station with a notebook. You can watch people arrive from the street, balancing coffee cups and folding umbrellas. Move to the footbridge inside and an entirely different crowd comes into view. Some of those passengers will never go near the front door.",
+        "拿着笔记本站在车站门口，你会看见有人一边端着咖啡一边收伞，从街上走进大厅。换个位置，走到车站里的换乘天桥，眼前又是另一拨人。其中一些乘客从下车到再次上车，根本用不着经过那扇大门。"
+      ],
+      [
+        "In the year ending in March 2025, Britain's Office of Rail and Road put London Liverpool Street first for entries and exits. Its estimate came to 98 million. London Waterloo took second place with 70.4 million. Both figures include travel in two directions.",
+        "英国铁路与公路办公室统计了从 2024 年 4 月至 2025 年 3 月的铁路出行情况。按进出站人次计算，伦敦利物浦街站以约 9,800 万人次位列大不列颠第一，滑铁卢站以约 7,040 万人次紧随其后。两项数字都把进站和出站算了进去。"
+      ],
+      [
+        "Consider a commuter who arrives at Liverpool Street in the morning and heads home from the same station each evening. Over five working days, that one person can contribute ten movements to the annual total. A week of annual leave would remove all ten.",
+        "一位上班族早晨到利物浦街站下车，晚上又从这里搭车回家。一个星期上五天班，光是这一个人，就能给车站的年度数字贡献十个人次。要是他休了一周假，同样的一位乘客，又会让统计表上少掉整整十次进出记录。"
+      ],
+      [
+        "A second table follows pairs of stations. The link between Tottenham Court Road and Liverpool Street accounted for roughly 8.7 million journeys in both directions combined. A passenger making that trip appears in the figures for both stations and in the figure for the pair.",
+        "另一张榜单把车站两两配对。托特纳姆法院路站与利物浦街站之间，往返两个方向全年合计约有 870 万次铁路出行。乘客在两站之间坐一趟车，起点站和终点站的进出统计各添一笔，这对车站之间的出行量也增加一次。"
+      ],
+      [
+        "How does anyone reconstruct a journey after the passenger has gone home? Much of the evidence comes from ticket sales. The simplest ticket names a starting point and a destination. That gives the statistician two places to put a mark on the map.",
+        "乘客到家以后，统计人员靠什么还原他坐过的那趟车？很大一部分线索来自售票记录。最容易处理的一种情况，是车票上明明白白写着出发站和到达站。只要看一眼这张车票，统计人员就能在地图上标出两个明确的点。"
+      ],
+      [
+        "Some tickets leave room for choice. A passenger may have bought a ticket valid at several London terminals. To estimate traffic at any particular one of them, analysts need a way to divide those sales among the possible stations. Each allocation carries some uncertainty.",
+        "也有的车票会给旅客留下选择余地。一张以伦敦为目的地的车票，可能允许持票人在好几座铁路终点站下车。想估计其中某一站到底迎来了多少人，分析人员得先想办法把这批车票分配给各站，估算结果自然会带有一定的不确定性。"
+      ],
+      [
+        "A different problem emerged on the Elizabeth line. For certain contactless and Oyster journeys, the industry's main ticketing system overstated demand. The regulator used figures supplied by Transport for London to replace the affected records. Changes in measurement can matter even when passengers keep their routines.",
+        "伊丽莎白线遇到了另一道难题。对于部分使用非接触式银行卡和牡蛎交通卡按次付费的行程，铁路行业的主要票务系统高估了出行量。监管部门用伦敦交通局提供的数据替换了受影响的部分。即使乘客的通勤习惯没有变化，统计方式的调整也会改变结果。"
+      ],
+      [
+        "Picture two stations selling the same number of tickets. At one, every ticket specifies a single destination. At the other, half the tickets allow a choice. A small revision to the way that choice is modelled could push the second station up or down the rankings.",
+        "设想两座车站，出售的车票一样多。一座车站卖出的每张车票都只对应一个目的地，另一座却有一半车票允许旅客自选到达站。只要稍微修改一下估算乘客选择的方法，后面这座车站在排行榜上的位置就有可能发生变化。"
+      ],
+      [
+        "There is still the passenger on the footbridge. Someone who travels from A to C and changes trains at B contributes an interchange at B. Where several routes are possible, analysts have to estimate how many travellers would choose each of them.",
+        "再回到天桥上那位乘客。假如他从甲站去丙站，中途在乙站换了一趟车，乙站就会多出一次换乘。如果从甲站到丙站能走好几条线路，分析人员还得估计每条路线分别能吸引多少人，才知道有多少旅客会在乙站换车。"
+      ],
+      [
+        "On that measure, Clapham Junction led Great Britain with an estimated 20.4 million interchanges. The station has held first place throughout the comparable series, which begins in April 2004. Whitechapel and Farringdon followed it in the latest year covered by the report.",
+        "按这项指标衡量，克拉珀姆枢纽站以约 2,040 万次换乘位居大不列颠第一。自 2004 年 4 月开始有可比记录以来，这座车站在每个统计年度都守住了榜首。在这份公报统计的最近一年，白教堂站和法灵顿站分别排在第二和第三位。"
+      ],
+      [
+        "For a station manager considering a wider staircase, even this table leaves a crucial question open. Did two busy trains arrive at once? A hundred people crossing a bridge in ninety seconds can have a very different experience from a hundred passing through over an hour.",
+        "假如车站负责人正在考虑把楼梯加宽，换乘榜单依旧没有回答一个关键问题。两趟满载乘客的列车是不是同时到站了？一百个人在九十秒内挤上同一座天桥，和一百个人分散在整整一小时里陆续经过，走起来完全是两种感受。"
+      ],
+      [
+        "One revealing place to take the notebook would be the far end of that staircase. Record when the first train opens its doors and how many people reach the next platform before the connecting train leaves. The missed connections might tell you where to build first.",
+        "这时，最值得拿上笔记本去守一会儿的地方，可能是那段楼梯的另一端。记下第一班车开门的时刻，再数数赶在接驳列车发车前抵达下一座站台的人数。那些没能赶上车的乘客，或许最能说明哪一段通道应该优先改建。"
+      ]
+    ]
+  },
+  {
+    "slug": "internet-use-and-the-cost-of-a-lesson",
+    "title": "一节网课，到底要花多少流量？",
+    "topic": "科技与教育",
+    "date": "2025-11-17",
+    "source": "International Telecommunication Union",
+    "shortSource": "ITU",
+    "englishTitle": "What it costs to finish an online lesson",
+    "credit": "数字学习主题配图 · 桌面工作环境",
+    "alt": "蓝色灯光下的双屏电脑、键盘与桌面音箱",
+    "dek": "打开一段教学视频和读完同一节课的讲义，可能相差几十倍流量。用一份课程表，读懂国际电信联盟报告里的联网差距。",
+    "sections": {
+      "0": "从学生的流量余额说起",
+      "4": "把半小时换算成兆字节",
+      "8": "一堂课的另一种打开方式"
+    },
+    "facts": [
+      [
+        "2025 年全球网民估计数",
+        "约 60 亿人"
+      ],
+      [
+        "城市居民上网比例",
+        "85%"
+      ],
+      [
+        "农村居民上网比例",
+        "58%"
+      ]
+    ],
+    "vocab": [
+      [
+        "data allowance",
+        "套餐中可以使用的流量额度。allowance 在这里表示可用限额。"
+      ],
+      [
+        "percentage points",
+        "百分点，两个百分比直接相减所得的差。"
+      ],
+      [
+        "fall back on",
+        "遇到困难时转而依靠某物，文中指视频播放受阻时仍有其他学习材料可用。"
+      ]
+    ],
+    "sentence": "At that rate, a half-hour lesson would use about 450 megabytes. 介词短语 At that rate 给计算设定了条件，would 提醒读者这是按假定码率推算的结果。",
+    "question": "用 coverage、data allowance 和 transcript 解释为什么有网络覆盖的学生也可能需要文字稿。",
+    "answer": "Coverage tells us that a network reaches the area. A student with a small data allowance may need a transcript to study the lesson without paying for a long video stream.",
+    "image": "/img/news/technology.webp",
+    "url": "https://www.itu.int/en/mediacentre/Pages/PR-2025-11-17-Facts-and-Figures.aspx",
+    "links": [
+      {
+        "title": "国际电信联盟 · 2025 年全球联网情况发布稿",
+        "url": "https://www.itu.int/en/mediacentre/Pages/PR-2025-11-17-Facts-and-Figures.aspx"
+      },
+      {
+        "title": "ITU · Facts and Figures 2025 数据报告",
+        "url": "https://www.itu.int/itu-d/reports/statistics/facts-figures-2025/"
+      }
+    ],
+    "passages": [
+      [
+        "Imagine a student opening a course on a phone. The screen shows a half-hour lecture, a set of slides and a short quiz. There are 300 megabytes left on the student's monthly plan. Which link should the student open first?",
+        "设想一名学生在手机上打开课程页面。屏幕上有一段半小时的讲课视频、一份配套幻灯片，还有一组课后小测。这个月的手机套餐只剩下 300 兆字节流量。想把这一课学完，学生应该先点开哪个链接？"
+      ],
+      [
+        "A connectivity survey might already count this student as an Internet user. The International Telecommunication Union estimated in November 2025 that some six billion people worldwide were online that year. Another 2.2 billion were still offline. The first group includes people with very different choices.",
+        "在一项统计上网人数的调查里，这名学生很可能已经算作网民。根据国际电信联盟 2025 年 11 月发布的估计，当年全球约有 60 亿人上网，另有约 22 亿人尚未联网。即使只看前面这 60 亿人，他们拥有的选择也相差很远。"
+      ],
+      [
+        "Geography gives one clue. In the same report, the share of urban residents using the Internet stood at 85 per cent. The rural figure was 58 per cent. The gap comes to 27 percentage points, with each rate calculated against the population of its own group.",
+        "地理位置提供了一条线索。同一份报告估计，全球城市居民中上网的人占 85%，农村居民中则占 58%，两者相差 27 个百分点。分母在这里至关重要。算城市比例时要除以城市人口，算农村比例时要除以农村人口。"
+      ],
+      [
+        "Coverage answers another question. The ITU estimated that 5G signals reached areas home to 55 per cent of the world's population. A household inside that footprint still needs a suitable device and a way to pay for service. A coloured patch on a map cannot settle either issue.",
+        "网络覆盖率回答的是另一个问题。国际电信联盟估计，全球约 55% 的人口生活在有 5G 信号覆盖的地区。即使家就在地图上那片涂了颜色的区域里，一户人家仍需有合用的终端，也得付得起通信费。覆盖地图无法说明这两个条件是否成立。"
+      ],
+      [
+        "Return to the lecture. Suppose the player delivers two million bits of video and sound every second. At that rate, a half-hour lesson would use about 450 megabytes. Multiply the rate by 1,800 seconds and divide by eight to convert bits to bytes.",
+        "回到开头那段视频。假设播放器每秒传送两百万比特的图像和声音，照这个速度，一节半小时的课需要约 450 兆字节。具体算法是把每秒的传输量乘以 1,800 秒，再除以八，把比特换成字节。这里每兆字节按一百万字节计算。"
+      ],
+      [
+        "The student could watch roughly twenty minutes before reaching the limit. What if the instructor offered an audio track at 64 kilobits per second? The same thirty minutes would take about 14.4 megabytes. That leaves room to listen again on the bus home.",
+        "照此推算，学生大约能看二十分钟，流量就会用尽。要是老师另附一份每秒 64 千比特的音频呢？同样三十分钟的讲解，只需约 14.4 兆字节。学生还可以留出相当宽裕的流量，放学坐公交时再听一遍。"
+      ],
+      [
+        "These are worked examples. A real player may switch picture quality as the connection changes. A student may replay the hardest five minutes three times. Network overhead adds traffic of its own. The course designer can measure actual downloads on a phone before publishing.",
+        "上面的数字来自一道按固定条件计算的例题。实际播放时，软件可能随着网络状况调整画质。学生也可能把最难的五分钟重听三遍。传输过程本身还会消耗流量。课程设计者可以在发布之前，拿一部手机实测一次完整下载。"
+      ],
+      [
+        "The ITU found a striking difference in mobile traffic. A typical user in a high-income country generated nearly eight times as much data as one in a low-income country. That ratio alone cannot tell us how many lessons anyone completed, or how much of the traffic came from video.",
+        "国际电信联盟还注意到，移动数据使用量存在显著差距。高收入国家典型用户产生的移动数据流量接近低收入国家典型用户的八倍。仅凭这一倍数，无从判断任何一名学生修完了几堂课，也很难知道这部分流量里有多少来自视频。"
+      ],
+      [
+        "Audio has a weakness that becomes obvious in a geometry lesson. The teacher says, “Now move this point over here.” Without the diagram, a listener has to guess which point moved and where it went. A small labelled drawing might be worth more than another minute of narration.",
+        "音频的短板，放在几何课上尤其明显。老师说一句“现在把这个点移到这里”，听众眼前没有图，就只能猜移动的是哪个点，又移到了哪里。此时，一张文件很小、标清字母的示意图，也许比再加一分钟解说更管用。"
+      ],
+      [
+        "Try designing the lesson around that drawing. Give each step a number, use the same labels in the transcript and let students download the diagram separately. If the stream stalls, they have a text and an image to fall back on. The quiz can refer to step four by name.",
+        "不妨围绕这张图来设计课程。给每个步骤编号，在文字稿里沿用图中的字母，允许学生单独下载配图。这样一来，即使视频突然卡住，学生手里还有图和文字可以对照。课后小测也能直接问到第四步，大家知道该回到哪里复习。"
+      ],
+      [
+        "There is a simple test for the next revision. Give two groups the same question about the diagram. Offer one group the video alone and the other a choice of formats. Record the bytes transferred, how many students finish and whether they can explain the construction afterwards.",
+        "下一次改版时可以安排一个小实验。让两组学生解答关于这张图的同一道题。一组只提供视频，另一组可以自行选择学习材料的形式。分别记录传输的字节数、完成练习的人数，再看看学生事后能否把作图过程讲明白。"
+      ],
+      [
+        "A student looking at three anonymous links must gamble a portion of the month's allowance. Put an estimated file size next to each link and the decision becomes easier. For the student with 300 megabytes left, a useful first line on the course page might read “Diagram and notes, 2 MB.”",
+        "面对三个没有标注大小的链接，学生每点一次都得拿这个月剩下的一部分流量冒险。把预计文件大小写在旁边，选择就容易多了。对于那名只剩 300 兆字节流量的学生来说，课程页最有用的第一行字，也许就是“示意图与讲义，2 MB”。"
+      ]
+    ]
+  },
+  {
+    "slug": "great-smoky-mountains-visitor-economy",
+    "title": "从一张旅馆账单看大烟山的旅游经济",
+    "topic": "旅行与经济",
+    "date": "2025-09-29",
+    "source": "U.S. National Park Service",
+    "shortSource": "NPS",
+    "englishTitle": "Where a hiking trip shows up in the local economy",
+    "credit": "山地旅行主题配图 · 非大烟山实景",
+    "alt": "夕阳下延伸至瀑布的山间小径",
+    "dek": "四个人同住一间房，第二天又进了一次公园。旅行的人数、入园的人次、旅馆卖出的房晚，究竟该把哪一个拿去乘以房价？",
+    "sections": {
+      "0": "车开出山谷以后",
+      "4": "四位游客共用一张账单",
+      "8": "沿着一块面包往回走"
+    },
+    "facts": [
+      [
+        "2024 年大烟山到访量",
+        "约 1,220 万人次"
+      ],
+      [
+        "周边社区游客消费",
+        "超过 20 亿美元"
+      ],
+      [
+        "全美国家公园系统周边游客消费",
+        "约 290 亿美元"
+      ]
+    ],
+    "vocab": [
+      [
+        "gateway community",
+        "游客进出景区途中停留、购买商品和服务的周边社区。"
+      ],
+      [
+        "party",
+        "此处指一同旅行、共同分担开支的一组人。"
+      ],
+      [
+        "indirect effects",
+        "间接效应。文中举的是商家为满足游客需求而向供应商追加采购的例子。"
+      ]
+    ],
+    "sentence": "A family could appear several times in a park count and still have just one hotel bill. could 指一种可能，and still 引出看似矛盾却能同时成立的结果。",
+    "question": "试着用一份早餐说明游客的直接消费、餐馆采购产生的间接效应，以及雇员花工资产生的诱发效应。",
+    "answer": "A visitor buys breakfast at a café. The café orders bread from a bakery, and a bakery worker spends part of a pay cheque at the local grocery store. The three transactions illustrate direct, indirect and induced effects.",
+    "image": "/img/news/hiking.webp",
+    "url": "https://www.nps.gov/grsm/learn/news/tourism-to-great-smoky-mountains-national-park-contributes-%242-billion-to-local-economy.htm",
+    "links": [
+      {
+        "title": "大烟山国家公园 · 2024 年游客消费发布稿",
+        "url": "https://www.nps.gov/grsm/learn/news/tourism-to-great-smoky-mountains-national-park-contributes-%242-billion-to-local-economy.htm"
+      },
+      {
+        "title": "美国国家公园管理局 · 2024 年游客消费影响及估算方法",
+        "url": "https://irma.nps.gov/DataStore/FileSource/Get/2315417?filename=NPS-2024_Visitor_Spending_Effects.pdf"
+      }
+    ],
+    "passages": [
+      [
+        "The last photograph from a day in the mountains might show a trail disappearing into mist. The last receipt could be for a motel room down in the valley. For anyone studying how a national park affects its neighbours, the receipt has a story of its own.",
+        "翻看一整天进山徒步拍下的照片，最后一张也许是小径消失在雾气里的景象。再翻一翻当天的收据，最后一张可能来自山谷里的汽车旅馆。想了解一座国家公园给周边居民带来哪些生意，这张收据上也有值得细读的故事。"
+      ],
+      [
+        "Great Smoky Mountains National Park recorded about 12.2 million visits in 2024. In a release the following September, the park put visitor spending in nearby communities at more than two billion dollars. That is a remarkable claim to make about millions of private transactions.",
+        "大烟山国家公园 2024 年的到访量约为 1,220 万人次。次年九月，公园发布了一份通报，估计游客在周边社区的消费超过二十亿美元。数以百万计的交易分别发生在不同柜台和收银机前，研究人员怎么知道这些钱加起来有多少？"
+      ],
+      [
+        "Start with a tempting shortcut. Divide two billion dollars by 12.2 million visits. The result is about 164 dollars per visit, using the round figures. Would that be a sensible amount to put aside for lunch and a bed on your next trip?",
+        "有个很诱人的简便算法。把二十亿美元除以一千二百二十万人次，用这两个粗略数字一算，每人次大约合一百六十四美元。假如你正打算去山里玩，照着这个数字给自己预留一顿午饭和一晚住宿的钱，合适吗？"
+      ],
+      [
+        "A local resident might bring a sandwich from home and return before dark. A family from another state might book several nights, eat out and buy fuel for the drive back. A single average gives little guidance to either traveller making a budget.",
+        "住在附近的人也许从家里带一个三明治，天黑前就能回到自己家。从外州开车来的一家人可能一口气订好几晚住宿，每天去餐馆吃饭，临走还要给返程的车加满油。两种人各自做预算时，这个混合平均数能给的帮助都很有限。"
+      ],
+      [
+        "The National Park Service separates visitors into groups according to the way they travel and where they sleep. Even an overnight stay can mean several things. A tent inside the park, a hotel outside it and a spare bedroom at a friend's house lead to different spending patterns.",
+        "美国国家公园管理局会按出游方式和住宿地点给游客分组。哪怕都说自己要过夜，背后的消费也各不相同。有人在园内支起帐篷，有人订了园外酒店，有人则借住在朋友家的空房里。这三种住法，能留给当地商户的收入很不一样。"
+      ],
+      [
+        "Here is a simplified example. Four friends share a room for two nights at 150 dollars a night. Together they pay 300 dollars for accommodation. A calculation that assigned the full room price to each guest would turn one real booking into four separate ones.",
+        "举个简化的例子。四个朋友合住一个房间，住了两晚，每晚房价一百五十美元。四个人加起来一共支付三百美元住宿费。假如把整间房的价格分别算在每个人头上，统计表就会把一笔真实的预订膨胀成四笔，算出一千二百美元。"
+      ],
+      [
+        "Now suppose the group spends both mornings inside the park. A family could appear several times in a park count and still have just one hotel bill. Analysts need to know how often a group returns through the entrance as well as how many people share its expenses.",
+        "再设想这群朋友两天早晨都进了公园。一家人可能在公园到访统计里出现好几次，退房时却只结一张旅馆账单。因此，研究人员除了要知道一份开支由几个人分担，还得估计同一批游客会从入口回来多少次。"
+      ],
+      [
+        "For overnight trips the national study adjusts visit counts for repeat entries and group size, then takes account of nights spent nearby. This puts the activity measure on the same footing as a spending figure expressed per travelling party per night. The units finally agree.",
+        "在全国研究里，估算过夜旅行的消费时，研究人员先根据重复入园情况与同行人数调整到访人次，再把在当地停留的夜数算进去。这样算出的旅行活动量，就可以和每组旅客每晚的平均开支相乘。原先各说各话的两种计量单位终于对得上了。"
+      ],
+      [
+        "Follow the money from breakfast. A visitor orders toast and eggs at a café. The sale counts as a direct effect of tourism. The café then orders more loaves from a bakery. That purchase illustrates one of the indirect effects captured in an economic model.",
+        "沿着一份早餐的钱往回追。一名游客在咖啡馆点了吐司和鸡蛋，这笔销售体现了旅游消费的直接效应。咖啡馆卖掉面包，又向面包房加订了几条。这笔发生在两家商户之间的采购，就是经济模型所描述的一种间接效应。"
+      ],
+      [
+        "The baker may spend part of a pay cheque at a neighbourhood shop. Economists call this an induced effect. Where the baker lives and where the café buys its bread matter because a payment can cross the boundary of the region under study.",
+        "面包师领到工资以后，可能会拿出其中一部分到家附近的杂货店购物。经济学家把这种由收入带动的消费称为诱发效应。面包师住在哪里，咖啡馆找哪家面包房供货，都会影响估算结果。一笔付款很容易就跨出了研究划定的区域。"
+      ],
+      [
+        "Across the US park system, the study estimated about 29 billion dollars in nearby visitor spending in 2024 and 56.3 billion dollars in national economic output associated with it. Adding those figures would count some of the very same business activity twice.",
+        "把范围扩大到美国整个国家公园系统，这项研究估计，2024 年游客在各个园区周边花了约二百九十亿美元，与这些消费相关的全国经济总产出约为五百六十三亿美元。把这两项数字直接相加，就会把其中一部分经营活动重复计算。"
+      ],
+      [
+        "Back at the motel, a manager planning for next autumn might ask a smaller question. How many hiking parties stayed a second night in October? A change of just one night per booking could fill rooms, extend shifts and bring another morning's orders to the bakery.",
+        "回到山谷里的旅馆，经理筹划来年秋天的经营安排时，可能更想弄清一个小问题。十月里有多少组徒步客多住了一晚？每笔预订只多一晚，就可能让原本空着的客房住满，让员工多排一个班，也让面包房多接到一个早晨的订单。"
+      ]
+    ]
+  },
+  {
+    "slug": "night-watch-8439-frames",
+    "title": "给《夜巡》拍一张照片，为什么要拼接 8,439 张图？",
+    "topic": "艺术与影像",
+    "date": "2022-01-03",
+    "source": "Rijksmuseum",
+    "shortSource": "荷兰国立博物馆",
+    "englishTitle": "How to photograph a Rembrandt five micrometres at a time",
+    "credit": "美术馆主题配图 · 展厅内的作品",
+    "alt": "三幅装框作品悬挂在聚光灯照亮的展墙上",
+    "dek": "把伦勃朗的名画放大到能看清颜料颗粒，先要解决一个摄影难题。镜头前那块看似平整的画布，处处都在考验焦点。",
+    "sections": {
+      "0": "从一毫米宽的笔触开始",
+      "4": "镜头沿着网格移动",
+      "8": "在两张照片里找到同一道裂纹"
+    },
+    "facts": [
+      [
+        "拼接使用的照片",
+        "8,439 张"
+      ],
+      [
+        "每像素对应的画面边长",
+        "5 微米"
+      ],
+      [
+        "合成文件大小",
+        "5.6 TB"
+      ]
+    ],
+    "vocab": [
+      [
+        "sample",
+        "作动词指按一定间隔取样。文中的 sampling interval 是画面上相邻采样点之间的距离。"
+      ],
+      [
+        "in focus",
+        "影像对焦清楚。与之相对的 out of focus 指主体没有落在清晰范围内。"
+      ],
+      [
+        "line up",
+        "使两处细节的位置彼此对齐。文中用于解释照片的空间配准。"
+      ]
+    ],
+    "sentence": "Cut the distance in half and you double the number of samples along a line. 祈使句接 and 引出结果，可改写成以 If you cut 开头的条件句。",
+    "question": "旧照片每个像素覆盖的边长是新照片的四倍。同一块正方形画面为什么需要十六倍的像素？试用 in each direction 作答。",
+    "answer": "The new camera samples the same patch four times as often in each direction. A square has two dimensions, so four times as many columns and four times as many rows give sixteen times as many pixels.",
+    "image": "/img/news/museum.webp",
+    "url": "https://www.rijksmuseum.nl/en/press/press-releases/rijksmuseum-publishes-717-gigapixel-photograph-of-the-night-watch",
+    "links": [
+      {
+        "title": "荷兰国立博物馆 · 《夜巡》超高清照片发布稿",
+        "url": "https://www.rijksmuseum.nl/en/press/press-releases/rijksmuseum-publishes-717-gigapixel-photograph-of-the-night-watch"
+      },
+      {
+        "title": "馆方技术解读 · 拍摄网格、定位与拼接",
+        "url": "https://www.rijksmuseum.nl/nl/story/ultra-high-resolution-image-of-the-night-watch"
+      }
+    ],
+    "passages": [
+      [
+        "Choose a line of paint just one millimetre long. In the digital photograph of Rembrandt's The Night Watch released by the Rijksmuseum in January 2022, you could follow that line across roughly two hundred pixels. A tiny journey for the eye becomes a substantial walk across a screen.",
+        "挑一小段长度只有一毫米的颜料痕迹。荷兰国立博物馆在 2022 年 1 月公布了伦勃朗《夜巡》的数字照片，在这张照片上，沿着这段痕迹走过去，大约要跨过两百个像素。肉眼几乎一掠而过的距离，放大到屏幕上，足够让人慢慢看上一阵。"
+      ],
+      [
+        "The museum described the finished picture as a 717-gigapixel image. Try reading that number from the other end. Each pixel corresponds to a square on the painting only five micrometres wide. At that scale, a millimetre contains two hundred of those widths.",
+        "博物馆把最终的图像称作一张拥有 7,170 亿像素的照片。读这么大的数字，可以先看它最小的组成部分。每个像素对应画面上的一个小正方形，边长只有五微米。一毫米等于一千微米，沿这个方向正好排下两百个小方格。"
+      ],
+      [
+        "An earlier image, released in 2020, sampled the painting at intervals of twenty micrometres. In that version our line would reach across fifty pixels. Both pictures show the same stretch of paint. A closer look at the figures explains why they take up such different amounts of space.",
+        "在 2020 年公布的上一版影像中，画面上的采样间隔为二十微米。同样这条细线，横跨约五十个像素。两张照片取自同一段颜料痕迹，再把这组数字往下算一步，就能看出为什么记录它们所需要的存储空间会有如此大的差别。"
+      ],
+      [
+        "Cut the distance in half and you double the number of samples along a line. Do it twice and you have four times as many. Now look at a square. Its height gets the same treatment as its width, so the pixel count grows sixteenfold.",
+        "把采样间隔减半，一条线上就能排下两倍的采样点。连续减半两次，采样点的数量就变成四倍。再把目光移到一个正方形上。纵向和横向同时加密，四倍的行数再乘以四倍的列数，覆盖同一块画面的像素数量就变成了十六倍。"
+      ],
+      [
+        "A camera capable of capturing a hundred million pixels in a frame still had to work its way across the painting. Each exposure took in a patch about the size of a small matchbox. The team arranged the frames in 97 rows and 87 columns.",
+        "即使相机拍一张就能记录一亿个像素，摄影团队仍然得沿着画面逐块拍过去。一次曝光所覆盖的范围大约只有一个小火柴盒那么大。团队把整幅作品划成一个纵横交错的网格，拍摄位置共排成九十七行、八十七列。"
+      ],
+      [
+        "Multiply the rows by the columns and the result is 8,439 photographs. Imagine trying to keep the edge of a painted collar in focus as the lens travels across that grid. A painted surface has a shape of its own, even when it looks flat from the gallery floor.",
+        "把行数和列数相乘，得到组成整幅图像的 8,439 张照片。试想一下，镜头沿着网格移动时，要让画中人衣领的边缘始终保持清晰，会有多难？从展厅里望过去，整幅画显得平平整整，走到近处，画面其实有自己的起伏。"
+      ],
+      [
+        "The team mapped the surface with lasers and used a positioning system that could guide the camera along five axes. According to the museum, an error of one eighth of a millimetre in camera placement was enough to spoil a frame. Precision had to survive thousands of moves.",
+        "团队先用激光测出画面的起伏，再借助一套能沿五个轴调整相机位置的装置来移动镜头。按馆方的说明，相机定位只要偏差八分之一毫米，就足以让一次拍摄的照片报废。这样的精度要求，在数千次移动中，每次都得满足。"
+      ],
+      [
+        "A pile of sharp pictures presents a new puzzle. Take two neighbouring frames and look for a mark they share. Which way should one slide to make the edges of the mark line up? Now imagine trying that with a patch of almost uniform darkness.",
+        "一大叠清晰的照片摆在面前，新的难题随之而来。拿起相邻的两张照片，找出它们共同拍到的一处痕迹。要把其中一张往哪个方向移动，才能让痕迹的边缘正好对齐？再想想，假如这一块几乎全是深浅相近的暗色，又该从哪里着手？"
+      ],
+      [
+        "Here the old photograph found a second use. The museum used it as a guide when combining the new frames. An image that records fewer details can still tell the team where a particular section of a sleeve belongs in the wider composition.",
+        "这时候，旧版照片派上了新的用场。馆方在拼合新照片时，把旧图当作定位的参照。即使一张照片能呈现的细节少一些，它仍然可以告诉团队，一截衣袖放在整幅构图中的哪个位置才合适。前一轮拍摄积累的成果，在下一轮工作中有了新价值。"
+      ],
+      [
+        "That common reference also helps when researchers compare images made with different techniques. Suppose a dark crack appears near a thread of bright paint in one image. To ask what another instrument recorded at the crack, the researcher first needs the same point in both images.",
+        "当研究人员比对用不同技术取得的影像时，共同的参照也能帮上忙。假设一张照片里，紧挨着一丝明亮的颜料出现了一道深色裂纹。想知道另一台仪器在裂纹处记录到了什么，研究人员得先在两张图里找到完全相同的那个点。"
+      ],
+      [
+        "The finished file occupies 5.6 terabytes. For a reader at home, that raises a practical question. If the screen shows only one face at a time, why transfer the rest of the painting at full detail? A viewer could fetch small tiles as the eye moves.",
+        "最终生成的文件足足占用 5.6 太字节的存储空间。对于坐在家里的读者，这带来一个很实际的问题。假如屏幕上一次只看得下一张脸，有必要把整幅画最精细的版本一次传完吗？浏览器完全可以按视线移动的方向，分块取回眼前需要的那部分图像。"
+      ],
+      [
+        "Try one last experiment when you visit the museum's image online. Pick a highlight on a piece of clothing, zoom in until it breaks into separate strokes, then pull back slowly. At what distance does a collection of marks begin to look like light falling on cloth?",
+        "在线欣赏馆方公布的这张照片时，可以再做个小实验。选中衣服上一块闪亮的地方，把它放大到能分辨出一笔一笔的画痕，再慢慢缩小画面。究竟退到多远，那些彼此分开的颜料痕迹，会在你眼前重新汇成一片洒落在布料上的光？"
+      ]
+    ]
+  }
+]

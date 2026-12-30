@@ -1,5 +1,5 @@
 <div class="container form-page">
-  <div class="form-head"><a class="back-link" href="/merchant">← 返回商家中心</a><p class="eyebrow">PRODUCT / <%= product ? 'EDIT' : 'NEW' %></p><h1><%= product ? '编辑商品' : '新建商品' %></h1><p>商品信息只写入星海商城的 shop.db。</p></div>
+  <div class="form-head"><a class="back-link" href="/merchant"><%- icon('arrow-left',16) %> 返回商家中心</a><h1><%= product ? '编辑商品' : '新建商品' %></h1></div>
   <form method="post" action="<%= product ? '/merchant/products/' + product.id : '/merchant/products' %>" class="product-form">
     <div class="form-main">
       <div class="form-card"><h2>基本信息</h2>
@@ -22,7 +22,7 @@
       </div>
     </div>
     <aside class="form-side">
-      <div class="preview-card"><p class="eyebrow">PREVIEW</p><div class="preview-img"><img id="product-preview-img" src="<%= product ? productImage(product.image) : '/img/products/placeholder.svg' %>" alt=""></div><b><%= product ? product.name : '商品名称' %></b><small><%= product ? product.subtitle : '副标题会出现在这里' %></small></div>
+      <div class="preview-card"><p class="eyebrow">商品预览</p><div class="preview-img"><img id="product-preview-img" src="<%= product ? productImage(product.image) : '/img/products/placeholder.svg' %>" alt=""></div><b><%= product ? product.name : '商品名称' %></b><small><%= product ? product.subtitle : '副标题会出现在这里' %></small></div>
       <button class="btn btn-primary btn-block">保存商品</button>
       <p class="muted small">保存后，商品会立即出现在商城前台。</p>
     </aside>

@@ -1,15 +1,27 @@
 <div class="page-head">
   <div>
-    <% if (profile && profile.display_name !== uid) { %><h2><%= profile.display_name %></h2><% } %>
+    <h1><%= profile && profile.display_name !== uid ? profile.display_name : '兴趣档案' %></h1>
     <p class="muted">访客 <code><%= uid %></code></p>
-    <p class="muted">兴趣权重由商城浏览记录累积。</p>
+    <% if(locals.preference){ %><p class="muted">按近 90 天有效浏览计算，近两小时另加短期分。</p><% } %>
   </div>
   <div class="head-actions"><a class="btn btn-ghost" href="/admin/interests">← 返回档案</a><form method="post" action="/admin/interests/<%= encodeURIComponent(uid) %>/clear" onsubmit="return confirm('清空该用户全部兴趣？')"><button class="btn btn-danger-ghost">清空档案</button></form></div>
 </div>
 
+<% if(locals.preference){ %>
+<section class="panel preference-summary" tabindex="0" aria-label="当前偏好">
+  <div class="panel-head"><h3>当前偏好</h3><small><%= preference.days %> 个浏览日 · <%= preference.evidence %> 组有效浏览</small></div>
+  <% if (preference.top.length) { %>
+    <table class="data-table">
+      <thead><tr><th>类目</th><th>天数</th><th>历史</th><th>近期</th><th>调整</th><th>总分</th></tr></thead>
+      <tbody><% for(const t of preference.top) { %><tr><td><%= t.category %></td><td><%= t.days %></td><td><%= t.history %></td><td><%= t.session %></td><td><%= t.manual %></td><td><b><%= t.score %></b></td></tr><% } %></tbody>
+    </table>
+  <% } else { %><p>暂无有效的类目偏好。</p><% } %>
+  <p class="muted"><% if (preference.trendAdjusted) { %>近 4 个浏览日中，有兴趣在至少 3 天出现。其他只出现 0 至 1 天的同类信号，更早的历史分只计四分之一。<% } %>同一天的相同类目和标签组合只算一组。排名还会考虑标签、广告位、预算和已看次数。</p>
+</section>
+<% } %>
 <div class="grid-2">
   <section class="panel">
-    <div class="panel-head"><h3>兴趣权重</h3><span class="panel-note"><%= interests.length %> 项</span></div>
+    <div class="panel-head"><h3>累计原始权重</h3><span class="panel-note"><%= interests.length %> 项</span></div>
     <% const maxWeight = Math.max(1, ...interests.map(i => i.weight)); %>
     <% if (!interests.length) { %><div class="empty-state"><b>还没有兴趣记录</b><span>在商城浏览商品后自动生成。</span></div><% } %>
     <div class="interest-list">
@@ -27,12 +39,12 @@
     <div class="panel-head"><h3>人工调整</h3></div>
     <form method="post" action="/admin/interests/<%= encodeURIComponent(uid) %>/adjust" class="stack-form">
       <label>兴趣项（类目或标签）<input name="key" list="interest-keys" placeholder="例如 数码 或 摄影" required></label>
-      <datalist id="interest-keys"><% interests.forEach(i => { %><option value="<%= i.category.startsWith('tag:') ? i.category.slice(4) : i.category %>"><% }) %></datalist>
+      <datalist id="interest-keys"><% interests.forEach(i => { %><option value="<%= i.category %>"><% }) %></datalist>
       <label>增减权重<input name="amount" type="number" value="1" step="1" required></label>
       <input type="hidden" name="display_name" value="<%= profile ? profile.display_name : uid %>">
       <button class="btn btn-primary">写入档案</button>
     </form>
-    <div class="callout">商城每同步一次有效浏览，类目加 3 点，各标签加 1 点。调整会影响之后的广告选择。</div>
+    <div class="callout">累计数保留每次浏览，类目 +3，标签 +1。排序会合并重复浏览并按时间衰减。输入标签时请带 tag: 前缀。</div>
   </section>
 </div>
 
@@ -42,14 +54,19 @@
     <span class="panel-note"><code><%= uid %></code></span>
   </div>
   <% if (!deliveries.length) { %><div class="empty-state"><b>还没有投放请求</b><span>这位访客进入晨报或微光后，记录会出现在这里。</span></div>
-  <% } else { %><div class="table-wrap">
+  <% } else { %><div class="table-wrap" tabindex="0">
     <table class="data-table delivery-table">
       <thead><tr><th scope="col">媒体 / 广告位</th><th scope="col">广告 / 选择原因</th><th scope="col">曝光 / 点击</th><th scope="col">广告主消耗</th><th scope="col">媒体收益</th><th scope="col">平台收益</th></tr></thead>
       <tbody>
         <% deliveries.forEach(row => { %>
         <tr data-delivery-id="<%= row.request_id %>">
-          <td><strong><%= row.media_name %></strong><small><%= row.slot_name %> · <%= fmt.shortDate(row.created_at) %></small></td>
-          <td><strong><%= row.headline %></strong><small><%= row.reason %></small><small><code title="<%= row.request_id %>"><%= row.request_id.slice(0, 8) %></code> · <%= row.billing_mode.toUpperCase() %></small></td>
+          <td><strong><%= row.media_name %> · <%= row.traffic==='test'?'验收':row.traffic==='simulation'?'模拟':row.traffic==='sample'?'初始样例':'现场' %></strong><small><%= row.slot_name %> · <%= fmt.shortDate(row.created_at) %></small></td>
+          <td><strong><%= row.headline %></strong><small><%= row.reason %></small>
+            <% if(row.decision_json){const d=JSON.parse(row.decision_json); %>
+              <small>当时使用 <%= d.evidence %> 组浏览 · 历史 <%= d.history %> · 近期 <%= d.session %> · 调整 <%= d.manual %><% if(d.context){ %> · 主题 <%= d.context %><% } %> · 反馈 <%= d.feedback||0 %> · 系数 <%= d.factor %></small>
+              <small>单独轮换 #<%= d.controlId %> · 实投得分 <%= d.score %> · <%= d.version %></small>
+            <% } %>
+            <% if (row.baseline_ad_id != null) { %><small><%= row.candidate_count %> 条候选 · 出价首选 #<%= row.baseline_ad_id %> → 实投 #<%= row.ad_id %></small><% } %><small><a href="/admin/ledger?request=<%= encodeURIComponent(row.request_id) %>&traffic=<%= row.traffic %>" title="<%= row.request_id %>"><%= row.request_id.slice(0, 8) %> ↗</a> · <%= row.billing_mode.toUpperCase() %></small></td>
           <td><small>曝光 <%= fmt.shortDate(row.impressed_at) %></small><small>点击 <%= fmt.shortDate(row.clicked_at) %></small></td>
           <td class="delivery-amount"><%= fmt.moneyFromMicros(row.cost_micros, 6) %></td>
           <td class="delivery-amount"><%= fmt.moneyFromMicros(row.publisher_micros, 6) %></td>

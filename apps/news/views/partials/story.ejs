@@ -1,0 +1,21 @@
+<article class="issue-story <%= compact?'compact-story':'' %>">
+  <% if(!compact && article.image){ %>
+    <a class="issue-story-image" href="/article/<%= article.slug %>" aria-label="<%= article.title %>">
+      <img src="<%= editorialImage(article.image) %>" alt="" loading="lazy" decoding="async">
+    </a>
+  <% } %>
+  <div>
+    <div class="issue-meta">
+      <span><%= article.topic||article.category %></span>
+      <span><%= article.shortSource||article.author %></span>
+      <% if(!compact && article.date){ %><time datetime="<%= article.date %>"><%= article.date %></time><% } %>
+    </div>
+    <h3><a href="/article/<%= article.slug %>"><%= article.title %></a></h3>
+    <% if(compact){ %>
+      <span class="secondary-english" lang="en"><%= article.englishTitle %></span>
+    <% } else { %>
+      <p><%= article.dek %></p>
+      <% if(article.topic){ %><a class="parallel-link" href="/article/<%= article.slug %>?lang=both">中英对照 <%- icon('arrow-right',14) %></a><% } %>
+    <% } %>
+  </div>
+</article>

@@ -1,0 +1,9 @@
+<div class="reader-actions">
+  <span class="save-control">
+    <%- icon('bookmark',17) %>
+    <button type="button" aria-pressed="<%= Boolean(article.saved) %>" data-content-action="<%= article.saved?'unsave':'save' %>"><%= article.saved?'已收藏':'收藏' %></button>
+  </span>
+  <% if(!viewer.uid.startsWith('guest_')) { %><button type="button" data-content-action="less">减少此类</button><% } %>
+  <a href="/?sort=saved">我的收藏 <%- icon('arrow-right',14) %></a>
+  <span role="status" data-feedback-status></span>
+</div>

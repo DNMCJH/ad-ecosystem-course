@@ -43,17 +43,24 @@ async function getJson(pathWithQuery) {
   }
 }
 
-function trackView({ viewer, product, eventId }) {
-  return postJson('/api/track/view', {
+async function trackView({ viewer, product, eventId, createdAt }) {
+  const response=await postJson('/api/track/view', {
     uid: viewer.uid,
     event_id: eventId,
+    occurred_at: createdAt,
     category: product.category,
     tags: product.tags,
   });
+  if (response.ok && response.data?.ok!==true) return {ok:false,status:502,error:'缺少同步确认'};
+  return response;
 }
 
 function submitAd(payload) {
   return postJson('/api/partner/ads', { ...payload, member_id: 1 });
+}
+
+function replay({timeline,wait}) {
+  return postJson('/api/partner/replay',{days:timeline.map(({category,tags})=>({category,tags})),wait});
 }
 
 function compareAds(uid) {
@@ -64,4 +71,6 @@ function listPlatformAds() {
   return getJson('/api/partner/ads?member_id=1');
 }
 
-module.exports = { trackView, submitAd, listPlatformAds, compareAds };
+const setPrivacy=body=>postJson('/api/partner/privacy',body);
+const convert=body=>postJson('/api/partner/conversions',body);
+module.exports = { convert,setPrivacy,trackView, submitAd, listPlatformAds, compareAds, replay };
