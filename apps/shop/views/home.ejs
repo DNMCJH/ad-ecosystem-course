@@ -15,7 +15,7 @@
       <div aria-live="polite">
       <% stories.forEach(({key,sub,product},i)=>{ %>
         <article class="campaign-slide" <%= i ? 'hidden' : '' %>>
-          <img src="/campaigns/<%= key %>.webp" alt="" fetchpriority="<%= i ? 'low':'high' %>" loading="<%= i?'lazy':'eager' %>">
+          <img src="/campaigns/<%= key %>.webp" srcset="<%= campaignSet('/campaigns/'+key+'.webp') %>" sizes="(max-width: 760px) 96vw, 1320px" alt="" fetchpriority="<%= i ? 'low':'high' %>" loading="<%= i?'lazy':'eager' %>">
           <div class="campaign-copy">
               <h1><%= product.name %></h1>
               <div><%= sub %></div>

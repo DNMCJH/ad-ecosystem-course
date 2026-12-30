@@ -57,4 +57,4 @@ const css='html,body{margin:0}button,input,textarea{font:inherit}svg{display:blo
 write('apps/talent/site.css',transformSync(css,{loader:'css',minify:true}).code);
 write('apps/talent/practice.js',get(path.join(ta,'public/interview-demo/practice.js')));
 write('apps/talent/server.js',get(path.join(__dirname,'talent.js')));
-write('apps/talent/exposure.js',get(path.join(__dirname,'exposure.js')));
+write('apps/talent/exposure.js',get(path.join(root,'shared/ad-visibility.js')));

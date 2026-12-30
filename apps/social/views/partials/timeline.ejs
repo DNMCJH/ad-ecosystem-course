@@ -5,7 +5,7 @@
     <% } else if(item.type==='break'){ %>
       <div data-ad-break data-topic="<%= item.topic %>"></div>
     <% } else { %>
-      <%- include('ad',{ ad:item.ad,variant:'feed' }) %>
+      <%- include('ad',{ ad:item.ad,variant:'feed',initialAd:true }) %>
     <% } %>
   <% } %>
 </div>

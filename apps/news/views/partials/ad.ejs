@@ -2,7 +2,7 @@
   <aside class="ad-slot <%= variant||'inline' %><%= wide?' illustrated':'' %>" data-impression="<%= ad.impression_path %>" data-ad-match="<%= ad.match %>" aria-label="广告">
     <div class="ad-head"><span>广告</span><em><%= ad.ad.advertiser_name %></em><small class="ad-match"><%= ad.match==='interest'?'兴趣匹配':'普通投放' %></small></div>
     <a class="ad-link" href="<%= ad.click_path %>" target="_blank" rel="noopener sponsored">
-      <div class="ad-image"><img src="<%= wide||ad.ad.image_url %>" alt="" <%= variant==='leaderboard'?'':'loading=lazy' %>></div>
+      <div class="ad-image"><img src="<%= wide||ad.ad.image_url %>" alt="" <% if(wide){ %>srcset="<%= campaignSet(wide) %>" sizes="(max-width: 760px) 94vw, 1220px"<% } %> <%= variant==='leaderboard'?'fetchpriority=high':'loading=lazy' %>></div>
       <div class="ad-copy">
         <h3><%= ad.ad.headline %></h3>
         <p><%= ad.ad.description %></p>

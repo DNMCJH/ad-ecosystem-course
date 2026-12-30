@@ -7,7 +7,7 @@
       <span class="sponsor-pill">广告</span>
     </div>
     <a class="sponsored-link<%= editorial?' illustrated':'' %>" href="<%= ad.click_path %>" target="_blank" rel="noopener sponsored">
-      <div class="sponsored-image"><img src="<%= editorial || ad.ad.image_url %>" alt="" loading="lazy"></div>
+      <div class="sponsored-image"><img src="<%= editorial || ad.ad.image_url %>" alt="" <% if(editorial){ %>srcset="<%= campaignSet(editorial) %>" sizes="(max-width: 670px) 92vw, 570px"<% } %> <%= locals.initialAd?'fetchpriority=high':'loading=lazy' %>></div>
       <div class="sponsored-copy">
         <h3><%= ad.ad.headline %></h3>
         <p><%= ad.ad.description %></p>

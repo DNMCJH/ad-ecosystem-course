@@ -27,7 +27,7 @@ for (const form of document.querySelectorAll('.post-actions form')) {
     try {
       const response = await fetch(form.action, {
         method: 'POST', body: new URLSearchParams(new FormData(form)),
-        headers: { Accept: 'application/json' },
+        headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(5000),
       });
       if (!response.ok) throw new Error('Like failed');
       const { liked, likes } = await response.json();

@@ -9,7 +9,9 @@ module.exports=function assets(app,base) {
   const root=path.join(base,'public');
   const css=new Map(), scripts=new Map();
   function register(file,url) {
-    const bytes=fs.readFileSync(file);
+    cacheScript(url, fs.readFileSync(file));
+  }
+  function cacheScript(url,bytes) {
     scripts.set(url,{bytes,gzip:gzipSync(bytes),id:createHash('sha256').update(bytes).digest('hex').slice(0,12)});
   }
   for(const file of fs.readdirSync(path.join(root,'css'))) {
@@ -22,6 +24,19 @@ module.exports=function assets(app,base) {
     for (const file of ['stream.js','content-client.js','ad-visibility.js']) register(path.join(__dirname,file), '/js/'+file);
   }
   if(['news','shop'].includes(path.basename(base))) register(path.join(__dirname,'instant.js'),'/js/instant.js');
+  const site = path.basename(base);
+  // All of these are classic scripts that resolve their endpoints relative to /js/.
+  // Keep measurement independent from optional navigation and feedback code.
+  const groups = {
+    news: ['instant', 'reading-mode', 'content-client', 'stream'],
+    social: ['feed', 'content-client', 'stream'],
+    shop: ['instant', 'replay', 'shop'],
+  };
+  const parts = groups[site];
+  if (parts) {
+    const bundle = parts.map(name => scripts.get('/js/'+name+'.js').bytes.toString('utf8')).join('\n;\n');
+    cacheScript('/js/page.js', Buffer.from(bundle));
+  }
   app.use((req,res,next)=>{
     const source=scripts.get(req.path);
     if(source && ['GET','HEAD'].includes(req.method)) {
@@ -41,7 +56,7 @@ module.exports=function assets(app,base) {
       body=body.replace(/<link rel="stylesheet" href="([^"]*)\/css\/([\w.-]+\.css)">/g,(full,prefix,file)=>{
         const sheet=css.get(file);
         if(!sheet) return full;
-        return '<style>'+sheet.replace(/url\('\.\.\/tide-coast\.webp'\)/g,"url('"+prefix+"/tide-coast.webp')")+'</style>';
+        return '<style>'+sheet.replace(/url\('\.\.\/(tide-coast(?:-screen)?\.webp)'\)/g, "url('"+prefix+"/$1')")+'</style>';
       }).replace(/(<script[^>]* src="[^"]*?)(\/js\/[\w.-]+\.js)"/g,(all,before,url)=>{
         const item=scripts.get(url);
         return item ? before+url+'?v='+item.id+'"' : all;

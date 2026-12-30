@@ -69,6 +69,7 @@ module.exports = function install(app) {
       if(typeof body==='string' && (/<!doctype html/i.test(body) || req.path==='/ad/next')) {
         body=body.replace(/(\s(?:src|href|action|data-photo|data-image|data-impression)=")\/(?!\/)/g,'$1'+base+'/');
         if (origin!==env.COURSE_ORIGIN) {
+          body=body.replace(/(\ssrcset=")([^"]+)"/g, (_,attr,set)=>attr+set.replaceAll(env.COURSE_ORIGIN+'/',origin+'/')+'"');
           body=body.replace(/(\s(?:src|href|action|data-photo|data-image)=")(https:\/\/[^"]+)"/g,
             (_,attr,url)=>attr+forOrigin(url,origin)+'"');
         }

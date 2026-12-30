@@ -18,7 +18,7 @@
       <% if (campaign) { %>
         <figcaption class="photo-options" hidden>
           <button type="button" data-photo="<%= image %>" aria-pressed="true"><img src="<%= image %>" alt="商品图"></button>
-          <button type="button" data-photo="/campaigns/<%= campaign %>.webp" aria-pressed="false"><img src="/campaigns/<%= campaign %>.webp" alt="场景图" loading="lazy"></button>
+          <button type="button" data-photo="/campaigns/<%= campaign %>.webp" aria-pressed="false"><img src="/campaigns/<%= campaign %>.webp" srcset="<%= campaignSet('/campaigns/'+campaign+'.webp') %>" sizes="90px" alt="场景图" loading="lazy"></button>
           <span>商品展示配图</span>
         </figcaption>
       <% } else if (image !== product.image) { %><figcaption>商品展示配图</figcaption><% } %>

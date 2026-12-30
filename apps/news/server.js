@@ -19,7 +19,6 @@ app.use(express.static(path.join(__dirname, 'public'), {
 }));
 app.use(express.urlencoded({ extended: false }));
 
-const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 
 // Suppress speculative page requests and tracking before creating a viewer.
 app.get(['/', '/bridge', '/logout-identity', '/ad/impression/:id', '/ad/click/:id', '/article/:slug', '/category/:name'], (req, res, next) => {
@@ -154,20 +153,7 @@ app.get(['/ad/impression/:id','/ad/click/:id'], (req,res,next) => {
   next();
 });
 
-app.get('/ad/impression/:id', async (req, res) => {
-  const requestId = String(req.params.id || '');
-  const row = req.delivery;
-  const result = await platform.reportImpression(requestId);
-  db.prepare(`
-    INSERT INTO ad_events (request_id, event_type, uid, ad_id, platform_ok, detail, created_at)
-    VALUES (?, 'impression', ?, ?, ?, ?, ?)
-    ON CONFLICT(request_id,event_type) DO UPDATE SET platform_ok=1, detail='', created_at=excluded.created_at
-    WHERE ad_events.platform_ok=0 AND excluded.platform_ok=1
-  `).run(requestId, row.uid, row.ad_id, result.ok ? 1 : 0, result.error || result.data?.error || '', new Date().toISOString());
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-  if (!result.ok) return res.sendStatus(503);
-  res.type('gif').send(GIF);
-});
+require('../../shared/impressions')(app, db, platform);
 
 app.get('/ad/click/:id', async (req, res) => {
   const requestId = String(req.params.id || '');

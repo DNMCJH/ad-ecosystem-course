@@ -17,6 +17,7 @@ app.get('/img/products/:asset', (req, res, next) => {
   if (image === req.path) return next();
   res.redirect(image);
 });
+app.use('/campaigns/responsive', express.static(path.join(__dirname, '../../shared/campaigns'), {maxAge:'1d', index:false, redirect:false}));
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders(res, file) {
     if (/\.(webp|svg)$/i.test(file)) res.setHeader('Cache-Control', 'public, max-age=86400');

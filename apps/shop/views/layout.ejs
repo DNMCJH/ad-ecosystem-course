@@ -63,10 +63,6 @@
     <a href="<%= user?.role==='merchant'?'/merchant':'/login' %>">商家中心</a>
   </div>
 </footer>
-<% if(active==='demo'){ %>
-<script defer src="/js/instant.js"></script>
-<script defer src="/js/replay.js"></script>
-<% } %>
-<script src="/js/shop.js" defer></script>
+<script src="/js/<%= active==='demo' ? 'page' : 'shop' %>.js" defer></script>
 </body>
 </html>

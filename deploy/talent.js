@@ -48,7 +48,9 @@ app.post(base+'/ads/:id/:action',async(req,res)=>{
   const {id,action}=req.params;
   if(req.get('origin')!==origin(req) || !['impression','click'].includes(action) ||
       !sdk.validateEventProof(config,id,req.body?.proof))return res.sendStatus(403);
+  const start=performance.now();
   const result=await sdk.reportAdEvent(config,action,id);
+  res.set('Server-Timing','ack;dur='+(performance.now()-start).toFixed(1));
   if(!result)return res.sendStatus(503);
   if(action==='impression')return res.sendStatus(204);
   const url=sdk.httpUrl(result.landing_url);

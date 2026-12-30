@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %></title>
   <%- include('styles') %>
+  <script src="/js/ad-visibility.js" defer fetchpriority="high"></script>
 </head>
 <body>
 <% const linked=!viewer.uid.startsWith('guest_social_'); %>
@@ -79,9 +80,6 @@
     </section>
   </aside>
 </div>
-<script src="/js/feed.js" defer></script>
-<script src="/js/content-client.js" defer></script>
-<script src="/js/ad-visibility.js" defer></script>
-<script src="/js/stream.js" defer></script>
+<script src="/js/page.js" defer></script>
 </body>
 </html>

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %></title>
   <%- include('styles') %>
+  <script src="/js/ad-visibility.js" defer fetchpriority="high"></script>
 </head>
 <body>
 <a class="skip-link" href="#newspaper">跳到正文</a>
@@ -49,10 +50,6 @@
     <nav aria-label="相关站点"><a href="<%= shopUrl %>">星海商城</a><a href="<%= platformUrl %>">潮汐广告平台</a><a href="<%= socialUrl %>">微光</a></nav>
   </div>
 </footer>
-<script src="/js/instant.js" defer></script>
-<script src="/js/reading-mode.js" defer></script>
-<script src="/js/content-client.js" defer></script>
-<script src="/js/ad-visibility.js" defer></script>
-<script src="/js/stream.js" defer></script>
+<script src="/js/page.js" defer></script>
 </body>
 </html>

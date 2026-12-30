@@ -338,7 +338,7 @@ small,.small { font-size:12px; }
 .role-row .ui-icon { color:var(--accent); }
 .role-row .ui-icon:last-child { color:var(--muted); }
 .role-row:hover { color:var(--accent); background:var(--subtle); }
-.auth-coast { background:#a86948 url('../tide-coast.webp') center / cover no-repeat; }
+.auth-coast { background:#a86948 url('../tide-coast-screen.webp') center / cover no-repeat; }
 .error-card { max-width:440px; width:calc(100% - 36px); margin:clamp(42px,15vh,160px) auto; padding:clamp(22px,4vw,36px); border:1px solid var(--line); background:var(--paper); border-radius:var(--radius); }
 .error-card h1 { margin:32px 0 8px; }
 .error-card p { color:var(--muted); margin-bottom:20px; }
@@ -355,7 +355,7 @@ small,.small { font-size:12px; }
   .auth-panel:has(.admin-credentials) .auth-panel-inner { padding-top:clamp(22px,4vh,42px); }
   .auth-panel:has(.admin-credentials) .auth-panel-inner::before {
     content:""; display:block; height:clamp(96px,16vh,164px); margin-bottom:28px; border-radius:var(--radius);
-    background:#a86948 url('../tide-coast.webp') center 54% / cover;
+    background:#a86948 url('../tide-coast-screen.webp') center 54% / cover;
   }
 }
 @media(max-height:740px) {
